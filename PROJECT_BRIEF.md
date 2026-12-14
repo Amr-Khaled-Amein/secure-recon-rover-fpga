@@ -37,6 +37,8 @@ The ESP32 Wi-Fi modules are **untrusted**. They only ever handle ciphertext. WPA
 
 ## 3. System overview
 
+An alternative with one FPGA and a laptop base is proposed in §13 (single board design).
+
 ```
 ROVER (Cmod A7-35T)                                   BASE (Basys 3)
 OV7670 -> capture -> motion detect -> TX buffer -> AES-GCM -> SPI -> ESP32-S3 ~~Wi-Fi~~ ESP32-S3 -> SPI -> AES-GCM decrypt -> chunk buffer -(tag OK)-> frame buffer -> VGA
@@ -302,7 +304,7 @@ Verify all vectors against the official documents before relying on them.
 | Camera bring-up stuck | Use a generated test pattern so the rest of the pipeline keeps moving |
 | Not enough BRAM | Use the Cmod's 512 KB SRAM for the frame buffer |
 | GCM too complex | AES-CTR + AES-CMAC for authentication |
-| No second FPGA | Laptop base station: Python decrypt + display (reuse `/model`) |
+| No second FPGA | Laptop base station: Python decrypt + display (reuse `/model`). Worked out in full as the single board design (§13) |
 
 ## 10. Security and performance tests
 
@@ -334,3 +336,151 @@ Verify all vectors against the official documents before relying on them.
 ## 12. First task
 
 Phase 0, step 1: write `rtl/common/aes128_core.v` (iterative, encrypt-only, 1 round per clock, `start`/`done` handshake, on-the-fly key expansion) and `tb/tb_aes128_core.sv` using the FIPS-197 vector. Then a Tcl script that simulates it with XSim and synthesizes it for `xc7a35tcpg236-1`, and reports LUT/FF/BRAM usage and timing at 100 MHz.
+
+## 13. Single board design (proposed 2026-12-14)
+
+**Status: proposed, not yet adopted.** It needs the supervisor's agreement. Until it is adopted, §1–§12 stay the main design. §13.9 lists the sections that change if it is.
+
+**Goal:** smooth video (target 30 fps) over a short range (~50–100 m), with **one FPGA only** (the rover's). The Basys 3 and the base ESP32-S3 are replaced by a laptop. This is the §9 "laptop base station" fallback, promoted to a design of its own.
+
+### 13.1 System overview
+
+```
+ROVER (Cmod A7-35T)                                                     BASE (laptop, Python)
+OV7670 -> capture -> motion detect -> TX buffer -> AES-GCM -> SPI -> ESP32-S3 (SoftAP) ~~Wi-Fi~~ laptop Wi-Fi -> UDP -> AES-GCM decrypt -> verify -> frame -> window
+                                                                                                                    |
+motors/servos <- failsafe <- cmd decrypt+verify <- SPI <- ESP32-S3 ~~Wi-Fi~~ laptop Wi-Fi <- UDP <- AES-GCM encrypt <- keyboard/gamepad (every 50 ms)
+RO-PUF -> debias -> fuzzy extractor -> hash -> K (rover)                     enrolled K (laptop, encrypted at rest)
+At boot: authenticated HELLO exchange (unchanged, §5.2) -> both sides derive K_s = AES_K(N_rover || N_base)
+```
+
+- **Rover:** unchanged from §3, except the packet size (§13.4) and the SPI clock (§13.3).
+- **Base:** a Python app on a laptop, built on the golden model in `/model`.
+- **Network:** the rover's ESP32-S3 is a WPA3-SAE SoftAP; the laptop's built-in Wi-Fi joins it as a station (the reverse, laptop hotspot + ESP32 station, also works). The ESP32-S3 and the laptop's Wi-Fi card are both untrusted and only handle ciphertext.
+
+### 13.2 Hardware
+
+| Item | Part | Notes |
+|---|---|---|
+| Rover FPGA | Digilent Cmod A7-35T | as §4 |
+| Camera | OV7670 without FIFO | as §4 |
+| Wireless (rover) | **1×** ESP32-S3-WROOM-1U | SoftAP, external antenna. SPI slave to the FPGA + "ready" GPIO |
+| Base | Laptop with built-in Wi-Fi | Python 3 + `cryptography` + OpenCV or pygame |
+| Drive, pan-tilt, power | as §4 | |
+
+**Removed:** Basys 3, base ESP32-S3, VGA monitor.
+
+Why no ESP32 on the laptop side: an ESP32-S3 on the laptop's USB runs at full speed (12 Mbps), too close to the ~19 Mbps video stream. The laptop's own Wi-Fi has plenty of headroom.
+
+### 13.3 Video rate and link
+
+| Parameter | Value |
+|---|---|
+| Video | 320×240, 8-bit grayscale (as §5) |
+| Frame rate | **Target 30 fps** (`FPS_TX` = 30). Bring-up at 15, raise when the link is error-free |
+| Packets | 60 per frame, 1,320 B each (§13.4). At 30 fps: **1,800 packets/s, one every ~556 µs, ~19 Mbps** |
+| SPI SCLK | **33.3 MHz** (100 MHz ÷ 3) for 30 fps. 20 MHz is enough up to ~15 fps |
+| SPI wiring | Under ~10 cm, or a small adapter PCB. Long jumper wires cause bit errors at 33 MHz |
+| Camera | 30 fps QVGA is the OV7670's native mode; no CLKRC slowdown needed |
+| Crypto load | ~12,000 cycles per packet (81 data blocks × ~143 cycles, plus header, length block and setup) ≈ 120 µs at 100 MHz, ~22% of a 556 µs slot. The rover cores are unchanged |
+
+- **Main risk: the ESP32-S3** must receive ~19 Mbps over SPI and send 1,800 UDP datagrams/s at the same time. **First Phase 3 task:** a test firmware that does exactly this, before building around 30 fps at 8 bits.
+- **Fallback ladder** (each is a parameter change, still at a constant rate, §5.9):
+  1. `PIX_BITS` = 4: two pixels per byte, ~10 Mbps, 20 MHz SPI is enough. 16 gray levels.
+  2. Lower `FPS_TX` (20, 15).
+  3. 160×120.
+- **No compression** (e.g. JPEG on the FPGA): variable frame sizes break the constant-rate rule (§5.9), and it is a large extra block.
+- **No quad SPI** unless single-line SPI at 33 MHz turns out too slow; it needs more pins and more complex RTL.
+
+### 13.4 Packet format: 4 image lines per packet
+
+Same layout, header, IV and nonce rules as §5.1 / §5.2. Only the payload grows from 2 to 4 image lines, which halves the packet count (the ESP32 and the laptop spend a fixed amount of work per packet).
+
+```
+Offset  Size  Field        Visible     Value
+0       2     magic        plaintext   fixed constant, marks a packet start
+2       1     kind         plaintext   0x01 DATA (K_s), 0x05 HELLO (K), 0x06 HELLO_REQ
+3       3     session_id   plaintext   first 3 bytes of N_rover
+6       2     frame_no     plaintext   0 for DATA (real value is encrypted)
+8       2     chunk_no     plaintext   0 for DATA (real value is encrypted)
+10      8     counter      plaintext   +1 every packet, never repeats under K_s
+18      1     type         encrypted   0x01 video, 0x02 snapshot, 0x03 command, 0x07 padding
+19      1     flags        encrypted   bit 0 = motion
+20      2     frame_no     encrypted   real frame number (wraps at 65,535)
+22      2     chunk_no     encrypted   0–59 (one 4-line strip)
+24      1280  payload      encrypted   4 lines × 320 pixels × 8 bits
+1304    16    tag          plaintext   GCM tag over header (AAD) + ciphertext
+Total = 18 + 6 + 1280 + 16 = 1,320 B (multiple of 4)
+```
+
+- `chunk_no = c` carries image lines `4c` to `4c+3`.
+- GCM per packet: AAD 18 B = 2 blocks; plaintext 1,286 B = 80 full blocks + 6 B = 81 blocks; GHASH 2 + 81 + 1 length block = 84 blocks.
+- IV unchanged: `direction (1B) || session_id (3B) || counter (8B)`, rebuilt by the receiver from the header.
+- **Padding packet:** same 1,320 B, inner type 0x07, payload all zeros (it is encrypted, so it looks random on air).
+- **Command packet (base → rover):** 18 header + 6 inner header + 4 B button/motor state + 16 tag = **44 B** (multiple of 4), one every 50 ms.
+- **On the network:** 1,320 + 8 (UDP) + 20 (IP) = 1,348 B, under the 1,500 B Wi-Fi MTU, so every packet is one unfragmented datagram.
+- With `PIX_BITS` = 4 the payload is 640 B and the packet 680 B (still 4 lines per packet, still one size per mode).
+
+### 13.5 Laptop base station
+
+Python app in a new `/base_app` folder, reusing `model/gcm_model.py`:
+- UDP receive in a dedicated thread (1,800 packets/s); large socket receive buffer.
+- HELLO / HELLO_REQ / key confirmation and timeouts exactly as §5.2. `N_base` comes from `os.urandom` (replaces the base FPGA TRNG and its health tests).
+- Replay check per §5.2, then **verify the tag before using anything** (§5.1): commit a chunk to the frame only if the tag passes; padding is verified and discarded.
+- Display with OpenCV or pygame at full 8 bits (the VGA 4-bit limit of §5.6 no longer applies).
+- One 44 B command packet every 50 ms from keyboard or gamepad, sent even when nothing is pressed (§5.9). Use a timer thread, not the display loop.
+- Enrollment: the enrollment bitstream sends K over the Cmod's USB-UART to the laptop (§5.3 otherwise unchanged).
+
+### 13.6 Security changes
+
+The rover side is unchanged: no CPU on the rover sees plaintext, K is never stored, the ESP32 only sees ciphertext. What changes is the base.
+
+**New threat, base laptop compromised** (malware, theft, another user):
+- K can be stolen from disk, RAM, swap, crash dumps or backups.
+- With K and a recording of earlier HELLOs (the nonces are sent in the clear), every recorded session can be decrypted: there is no forward secrecy. This was also true with the Basys 3 base, but a laptop makes K far easier to steal.
+- Malware on the laptop can send valid commands and drive the rover.
+- Plaintext video is in the laptop's RAM and on its screen.
+- Python crypto is not constant-time and cannot reliably wipe keys from memory.
+
+**Mitigations (required for this design):**
+- A dedicated laptop, full-disk encryption, no other users, offline except for the rover link.
+- K encrypted at rest (passphrase or the OS keystore / TPM), loaded only while the base app runs.
+- Swap and hibernation disabled. Decrypted video not saved unless asked for.
+
+**Thesis:** state "base laptop compromise" as a known limitation in §2. The "inline FPGA crypto" claim now covers the rover only.
+
+**Timing:** OS scheduling makes the 50 ms command period jittery. This does not leak content (size and nominal rate stay fixed), and if the laptop stalls the rover fails safe (motors stop after ~500 ms, new HELLO after ~2 s).
+
+### 13.7 Build phases (if adopted)
+
+| Phase | Change from §8 |
+|---|---|
+| 0 | Done; all cores stay valid. Add the packet-size parameter (4 lines) and the Python base-side session code |
+| 1 | Camera → laptop instead of camera → VGA: a **debug bitstream** sends plaintext frames over the Cmod's USB-UART (a few fps is enough). Never deployed (§5.3) |
+| 2 | Encrypted chunks over USB-UART; the Python base decrypts them. Bad-tag chunks never reach the displayed frame |
+| 3 | **First:** ESP32-S3 throughput test (1,800 × 1,320 B UDP/s while receiving on SPI). Then SPI + ESP32-S3 SoftAP + laptop base app + constant-rate packetizer; 15 fps, then 30. Wireshark on the laptop shows the same packet size and rate with and without motion |
+| 4 | PUF + TRNG on the rover; enrollment over USB-UART. The "different key on the other board" test needs a **second Cmod A7** (or is reported as a limitation) |
+| 5, 6 | As §8. The FPGA-vs-laptop AES benchmark (§10.12) comes for free |
+
+### 13.8 Resources
+
+- Rover: as §7. TX buffer must hold a full 8-bit frame (76.8 KB) at 30 fps; the external SRAM is still the preferred place.
+- Base FPGA budget: no longer needed.
+
+### 13.9 Sections of the brief that change if adopted
+
+§2 (new threat row and limitation, §13.6), §3 (§13.1), §4 (§13.2), §5 frame rate and link (§13.3), §5.1 packet size (§13.4), §5.2 TRNG on the rover only (base uses `os.urandom`), §5.6 (no VGA), §5.9 (`FPS_TX` = 30, 1,800 packets/s), §6 folder layout (`/rtl/base` and `/constraints/basys3.xdc` dropped, `/base_app` added), §7 (base budget dropped), §8 (§13.7), §9, §10.10 (second Cmod for inter-chip tests), §10.11 (TRNG on the rover only).
+
+### 13.10 Alternatives considered
+
+| Option | Verdict | Why |
+|---|---|---|
+| 2× RFD900x (900 MHz FHSS radio modems), laptop base | Rejected for this goal; keep only if long range (km) becomes the goal | ~250 kbps air rate, ~100–150 kbps usable, half-duplex: 160×120 at 4 bits ≈ 1–1.5 fps. Serial byte stream needs framing (sync + length or COBS) and ~200 B packets (≤ ~250 B air frames). 915 MHz is not legal everywhere; the 868 MHz version has duty-cycle limits that conflict with constant-rate traffic. ~$100 per module, up to 1 W TX. Its own AES, MAVLink framing and Golay ECC must be off |
+| ESP32-S3 on the laptop's USB | Rejected | USB full speed (12 Mbps) is below the 30 fps stream |
+| Classic ESP32, ESP8266, ESP32-C3 | Rejected | ESP32 SPI slave max 10 MHz; ESP8266 too slow; C3 single core |
+| JPEG / compression on the FPGA | Rejected | Variable sizes break §5.9; large block |
+| Quad SPI | Not needed yet | Only if single SPI at 33 MHz is too slow |
+| Keep the Basys 3 base (§1–§12) | Still the main design until §13 is adopted | Crypto in hardware on both ends; needs a second FPGA and a second ESP32 |
+
+**Pros of the single board design:** one FPGA, one ESP32, no base RTL (`vga_ctrl`, `frame_buffer`, `chunk_buffer`, `cmd_encoder`, `base_top`) and no base firmware; full 8-bit display; 30 fps; easy Wireshark capture on the base itself.
+**Cons:** the base is a general-purpose computer (§13.6); range is Wi-Fi range; the ESP32-S3 runs near its limit at 30 fps; PUF inter-chip tests need a second Cmod.

@@ -166,3 +166,17 @@ The test vectors in `model\vectors` come from Python's `cryptography` library. T
 3. PUF sizing tables: `.venv\Scripts\python model\puf_entropy.py` (see `docs\puf_entropy.md`).
 
 The Wycheproof file `model\vectors\aes_gcm_test.json` was downloaded from https://github.com/C2SP/wycheproof (`testvectors_v1/aes_gcm_test.json`).
+
+## G. Refresh the chip map
+
+The "Chip map" tab of `docs\hardware-explorer.html` shows where Vivado placed each core. It is a snapshot, so refresh it after each synthesis:
+
+1. Run the synthesis first (`scripts\run_all.bat`, or `scripts\run.bat <module> synth`).
+2. In a Command Prompt in the project folder, type:
+   ```
+   scripts\chipmap.bat
+   ```
+   It takes about a minute and ends with `*** Chip map updated ***`. If it fails, see `build\chipmap.log`.
+3. Reload `docs\hardware-explorer.html` in the browser and open the **Chip map** tab. The date under the map shows when the data was exported.
+
+A new core appears automatically, coloured by its sub-instances. To give it real colours and explanations, add group rules to `GROUPS` in `scripts\chipmap_build.py` and matching descriptions to `CM_MOD` in the page.

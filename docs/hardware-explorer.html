@@ -364,6 +364,35 @@ button.bitbtn { cursor: pointer; }
 .pkt .big { flex: 1 1 180px; }
 .pkt-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); }
 .pkt-key i { display: inline-block; width: 14px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+/* chip map */
+:root { --g0: #1b5cc0; --g1: #c2560c; --g2: #0f8a6a; --g3: #ad2a63; --g4: #7550c4; --g5: #8c7300; --g6: #4a6b7a; --cm-empty: #d5dedd; --cm-emptym: #c6d1d0; --cm-hard: #dfe6e5; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --g0: #6fa7ff; --g1: #f39a5a; --g2: #4fcfa8; --g3: #f0729f; --g4: #b39bff; --g5: #e0c454; --g6: #93b3c2; --cm-empty: #222d33; --cm-emptym: #2a363d; --cm-hard: #1a2328; }
+}
+:root[data-theme="dark"] { --g0: #6fa7ff; --g1: #f39a5a; --g2: #4fcfa8; --g3: #f0729f; --g4: #b39bff; --g5: #e0c454; --g6: #93b3c2; --cm-empty: #222d33; --cm-emptym: #2a363d; --cm-hard: #1a2328; }
+.cm-mods { display: flex; flex-wrap: wrap; gap: 6px; }
+.cm-mods .btn { font-family: var(--f-mono); font-size: 12.5px; }
+.cm-tools { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.cm-tools .zoom { display: flex; gap: 4px; }
+.cm-stage { position: relative; border: 1px solid var(--rule); border-radius: 4px; background: var(--panel); overflow: hidden; touch-action: none; }
+#cmCv { display: block; width: 100%; height: min(78vh, 760px); min-height: 320px; cursor: crosshair; }
+#cmCv.drag { cursor: grabbing; }
+.cm-status { font: 12px/1.4 var(--f-mono); color: var(--muted); padding: 7px 10px; border-top: 1px solid var(--rule); background: var(--panel); min-height: 2.9em; overflow-wrap: anywhere; }
+.cm-status b { color: var(--ink); font-weight: 600; }
+.cm-legend { display: grid; gap: 4px; }
+.cm-legend button { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; font: 14px var(--f-body); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; padding: 7px 10px; cursor: pointer; }
+.cm-legend button:hover { border-color: var(--ink); }
+.cm-legend button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.cm-legend button:focus-visible { outline: 2px solid var(--data); outline-offset: 2px; }
+.cm-legend i { width: 16px; height: 16px; border-radius: 2px; }
+.cm-legend small { font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.cm-sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
+.cm-feat tbody tr { cursor: pointer; }
+.cm-feat tbody tr:hover td, .cm-feat tbody tr[aria-selected="true"] td { background: var(--data-soft); }
+.cm-feat td { font-family: var(--f-body); font-size: 13.5px; }
+.cm-feat td:first-child { font-family: var(--f-mono); font-size: 12.5px; white-space: nowrap; }
+@media (max-width: 560px) { .cm-legend small { white-space: normal; } }
 </style>
 
 <div class="topbar">
@@ -378,6 +407,9 @@ button.bitbtn { cursor: pointer; }
       <a href="#puf">PUF → K</a>
       <a href="#trng">TRNG</a>
       <a href="#session">Session setup</a>
+      <a href="#chip">Chip map</a>
+      <a href="#single">Single board</a>
+      <a href="#packet2">1,320 B packet</a>
     </nav>
   </div>
 </div>
@@ -621,6 +653,7 @@ button.bitbtn { cursor: pointer; }
     <div class="note-card"><h3>Session block too big</h3><p>session_kdf + hello_fsm use 1,743 LUTs against a 200–400 budget, mostly wide registers kept twice. Fix planned for Phase 3 when the top levels share one GCM engine.</p></div>
     <div class="note-card"><h3>Bitstream security: decided</h3><p>Option B on all main boards: the own-bitstream attack is documented as a known limitation. If the supervisor agrees and a spare Cmod is available, Option A (eFUSE key + CFG_AES_Only, permanent) is burned on that spare board only, at the end of Phase 6, as a demonstration.</p></div>
     <div class="note-card"><h3>Lint and hardware</h3><p>Verilator is not installed yet, so the lint rule is still open. No boards bought: Basys 3, Cmod A7-35T, OV7670 without FIFO, 2× ESP32-S3-WROOM-1U.</p></div>
+    <div class="note-card"><h3>Single board design: proposed</h3><p>One FPGA on the rover, one ESP32-S3, a laptop as the base, up to 30 fps over a short range. Needs the supervisor's agreement; until then this page shows the main design. <a href="#single">Details</a></p></div>
   </div>
 </section>
 </div>
@@ -1602,6 +1635,402 @@ button.bitbtn { cursor: pointer; }
       <tr tabindex="0" data-view="session" data-id="k_gmac"><td class="m">OP_GMAC</td><td>GMAC tag under K over up to 48 bytes of AAD; verify mode compares with the received tag</td><td class="m">GCM, empty text</td><td>Signing and checking HELLOs</td></tr>
     </tbody>
   </table>
+  </div>
+</section>
+</div>
+
+<!-- ======================================================================= -->
+<div class="view" id="view-chip" hidden>
+<header>
+  <div class="eyebrow">xc7a35tcpg236-1 · routed checkpoints from scripts/synth.tcl · Vivado 2026.1</div>
+  <h1>Chip map</h1>
+  <p>Where each core really sits on the Artix-7, taken from its routed <span class="mono">.dcp</span> file. It is the same picture as Vivado's Device window: columns of logic slices, block RAM and DSP, I/O pins down both edges, clock managers and the configuration block. Click any square to see what it is and what it does in this project.</p>
+  <dl class="spec" id="cmSpec"></dl>
+</header>
+
+<section>
+  <div class="sec-head">
+    <h2>The die, as Vivado draws it</h2>
+    <p class="muted">Each core was placed and routed on its own (out-of-context), so each one had the whole chip to itself. In <span class="mono">rover_top</span> and <span class="mono">base_top</span> they will share it. Scroll to zoom, drag to move.</p>
+  </div>
+  <div class="cm-mods" id="cmMods" role="group" aria-label="Core to show"></div>
+  <div class="cm-tools">
+    <label class="check"><input type="checkbox" id="cmPath" checked> Critical path</label>
+    <label class="check"><input type="checkbox" id="cmRegions" checked> Clock regions</label>
+    <label class="check"><input type="checkbox" id="cmDim"> Hide empty sites</label>
+    <div class="zoom">
+      <button class="btn" type="button" id="cmOut" aria-label="Zoom out">−</button>
+      <button class="btn" type="button" id="cmIn" aria-label="Zoom in">+</button>
+      <button class="btn" type="button" id="cmFit">Whole chip</button>
+      <button class="btn" type="button" id="cmCore">Zoom to core</button>
+    </div>
+  </div>
+  <div class="cm-stage">
+    <canvas id="cmCv" role="img" aria-label="Device view of the FPGA with the selected core's placed logic coloured by function"></canvas>
+    <div class="cm-status" id="cmStatus" aria-live="polite">Move over the chip.</div>
+  </div>
+  <p class="muted" id="cmStamp" style="font-size:13px"></p>
+  <div class="below">
+    <div class="card">
+      <div class="kind">What the colours are</div>
+      <div class="cm-legend" id="cmLegend"></div>
+      <p class="muted" style="font-size:13px">Click a colour to show only that part. A slice is coloured by the part that owns most of its cells.</p>
+    </div>
+    <div class="card" id="cmDet" aria-live="polite"></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2>Every kind of tile on the die</h2>
+    <p class="muted">Click a row to find it on the map.</p>
+  </div>
+  <div class="scroll">
+  <table class="vals cm-feat" id="cmFeat">
+    <thead><tr><th>Tile</th><th>On this chip</th><th>Used by this project</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2>Make the same picture in Vivado</h2>
+  </div>
+  <div class="card">
+    <ol style="margin:0;padding-left:1.3em;display:grid;gap:6px;max-width:72ch">
+      <li>Run <span class="mono">scripts\run.bat &lt;module&gt; synth</span> (or <span class="mono">scripts\run_all.bat</span>) so the routed checkpoint exists. Then <span class="mono">scripts\chipmap.bat</span> refreshes this tab.</li>
+      <li>In Vivado: <b>File → Checkpoint → Open…</b> and pick <span class="mono">%LOCALAPPDATA%\rover_fpga_build\synth\&lt;module&gt;\&lt;module&gt;_routed.dcp</span>.</li>
+      <li>The <b>Device</b> window opens (if not: <b>Window → Device</b>). Used slices are drawn in cyan.</li>
+      <li>To colour a part: in the <b>Netlist</b> window, right-click a sub-block (for example <span class="mono">u_ghash</span>) → <b>Highlight Leaf Cells</b> → pick a colour.</li>
+      <li>Critical path: <b>Reports → Timing → Report Timing Summary… → OK</b>, then click the worst path in the timing window. It is drawn on the Device view.</li>
+      <li>Clock regions: in the Device window toolbar, open <b>Device View Options</b> (the gear) → <b>Layers</b> → tick <b>Clock Regions</b>.</li>
+    </ol>
+  </div>
+</section>
+</div>
+
+<!-- ======================================================================= -->
+<div class="view" id="view-single" hidden>
+<header>
+  <div class="eyebrow">Proposed design · project brief §13 · not yet adopted</div>
+  <h1>Single board design</h1>
+  <p>One FPGA only, on the rover. The Basys 3 and the base ESP32-S3 are replaced by a laptop running a Python base app, and the laptop's own Wi-Fi joins the rover's ESP32-S3. The goal is smooth video, up to 30 fps, over a short range (~50–100 m). The rover hardware and every Phase 0 core stay as they are.</p>
+  <dl class="spec">
+    <div><dt>FPGAs</dt><dd>1 <small>rover only</small></dd></div>
+    <div><dt>ESP32-S3</dt><dd>1 <small>SoftAP</small></dd></div>
+    <div><dt>Target</dt><dd>30 <small>fps, 320×240</small></dd></div>
+    <div><dt>Link</dt><dd>~19 <small>Mbps</small></dd></div>
+    <div><dt>SPI clock</dt><dd>33.3 <small>MHz</small></dd></div>
+    <div><dt>Packet</dt><dd>1,320 <small>bytes</small></dd></div>
+  </dl>
+</header>
+
+<section>
+  <div class="sec-head">
+    <h2>System map</h2>
+    <p class="muted">The rover half is the same as on the Overview tab; click a solid box to open its tab. The base is now software on a laptop (dashed: not written yet). The red zone is untrusted: the rover's ESP32-S3, the laptop's Wi-Fi card and the air between them only ever see ciphertext.</p>
+  </div>
+  <div class="legend">
+    <span><i class="l-built"></i>built and tested</span>
+    <span><i class="l-plan"></i>planned</span>
+    <span><i class="l-data"></i>video</span>
+    <span><i class="l-ctrl"></i>commands</span>
+    <span><i class="l-key"></i>keys</span>
+  </div>
+  <div class="scroll">
+<svg class="msch" viewBox="0 0 1232 452" role="img" aria-label="Single board design: rover FPGA, one ESP32-S3, laptop base">
+  <rect class="frame" x="8" y="26" width="552" height="418" rx="6"/>
+  <rect class="zone" x="568" y="26" width="104" height="418" rx="6"/>
+  <rect class="frame" x="680" y="26" width="544" height="418" rx="6"/>
+  <text class="t-lane" x="20" y="50">ROVER · CMOD A7-35T (unchanged)</text>
+  <text class="t-lane" x="620" y="50" text-anchor="middle" style="fill:var(--bad)">UNTRUSTED</text>
+  <text class="t-lane" x="692" y="50">BASE · LAPTOP (PYTHON)</text>
+
+  <!-- rover flows -->
+  <path class="fl fl-d" d="M100,102 H110" marker-end="url(#ahd)"/>
+  <path class="fl fl-d" d="M190,102 H200" marker-end="url(#ahd)"/>
+  <path class="fl fl-d" d="M280,102 H290" marker-end="url(#ahd)"/>
+  <path class="fl fl-d" d="M370,102 H380" marker-end="url(#ahd)"/>
+  <path class="fl fl-d" d="M460,102 H470" marker-end="url(#ahd)"/>
+  <path class="fl fl-d" d="M550,104 H580" marker-end="url(#ahd)" marker-start="url(#ahd)"/>
+  <text class="t-net" x="565" y="76" text-anchor="middle">SPI</text>
+  <path class="fl fl-c" d="M470,192 H460" marker-end="url(#ahc)"/>
+  <path class="fl fl-c" d="M380,192 H190" marker-end="url(#ahc)"/>
+  <text class="t-net" x="285" y="186" text-anchor="middle">verified commands only</text>
+  <path class="fl fl-c" d="M110,192 H100" marker-end="url(#ahc)"/>
+  <path class="fl fl-k" d="M100,292 H110" marker-end="url(#ahk)"/>
+  <path class="fl fl-k" d="M190,292 H200" marker-end="url(#ahk)"/>
+  <path class="fl fl-k" d="M280,292 H290" marker-end="url(#ahk)"/>
+  <path class="fl fl-k" d="M370,292 H380" marker-end="url(#ahk)"/>
+  <text class="t-net" x="375" y="284" text-anchor="end">K</text>
+  <path class="fl fl-k" d="M190,378 H200" marker-end="url(#ahk)"/>
+  <path class="fl fl-k" d="M280,378 H380" marker-end="url(#ahk)"/>
+  <text class="t-net" x="330" y="372" text-anchor="middle">nonces</text>
+  <path class="fl fl-k" d="M420,270 V216" marker-end="url(#ahk)"/>
+  <text class="t-net" x="428" y="248">K_s</text>
+  <text class="t-net" x="110" y="337">helper data in flash (public)</text>
+
+  <!-- untrusted -->
+  <path class="fl fl-i" d="M620,124 L612,134 L628,144 L612,154 L628,164 L620,176"/>
+  <text class="t-sub" x="634" y="154">Wi-Fi</text>
+  <path class="fl fl-d" d="M660,196 H690" marker-end="url(#ahd)" marker-start="url(#ahd)"/>
+  <text class="t-sub" x="620" y="262" text-anchor="middle">sees only</text>
+  <text class="t-sub" x="620" y="276" text-anchor="middle">ciphertext:</text>
+  <text class="t-sub" x="620" y="290" text-anchor="middle">1,320 B every</text>
+  <text class="t-sub" x="620" y="304" text-anchor="middle">~556 µs, and</text>
+  <text class="t-sub" x="620" y="318" text-anchor="middle">44 B every 50 ms</text>
+
+  <!-- base flows -->
+  <path class="fl fl-d" d="M770,102 H780" marker-end="url(#ahd)"/>
+  <path class="fl fl-d" d="M860,102 H870" marker-end="url(#ahd)"/>
+  <path class="fl fl-d" d="M950,102 H960" marker-end="url(#ahd)"/>
+  <text class="t-net" x="955" y="74" text-anchor="middle">tag OK</text>
+  <path class="fl fl-d" d="M1040,102 H1050" marker-end="url(#ahd)"/>
+  <path class="fl fl-d" d="M1130,102 H1140" marker-end="url(#ahd)"/>
+  <path class="fl fl-c" d="M1140,192 H1130" marker-end="url(#ahc)"/>
+  <path class="fl fl-c" d="M1050,192 H860" marker-end="url(#ahc)"/>
+  <text class="t-net" x="955" y="186" text-anchor="middle">44 B command every 50 ms</text>
+  <path class="fl fl-c" d="M780,192 H770" marker-end="url(#ahc)"/>
+  <path class="fl fl-k" d="M960,292 H950" marker-end="url(#ahk)"/>
+  <text class="t-net" x="955" y="284" text-anchor="end">K</text>
+  <path class="fl fl-k" d="M960,378 H950" marker-end="url(#ahk)"/>
+  <path class="fl fl-k" d="M820,270 V216" marker-end="url(#ahk)"/>
+  <text class="t-net" x="828" y="248">K_s</text>
+
+  <!-- rover boxes -->
+  <g class="ob plan"><rect x="20" y="80" width="80" height="44" rx="3"/><text class="t-name" x="60" y="99" text-anchor="middle">Camera</text><text class="t-sub" x="60" y="114" text-anchor="middle">OV7670 30 fps</text></g>
+  <g class="ob plan"><rect x="110" y="80" width="80" height="44" rx="3"/><text class="t-name" x="150" y="99" text-anchor="middle">Capture</text><text class="t-sub" x="150" y="114" text-anchor="middle">SCCB + FIFO</text></g>
+  <g class="ob built" data-go="motion" tabindex="0" role="link" aria-label="motion_detect"><rect x="200" y="80" width="80" height="44" rx="3"/><text class="t-name" x="240" y="99" text-anchor="middle">Motion</text><text class="t-sub" x="240" y="114" text-anchor="middle">motion_detect</text></g>
+  <g class="ob plan"><rect x="290" y="80" width="80" height="44" rx="3"/><text class="t-name" x="330" y="99" text-anchor="middle">TX buffer</text><text class="t-sub" x="330" y="114" text-anchor="middle">512 KB SRAM</text></g>
+  <g class="ob built" data-go="aes-gcm" tabindex="0" role="link" aria-label="aes_gcm on the rover"><rect x="380" y="80" width="80" height="134" rx="3"/><text class="t-name" x="420" y="140" text-anchor="middle">AES-GCM</text><text class="t-sub" x="420" y="155" text-anchor="middle">aes_gcm</text><text class="t-sub" x="420" y="170" text-anchor="middle">~22% busy</text></g>
+  <g class="ob plan"><rect x="470" y="80" width="80" height="134" rx="3"/><text class="t-name" x="510" y="140" text-anchor="middle">Packets</text><text class="t-sub" x="510" y="155" text-anchor="middle">SPI 33.3 MHz</text><text class="t-sub" x="510" y="170" text-anchor="middle">1,800 pkt/s</text></g>
+  <g class="ob plan"><rect x="20" y="170" width="80" height="44" rx="3"/><text class="t-name" x="60" y="189" text-anchor="middle">Motors</text><text class="t-sub" x="60" y="204" text-anchor="middle">PWM + servos</text></g>
+  <g class="ob plan"><rect x="110" y="170" width="80" height="44" rx="3"/><text class="t-name" x="150" y="189" text-anchor="middle">Failsafe</text><text class="t-sub" x="150" y="204" text-anchor="middle">stop at 500 ms</text></g>
+  <g class="ob built" data-go="puf" tabindex="0" role="link" aria-label="ro_puf"><rect x="20" y="270" width="80" height="44" rx="3"/><text class="t-name" x="60" y="289" text-anchor="middle">RO-PUF</text><text class="t-sub" x="60" y="304" text-anchor="middle">1,280 ROs</text></g>
+  <g class="ob built" data-go="puf" tabindex="0" role="link" aria-label="puf_debias"><rect x="110" y="270" width="80" height="44" rx="3"/><text class="t-name" x="150" y="289" text-anchor="middle">Debias</text><text class="t-sub" x="150" y="304" text-anchor="middle">Von Neumann</text></g>
+  <g class="ob built" data-go="puf" tabindex="0" role="link" aria-label="fuzzy_extractor"><rect x="200" y="270" width="80" height="44" rx="3"/><text class="t-name" x="240" y="289" text-anchor="middle">Fuzzy ext.</text><text class="t-sub" x="240" y="304" text-anchor="middle">rep(5) code</text></g>
+  <g class="ob built" data-go="puf" tabindex="0" role="link" aria-label="puf_hash"><rect x="290" y="270" width="80" height="44" rx="3"/><text class="t-name" x="330" y="289" text-anchor="middle">Hash</text><text class="t-sub" x="330" y="304" text-anchor="middle">Davies–Meyer</text></g>
+  <g class="ob built" data-go="session" tabindex="0" role="link" aria-label="session setup on the rover"><rect x="380" y="270" width="170" height="130" rx="3"/><text class="t-name" x="465" y="326" text-anchor="middle">Session setup</text><text class="t-sub" x="465" y="342" text-anchor="middle">hello_fsm · session_kdf</text><text class="t-sub" x="465" y="357" text-anchor="middle">K_s = AES_K(N_r ‖ N_b)</text></g>
+  <g class="ob built" data-go="trng" tabindex="0" role="link" aria-label="ro_trng on the rover"><rect x="110" y="356" width="80" height="44" rx="3"/><text class="t-name" x="150" y="375" text-anchor="middle">TRNG</text><text class="t-sub" x="150" y="390" text-anchor="middle">ro_trng</text></g>
+  <g class="ob built" data-go="trng" tabindex="0" role="link" aria-label="trng_health on the rover"><rect x="200" y="356" width="80" height="44" rx="3"/><text class="t-name" x="240" y="375" text-anchor="middle">Health</text><text class="t-sub" x="240" y="390" text-anchor="middle">trng_health</text></g>
+
+  <!-- radios -->
+  <g class="ob plan"><rect x="580" y="84" width="80" height="40" rx="3"/><text class="t-name" x="620" y="101" text-anchor="middle">ESP32-S3</text><text class="t-sub" x="620" y="115" text-anchor="middle">SoftAP, WPA3</text></g>
+  <g class="ob plan"><rect x="580" y="176" width="80" height="40" rx="3"/><text class="t-name" x="620" y="193" text-anchor="middle">Wi-Fi card</text><text class="t-sub" x="620" y="207" text-anchor="middle">in the laptop</text></g>
+
+  <!-- laptop boxes -->
+  <g class="ob plan"><rect x="690" y="80" width="80" height="134" rx="3"/><text class="t-name" x="730" y="140" text-anchor="middle">UDP</text><text class="t-sub" x="730" y="155" text-anchor="middle">rx thread</text><text class="t-sub" x="730" y="170" text-anchor="middle">replay check</text></g>
+  <g class="ob plan"><rect x="780" y="80" width="80" height="134" rx="3"/><text class="t-name" x="820" y="140" text-anchor="middle">AES-GCM</text><text class="t-sub" x="820" y="155" text-anchor="middle">cryptography</text><text class="t-sub" x="820" y="170" text-anchor="middle">dec + enc</text></g>
+  <g class="ob plan"><rect x="870" y="80" width="80" height="44" rx="3"/><text class="t-name" x="910" y="99" text-anchor="middle">Chunk</text><text class="t-sub" x="910" y="114" text-anchor="middle">4 lines</text></g>
+  <g class="ob plan"><rect x="960" y="80" width="80" height="44" rx="3"/><text class="t-name" x="1000" y="99" text-anchor="middle">Frame</text><text class="t-sub" x="1000" y="114" text-anchor="middle">8-bit array</text></g>
+  <g class="ob plan"><rect x="1050" y="80" width="80" height="44" rx="3"/><text class="t-name" x="1090" y="99" text-anchor="middle">Window</text><text class="t-sub" x="1090" y="114" text-anchor="middle">OpenCV</text></g>
+  <g class="ob plan"><rect x="1140" y="80" width="76" height="44" rx="3"/><text class="t-name" x="1178" y="99" text-anchor="middle">Screen</text><text class="t-sub" x="1178" y="114" text-anchor="middle">256 grays</text></g>
+  <g class="ob plan"><rect x="1050" y="170" width="80" height="44" rx="3"/><text class="t-name" x="1090" y="189" text-anchor="middle">Commands</text><text class="t-sub" x="1090" y="204" text-anchor="middle">50 ms timer</text></g>
+  <g class="ob plan"><rect x="1140" y="170" width="76" height="44" rx="3"/><text class="t-name" x="1178" y="189" text-anchor="middle">Keyboard</text><text class="t-sub" x="1178" y="204" text-anchor="middle">or gamepad</text></g>
+  <g class="ob plan"><rect x="780" y="270" width="170" height="130" rx="3"/><text class="t-name" x="865" y="326" text-anchor="middle">Session setup</text><text class="t-sub" x="865" y="342" text-anchor="middle">HELLO in Python</text><text class="t-sub" x="865" y="357" text-anchor="middle">same K_s as the rover</text></g>
+  <g class="ob plan"><rect x="960" y="270" width="80" height="44" rx="3"/><text class="t-name" x="1000" y="289" text-anchor="middle">Enrolled K</text><text class="t-sub" x="1000" y="304" text-anchor="middle">encrypted</text></g>
+  <g class="ob plan"><rect x="960" y="356" width="80" height="44" rx="3"/><text class="t-name" x="1000" y="375" text-anchor="middle">N_base</text><text class="t-sub" x="1000" y="390" text-anchor="middle">os.urandom</text></g>
+  <text class="t-sub" x="1216" y="436" text-anchor="end">No second FPGA: the laptop replaces the Basys 3, its TRNG and the base ESP32-S3.</text>
+</svg>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2>What changes</h2>
+    <p class="muted">Everything on the rover stays; the base moves from RTL to Python.</p>
+  </div>
+  <div class="tbl-wrap">
+  <table class="map">
+    <thead><tr><th>Part</th><th>In the single board design</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>aes128_core, ghash, aes_gcm, session_kdf, hello_fsm, ro_trng, trng_health, PUF chain, motion_detect</td><td>Used on the rover exactly as built in Phase 0.</td><td><span class="badge ok">kept</span></td></tr>
+      <tr><td>Packetizer, SPI master</td><td>4 image lines per packet (1,320 B) instead of 2; SPI at 33.3 MHz (100 MHz ÷ 3) for 30 fps.</td><td><span class="badge warn">parameters</span></td></tr>
+      <tr><td>Basys 3, base ESP32-S3, VGA monitor</td><td>Not needed. The laptop's Wi-Fi joins the rover's SoftAP directly.</td><td><span class="badge plain">removed</span></td></tr>
+      <tr><td>vga_ctrl, frame_buffer, chunk_buffer, cmd_encoder, base_top, basys3.xdc</td><td>Not written. Their jobs move into the Python base app.</td><td><span class="badge plain">removed</span></td></tr>
+      <tr><td>Base TRNG and health tests</td><td>N_base comes from <span class="mono">os.urandom</span>.</td><td><span class="badge plain">removed</span></td></tr>
+      <tr><td>/base_app (Python)</td><td>UDP receive thread, HELLO / HELLO_REQ, replay check, verify-then-display, 50 ms command timer. Built on <span class="mono">model/gcm_model.py</span>.</td><td><span class="badge warn">new</span></td></tr>
+      <tr><td>Enrollment</td><td>The enrollment bitstream sends K over the Cmod's USB-UART to the laptop.</td><td><span class="badge warn">simpler</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2>Can it do 30 fps?</h2>
+    <p class="muted">320×240 at 8 bits = 60 packets per frame. At 30 fps that is 1,800 packets of 1,320 B per second, about 19 Mbps, all the time (constant rate, brief §5.9).</p>
+  </div>
+  <div class="tbl-wrap">
+  <table class="map">
+    <thead><tr><th>Part</th><th>Load at 30 fps</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>OV7670</td><td>30 fps QVGA is its native mode.</td><td><span class="badge ok">OK</span></td></tr>
+      <tr><td>Rover AES-GCM</td><td>~12,000 cycles ≈ 120 µs per packet, against a 556 µs slot: ~22% busy.</td><td><span class="badge ok">OK</span></td></tr>
+      <tr><td>Laptop decrypt + display</td><td>1,800 packets/s in Python with a dedicated receive thread.</td><td><span class="badge ok">OK</span></td></tr>
+      <tr><td>Laptop Wi-Fi</td><td>~19 Mbps at short range is easy; it fails at distance, because constant-rate traffic can't slow down.</td><td><span class="badge ok">OK close up</span></td></tr>
+      <tr><td>SPI</td><td>20 MHz is too tight. 33.3 MHz works with wires under ~10 cm or a small adapter PCB.</td><td><span class="badge warn">33 MHz</span></td></tr>
+      <tr><td>ESP32-S3</td><td>Receives ~19 Mbps on SPI and sends 1,800 UDP datagrams/s at once: near its limit. Tested first in Phase 3.</td><td><span class="badge bad">main risk</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>If the ESP32-S3 can't keep up, step down one parameter at a time, still at a constant rate: 4-bit pixels (~10 Mbps, 20 MHz SPI is enough) → 20 or 15 fps → 160×120. No compression: variable frame sizes would break the constant-rate rule.</p>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2>The cost: the base is a laptop</h2>
+    <p class="muted">The rover is as secure as before. The base is now a general-purpose computer (brief §13.6).</p>
+  </div>
+  <div class="tbl-wrap">
+  <table class="map">
+    <thead><tr><th>Someone who gets into the laptop can…</th><th>Mitigation</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>Steal K from disk, RAM, swap or backups</td><td>Dedicated, offline laptop; full-disk encryption; K encrypted at rest and loaded only while the app runs; swap and hibernation off.</td><td><span class="badge warn">reduce</span></td></tr>
+      <tr><td>Decrypt every recorded session (HELLO nonces are sent in the clear, so K is enough)</td><td>Same as above. Also true with the Basys 3 base, but K is much easier to steal from a laptop.</td><td><span class="badge plain">limitation</span></td></tr>
+      <tr><td>Drive the rover with valid commands</td><td>Same as above.</td><td><span class="badge plain">limitation</span></td></tr>
+      <tr><td>Watch the video</td><td>Don't save decrypted video unless asked for.</td><td><span class="badge plain">limitation</span></td></tr>
+      <tr><td>Use timing side channels (Python crypto is not constant-time)</td><td>No other users on the laptop.</td><td><span class="badge plain">limitation</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>If the laptop stalls, the rover fails safe: motors stop after ~500 ms and a new HELLO starts after ~2 s.</p>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2>Build phases if adopted</h2>
+    <p class="muted">Changes from the main plan (brief §13.7).</p>
+  </div>
+  <div class="phases">
+    <div class="phase"><div class="n">0</div><p>Done; every core stays valid. Add the 4-line packet parameter and the Python session code.</p><span class="badge ok">passed</span></div>
+    <div class="phase"><div class="n">1</div><p>Camera → laptop instead of → VGA: a debug bitstream sends plaintext frames over the Cmod's USB-UART. Never deployed.</p><span class="badge plain">changed</span></div>
+    <div class="phase"><div class="n">2</div><p>Encrypted chunks over USB-UART; the Python base decrypts them. Bad-tag chunks never reach the displayed frame.</p><span class="badge plain">changed</span></div>
+    <div class="phase"><div class="n">3</div><p>First an ESP32-S3 throughput test (1,800 × 1,320 B UDP/s while receiving on SPI). Then the full link, 15 fps, then 30. Wireshark on the laptop itself.</p><span class="badge plain">changed</span></div>
+    <div class="phase"><div class="n">4</div><p>PUF and TRNG on the rover; enrollment over USB-UART. "Different key on the other board" needs a second Cmod A7.</p><span class="badge plain">changed</span></div>
+    <div class="phase"><div class="n">5–6</div><p>As the main plan. The FPGA-vs-laptop AES benchmark comes for free.</p><span class="badge plain">same</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2>Other options we looked at</h2>
+  </div>
+  <div class="tbl-wrap">
+  <table class="map">
+    <thead><tr><th>Option</th><th>Why not</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>2× RFD900x radio modems (900 MHz, km range)</td><td>~100–150 kbps usable: 160×120 at ~1 fps. Byte stream needs framing; ~200 B packets; 915 MHz not legal everywhere and 868 MHz duty-cycle limits clash with constant-rate traffic; ~$100 each. Only worth it if long range becomes the goal.</td><td><span class="badge bad">rejected</span></td></tr>
+      <tr><td>ESP32-S3 on the laptop's USB</td><td>USB full speed is 12 Mbps, below the 30 fps stream.</td><td><span class="badge bad">rejected</span></td></tr>
+      <tr><td>Classic ESP32, ESP8266, ESP32-C3</td><td>Classic ESP32 SPI slave tops out at 10 MHz; ESP8266 too slow; C3 has one core.</td><td><span class="badge bad">rejected</span></td></tr>
+      <tr><td>JPEG on the FPGA</td><td>Variable sizes break the constant-rate rule, and it is a large block.</td><td><span class="badge bad">rejected</span></td></tr>
+      <tr><td>Quad SPI</td><td>Four data wires, 4× faster, but more pins and RTL. Only if single SPI at 33 MHz is too slow.</td><td><span class="badge plain">not yet</span></td></tr>
+      <tr><td>Basys 3 base (main design)</td><td>Crypto in hardware on both ends, but needs a second FPGA and ESP32.</td><td><span class="badge ok">main until §13 adopted</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</div>
+
+<!-- ======================================================================= -->
+<div class="view" id="view-packet2" hidden>
+<header>
+  <div class="eyebrow">Single board design · project brief §13.4</div>
+  <h1>The 1,320-byte packet</h1>
+  <p>Same layout, header, IV and nonce rules as the main design. The only change: each video packet carries 4 image lines instead of 2, so a frame is 60 packets instead of 120. The ESP32 and the laptop spend a fixed amount of work per packet, so half as many packets is half the load.</p>
+  <dl class="spec">
+    <div><dt>Packet</dt><dd>1,320 <small>bytes</small></dd></div>
+    <div><dt>Image</dt><dd>4 <small>lines / packet</small></dd></div>
+    <div><dt>Per frame</dt><dd>60 <small>packets</small></dd></div>
+    <div><dt>At 30 fps</dt><dd>1,800 <small>packets/s</small></dd></div>
+    <div><dt>GHASH</dt><dd>84 <small>blocks</small></dd></div>
+    <div><dt>Command</dt><dd>44 <small>bytes</small></dd></div>
+  </dl>
+</header>
+
+<section>
+  <div class="sec-head">
+    <h2>What someone on the Wi-Fi can see</h2>
+    <p class="muted">One rover video packet, not to scale. Padding packets look exactly the same.</p>
+  </div>
+  <div class="pkt" role="img" aria-label="Packet layout: 18-byte readable header, 1286 encrypted bytes, 16-byte tag">
+    <div class="clear">magic<small>2 B</small></div>
+    <div class="clear">kind<small>1 B</small></div>
+    <div class="clear">session_id<small>3 B</small></div>
+    <div class="clear">0 0<small>4 B</small></div>
+    <div class="clear">counter<small>8 B</small></div>
+    <div class="enc">type<small>1 B</small></div>
+    <div class="enc">flags<small>1 B · motion</small></div>
+    <div class="enc">frame, chunk<small>4 B</small></div>
+    <div class="enc big">1,280 bytes of image (4 lines), or padding<small>1,280 B</small></div>
+    <div class="tagb">tag<small>16 B</small></div>
+  </div>
+  <div class="pkt-key">
+    <span><i style="background:var(--band);border:1px solid var(--rule)"></i>readable header (authenticated as GCM AAD)</span>
+    <span><i style="background:var(--data-soft);border:1px solid var(--data)"></i>encrypted</span>
+    <span><i style="background:var(--key-soft);border:1px solid var(--key)"></i>GCM tag</span>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2>Byte by byte</h2>
+  </div>
+  <div class="scroll">
+  <table class="vals">
+    <thead><tr><th>Offset</th><th>Size</th><th>Field</th><th>Visible?</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr class="grp"><th colspan="5">Header · 18 B · plaintext, authenticated as AAD</th></tr>
+      <tr><td>0</td><td>2</td><td>magic</td><td>plaintext</td><td>fixed constant, marks a packet start</td></tr>
+      <tr><td>2</td><td>1</td><td>kind</td><td>plaintext</td><td>0x01 DATA (use K_s) · 0x05 HELLO (K) · 0x06 HELLO_REQ</td></tr>
+      <tr><td>3</td><td>3</td><td>session_id</td><td>plaintext</td><td>first 3 bytes of N_rover</td></tr>
+      <tr><td>6</td><td>2</td><td>frame_no</td><td>plaintext</td><td>always 0 for DATA (real value is inside)</td></tr>
+      <tr><td>8</td><td>2</td><td>chunk_no</td><td>plaintext</td><td>always 0 for DATA (real value is inside)</td></tr>
+      <tr><td>10</td><td>8</td><td>counter</td><td>plaintext</td><td>+1 every packet, never repeats under K_s</td></tr>
+      <tr class="grp"><th colspan="5">Ciphertext · 1,286 B · encrypted under K_s</th></tr>
+      <tr><td>18</td><td>1</td><td>type</td><td>encrypted</td><td>0x01 video · 0x02 snapshot · 0x03 command · 0x07 padding</td></tr>
+      <tr><td>19</td><td>1</td><td>flags</td><td>encrypted</td><td>bit 0 = motion in the latest frame</td></tr>
+      <tr><td>20</td><td>2</td><td>frame_no</td><td>encrypted</td><td>real frame number, wraps at 65,535</td></tr>
+      <tr><td>22</td><td>2</td><td>chunk_no</td><td>encrypted</td><td>0–59: chunk c carries lines 4c to 4c+3</td></tr>
+      <tr class="chg"><td>24</td><td>1280</td><td>payload</td><td>encrypted</td><td>4 lines × 320 pixels × 8 bits (was 640 B)</td></tr>
+      <tr class="grp"><th colspan="5">Tag · 16 B</th></tr>
+      <tr><td>1304</td><td>16</td><td>tag</td><td>plaintext</td><td>GCM tag over header + ciphertext</td></tr>
+      <tr class="grp"><th colspan="5">Total</th></tr>
+      <tr><td></td><td>1320</td><td colspan="3">18 + 6 + 1,280 + 16, a multiple of 4 (ESP32 SPI DMA rule)</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2>What the GCM core does with it</h2>
+    <p class="muted">AES and GHASH both work on 16-byte blocks. A partial last block is XORed only where bytes exist (encryption) and padded with zeros (GHASH).</p>
+  </div>
+  <div class="tbl-wrap">
+  <table class="map">
+    <thead><tr><th>Part</th><th>Bytes</th><th>16-byte blocks</th></tr></thead>
+    <tbody>
+      <tr><td>Header (AAD)</td><td class="m">18</td><td>2 (16 + 2, zero-padded)</td></tr>
+      <tr><td>Plaintext (inner header + image)</td><td class="m">1,286</td><td>81 (80 full + 6 bytes); 81 AES counter blocks</td></tr>
+      <tr><td>Length block</td><td class="m">16</td><td>1</td></tr>
+      <tr><td>Time per packet</td><td class="m"></td><td>24 setup + 2 × 129 + 81 × 143 + 129 ≈ 12,000 cycles ≈ 120 µs at 100 MHz; ~22% of a 556 µs slot at 30 fps</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The 96-bit IV is not sent: the receiver rebuilds it from the header as <span class="mono">direction (1 B) ‖ session_id (3 B) ‖ counter (8 B)</span>, with direction 0x01 rover→base and 0x02 base→rover.</p>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2>The other packets</h2>
+  </div>
+  <div class="cards3">
+    <div class="note-card"><h3>Padding · 1,320 B</h3><p>Sent in a slot when no video chunk is ready. Inner type 0x07, payload all zeros. Encrypted, so it looks like video on air. The base checks its tag and throws it away.</p></div>
+    <div class="note-card"><h3>Command · 44 B</h3><p>Base → rover, every 50 ms, even with nothing pressed: 18 header + 6 inner header (type 0x03) + 4 B button and motor state + 16 tag. A multiple of 4.</p></div>
+    <div class="note-card"><h3>On the network · 1,348 B</h3><p>1,320 + 8 (UDP) + 20 (IP) is under the 1,500-byte Wi-Fi MTU, so each packet is one unfragmented datagram. The ESP32 never merges or splits packets.</p></div>
+    <div class="note-card"><h3>4-bit fallback · 680 B</h3><p>With 4-bit pixels, two pixels share a byte: 4 lines = 640 B, packet = 680 B. One fixed size per mode, so the constant-rate rule still holds.</p></div>
   </div>
 </section>
 </div>
@@ -3959,6 +4388,8 @@ module hello_fsm #(
 endmodule
 `default_nettype wire
 </script>
+<!-- Chip map data: placement exported from the routed checkpoints (scripts/synth.tcl, Vivado 2026.1) -->
+<script type="application/json" id="chip-data">{"meta":{"part":"xc7a35tcpg236-1","vivado":"2026.1","date":"2026-11-23"},"dev":{"bram":[["RAMB36_X0Y29",19,5],["RAMB36_X1Y29",75,5],["RAMB36_X0Y28",19,10],["RAMB36_X1Y28",75,10],["RAMB36_X0Y27",19,15],["RAMB36_X1Y27",75,15],["RAMB36_X0Y26",19,20],["RAMB36_X1Y26",75,20],["RAMB36_X0Y25",19,25],["RAMB36_X1Y25",75,25],["RAMB36_X0Y24",19,31],["RAMB36_X0Y23",19,36],["RAMB36_X0Y22",19,41],["RAMB36_X0Y21",19,46],["RAMB36_X0Y20",19,51],["RAMB36_X0Y19",19,57],["RAMB36_X1Y19",75,57],["RAMB36_X2Y19",95,57],["RAMB36_X0Y18",19,62],["RAMB36_X1Y18",75,62],["RAMB36_X2Y18",95,62],["RAMB36_X0Y17",19,67],["RAMB36_X1Y17",75,67],["RAMB36_X2Y17",95,67],["RAMB36_X0Y16",19,72],["RAMB36_X1Y16",75,72],["RAMB36_X2Y16",95,72],["RAMB36_X0Y15",19,77],["RAMB36_X1Y15",75,77],["RAMB36_X2Y15",95,77],["RAMB36_X0Y14",19,83],["RAMB36_X1Y14",75,83],["RAMB36_X2Y14",95,83],["RAMB36_X0Y13",19,88],["RAMB36_X1Y13",75,88],["RAMB36_X2Y13",95,88],["RAMB36_X0Y12",19,93],["RAMB36_X1Y12",75,93],["RAMB36_X2Y12",95,93],["RAMB36_X0Y11",19,98],["RAMB36_X1Y11",75,98],["RAMB36_X2Y11",95,98],["RAMB36_X0Y10",19,103],["RAMB36_X1Y10",75,103],["RAMB36_X2Y10",95,103],["RAMB36_X0Y9",19,109],["RAMB36_X1Y9",75,109],["RAMB36_X2Y9",95,109],["RAMB36_X0Y8",19,114],["RAMB36_X1Y8",75,114],["RAMB36_X2Y8",95,114],["RAMB36_X0Y7",19,119],["RAMB36_X1Y7",75,119],["RAMB36_X2Y7",95,119],["RAMB36_X0Y6",19,124],["RAMB36_X1Y6",75,124],["RAMB36_X2Y6",95,124],["RAMB36_X0Y5",19,129],["RAMB36_X1Y5",75,129],["RAMB36_X2Y5",95,129],["RAMB36_X0Y4",19,135],["RAMB36_X1Y4",75,135],["RAMB36_X2Y4",95,135],["RAMB36_X0Y3",19,140],["RAMB36_X1Y3",75,140],["RAMB36_X2Y3",95,140],["RAMB36_X0Y2",19,145],["RAMB36_X1Y2",75,145],["RAMB36_X2Y2",95,145],["RAMB36_X0Y1",19,150],["RAMB36_X1Y1",75,150],["RAMB36_X2Y1",95,150],["RAMB36_X0Y0",19,155],["RAMB36_X1Y0",75,155],["RAMB36_X2Y0",95,155]],"dsp":[["DSP48_X0Y58",28,5],["DSP48_X0Y59",28,5],["DSP48_X1Y58",86,5],["DSP48_X1Y59",86,5],["DSP48_X0Y56",28,10],["DSP48_X0Y57",28,10],["DSP48_X1Y56",86,10],["DSP48_X1Y57",86,10],["DSP48_X0Y54",28,15],["DSP48_X0Y55",28,15],["DSP48_X1Y54",86,15],["DSP48_X1Y55",86,15],["DSP48_X0Y52",28,20],["DSP48_X0Y53",28,20],["DSP48_X1Y52",86,20],["DSP48_X1Y53",86,20],["DSP48_X0Y50",28,25],["DSP48_X0Y51",28,25],["DSP48_X1Y50",86,25],["DSP48_X1Y51",86,25],["DSP48_X0Y48",28,31],["DSP48_X0Y49",28,31],["DSP48_X1Y48",86,31],["DSP48_X1Y49",86,31],["DSP48_X0Y46",28,36],["DSP48_X0Y47",28,36],["DSP48_X1Y46",86,36],["DSP48_X1Y47",86,36],["DSP48_X0Y44",28,41],["DSP48_X0Y45",28,41],["DSP48_X1Y44",86,41],["DSP48_X1Y45",86,41],["DSP48_X0Y42",28,46],["DSP48_X0Y43",28,46],["DSP48_X1Y42",86,46],["DSP48_X1Y43",86,46],["DSP48_X0Y40",28,51],["DSP48_X0Y41",28,51],["DSP48_X1Y40",86,51],["DSP48_X1Y41",86,51],["DSP48_X0Y38",28,57],["DSP48_X0Y39",28,57],["DSP48_X1Y38",86,57],["DSP48_X1Y39",86,57],["DSP48_X0Y36",28,62],["DSP48_X0Y37",28,62],["DSP48_X1Y36",86,62],["DSP48_X1Y37",86,62],["DSP48_X0Y34",28,67],["DSP48_X0Y35",28,67],["DSP48_X1Y34",86,67],["DSP48_X1Y35",86,67],["DSP48_X0Y32",28,72],["DSP48_X0Y33",28,72],["DSP48_X1Y32",86,72],["DSP48_X1Y33",86,72],["DSP48_X0Y30",28,77],["DSP48_X0Y31",28,77],["DSP48_X1Y30",86,77],["DSP48_X1Y31",86,77],["DSP48_X0Y28",28,83],["DSP48_X0Y29",28,83],["DSP48_X1Y28",86,83],["DSP48_X1Y29",86,83],["DSP48_X0Y26",28,88],["DSP48_X0Y27",28,88],["DSP48_X1Y26",86,88],["DSP48_X1Y27",86,88],["DSP48_X0Y24",28,93],["DSP48_X0Y25",28,93],["DSP48_X1Y24",86,93],["DSP48_X1Y25",86,93],["DSP48_X0Y22",28,98],["DSP48_X0Y23",28,98],["DSP48_X1Y22",86,98],["DSP48_X1Y23",86,98],["DSP48_X0Y20",28,103],["DSP48_X0Y21",28,103],["DSP48_X1Y20",86,103],["DSP48_X1Y21",86,103],["DSP48_X0Y18",28,109],["DSP48_X0Y19",28,109],["DSP48_X1Y18",86,109],["DSP48_X1Y19",86,109],["DSP48_X0Y16",28,114],["DSP48_X0Y17",28,114],["DSP48_X1Y16",86,114],["DSP48_X1Y17",86,114],["DSP48_X0Y14",28,119],["DSP48_X0Y15",28,119],["DSP48_X1Y14",86,119],["DSP48_X1Y15",86,119],["DSP48_X0Y12",28,124],["DSP48_X0Y13",28,124],["DSP48_X1Y12",86,124],["DSP48_X1Y13",86,124],["DSP48_X0Y10",28,129],["DSP48_X0Y11",28,129],["DSP48_X1Y10",86,129],["DSP48_X1Y11",86,129],["DSP48_X0Y8",28,135],["DSP48_X0Y9",28,135],["DSP48_X1Y8",86,135],["DSP48_X1Y9",86,135],["DSP48_X0Y6",28,140],["DSP48_X0Y7",28,140],["DSP48_X1Y6",86,140],["DSP48_X1Y7",86,140],["DSP48_X0Y4",28,145],["DSP48_X0Y5",28,145],["DSP48_X1Y4",86,145],["DSP48_X1Y5",86,145],["DSP48_X0Y2",28,150],["DSP48_X0Y3",28,150],["DSP48_X1Y2",86,150],["DSP48_X1Y3",86,150],["DSP48_X0Y0",28,155],["DSP48_X0Y1",28,155],["DSP48_X1Y0",86,155],["DSP48_X1Y1",86,155]],"iob":[["IOB_X0Y149",0,1],["IOB_X0Y147",0,3],["IOB_X0Y148",0,3],["IOB_X0Y145",0,5],["IOB_X0Y146",0,5],["IOB_X0Y143",0,7],["IOB_X0Y144",0,7],["IOB_X0Y141",0,9],["IOB_X0Y142",0,9],["IOB_X0Y139",0,11],["IOB_X0Y140",0,11],["IOB_X0Y137",0,13],["IOB_X0Y138",0,13],["IOB_X0Y135",0,15],["IOB_X0Y136",0,15],["IOB_X0Y133",0,17],["IOB_X0Y134",0,17],["IOB_X0Y131",0,19],["IOB_X0Y132",0,19],["IOB_X0Y129",0,21],["IOB_X0Y130",0,21],["IOB_X0Y127",0,23],["IOB_X0Y128",0,23],["IOB_X0Y125",0,25],["IOB_X0Y126",0,25],["IOB_X0Y123",0,28],["IOB_X0Y124",0,28],["IOB_X0Y121",0,30],["IOB_X0Y122",0,30],["IOB_X0Y119",0,32],["IOB_X0Y120",0,32],["IOB_X0Y117",0,34],["IOB_X0Y118",0,34],["IOB_X0Y115",0,36],["IOB_X0Y116",0,36],["IOB_X0Y113",0,38],["IOB_X0Y114",0,38],["IOB_X0Y111",0,40],["IOB_X0Y112",0,40],["IOB_X0Y109",0,42],["IOB_X0Y110",0,42],["IOB_X0Y107",0,44],["IOB_X0Y108",0,44],["IOB_X0Y105",0,46],["IOB_X0Y106",0,46],["IOB_X0Y103",0,48],["IOB_X0Y104",0,48],["IOB_X0Y101",0,50],["IOB_X0Y102",0,50],["IOB_X0Y100",0,51],["IOB_X0Y99",0,53],["IOB_X1Y99",114,53],["IOB_X0Y97",0,55],["IOB_X0Y98",0,55],["IOB_X1Y97",114,55],["IOB_X1Y98",114,55],["IOB_X0Y95",0,57],["IOB_X0Y96",0,57],["IOB_X1Y95",114,57],["IOB_X1Y96",114,57],["IOB_X0Y93",0,59],["IOB_X0Y94",0,59],["IOB_X1Y93",114,59],["IOB_X1Y94",114,59],["IOB_X0Y91",0,61],["IOB_X0Y92",0,61],["IOB_X1Y91",114,61],["IOB_X1Y92",114,61],["IOB_X0Y89",0,63],["IOB_X0Y90",0,63],["IOB_X1Y89",114,63],["IOB_X1Y90",114,63],["IOB_X0Y87",0,65],["IOB_X0Y88",0,65],["IOB_X1Y87",114,65],["IOB_X1Y88",114,65],["IOB_X0Y85",0,67],["IOB_X0Y86",0,67],["IOB_X1Y85",114,67],["IOB_X1Y86",114,67],["IOB_X0Y83",0,69],["IOB_X0Y84",0,69],["IOB_X1Y83",114,69],["IOB_X1Y84",114,69],["IOB_X0Y81",0,71],["IOB_X0Y82",0,71],["IOB_X1Y81",114,71],["IOB_X1Y82",114,71],["IOB_X0Y79",0,73],["IOB_X0Y80",0,73],["IOB_X1Y79",114,73],["IOB_X1Y80",114,73],["IOB_X0Y77",0,75],["IOB_X0Y78",0,75],["IOB_X1Y77",114,75],["IOB_X1Y78",114,75],["IOB_X0Y75",0,77],["IOB_X0Y76",0,77],["IOB_X1Y75",114,77],["IOB_X1Y76",114,77],["IOB_X0Y73",0,80],["IOB_X0Y74",0,80],["IOB_X1Y73",114,80],["IOB_X1Y74",114,80],["IOB_X0Y71",0,82],["IOB_X0Y72",0,82],["IOB_X1Y71",114,82],["IOB_X1Y72",114,82],["IOB_X0Y69",0,84],["IOB_X0Y70",0,84],["IOB_X1Y69",114,84],["IOB_X1Y70",114,84],["IOB_X0Y67",0,86],["IOB_X0Y68",0,86],["IOB_X1Y67",114,86],["IOB_X1Y68",114,86],["IOB_X0Y65",0,88],["IOB_X0Y66",0,88],["IOB_X1Y65",114,88],["IOB_X1Y66",114,88],["IOB_X0Y63",0,90],["IOB_X0Y64",0,90],["IOB_X1Y63",114,90],["IOB_X1Y64",114,90],["IOB_X0Y61",0,92],["IOB_X0Y62",0,92],["IOB_X1Y61",114,92],["IOB_X1Y62",114,92],["IOB_X0Y59",0,94],["IOB_X0Y60",0,94],["IOB_X1Y59",114,94],["IOB_X1Y60",114,94],["IOB_X0Y57",0,96],["IOB_X0Y58",0,96],["IOB_X1Y57",114,96],["IOB_X1Y58",114,96],["IOB_X0Y55",0,98],["IOB_X0Y56",0,98],["IOB_X1Y55",114,98],["IOB_X1Y56",114,98],["IOB_X0Y53",0,100],["IOB_X0Y54",0,100],["IOB_X1Y53",114,100],["IOB_X1Y54",114,100],["IOB_X0Y51",0,102],["IOB_X0Y52",0,102],["IOB_X1Y51",114,102],["IOB_X1Y52",114,102],["IOB_X0Y50",0,103],["IOB_X1Y50",114,103],["IOB_X0Y49",0,105],["IOB_X1Y49",114,105],["IOB_X0Y47",0,107],["IOB_X0Y48",0,107],["IOB_X1Y47",114,107],["IOB_X1Y48",114,107],["IOB_X0Y45",0,109],["IOB_X0Y46",0,109],["IOB_X1Y45",114,109],["IOB_X1Y46",114,109],["IOB_X0Y43",0,111],["IOB_X0Y44",0,111],["IOB_X1Y43",114,111],["IOB_X1Y44",114,111],["IOB_X0Y41",0,113],["IOB_X0Y42",0,113],["IOB_X1Y41",114,113],["IOB_X1Y42",114,113],["IOB_X0Y39",0,115],["IOB_X0Y40",0,115],["IOB_X1Y39",114,115],["IOB_X1Y40",114,115],["IOB_X0Y37",0,117],["IOB_X0Y38",0,117],["IOB_X1Y37",114,117],["IOB_X1Y38",114,117],["IOB_X0Y35",0,119],["IOB_X0Y36",0,119],["IOB_X1Y35",114,119],["IOB_X1Y36",114,119],["IOB_X0Y33",0,121],["IOB_X0Y34",0,121],["IOB_X1Y33",114,121],["IOB_X1Y34",114,121],["IOB_X0Y31",0,123],["IOB_X0Y32",0,123],["IOB_X1Y31",114,123],["IOB_X1Y32",114,123],["IOB_X0Y29",0,125],["IOB_X0Y30",0,125],["IOB_X1Y29",114,125],["IOB_X1Y30",114,125],["IOB_X0Y27",0,127],["IOB_X0Y28",0,127],["IOB_X1Y27",114,127],["IOB_X1Y28",114,127],["IOB_X0Y25",0,129],["IOB_X0Y26",0,129],["IOB_X1Y25",114,129],["IOB_X1Y26",114,129],["IOB_X0Y23",0,132],["IOB_X0Y24",0,132],["IOB_X1Y23",114,132],["IOB_X1Y24",114,132],["IOB_X0Y21",0,134],["IOB_X0Y22",0,134],["IOB_X1Y21",114,134],["IOB_X1Y22",114,134],["IOB_X0Y19",0,136],["IOB_X0Y20",0,136],["IOB_X1Y19",114,136],["IOB_X1Y20",114,136],["IOB_X0Y17",0,138],["IOB_X0Y18",0,138],["IOB_X1Y17",114,138],["IOB_X1Y18",114,138],["IOB_X0Y15",0,140],["IOB_X0Y16",0,140],["IOB_X1Y15",114,140],["IOB_X1Y16",114,140],["IOB_X0Y13",0,142],["IOB_X0Y14",0,142],["IOB_X1Y13",114,142],["IOB_X1Y14",114,142],["IOB_X0Y11",0,144],["IOB_X0Y12",0,144],["IOB_X1Y11",114,144],["IOB_X1Y12",114,144],["IOB_X0Y9",0,146],["IOB_X0Y10",0,146],["IOB_X1Y9",114,146],["IOB_X1Y10",114,146],["IOB_X0Y7",0,148],["IOB_X0Y8",0,148],["IOB_X1Y7",114,148],["IOB_X1Y8",114,148],["IOB_X0Y5",0,150],["IOB_X0Y6",0,150],["IOB_X1Y5",114,150],["IOB_X1Y6",114,150],["IOB_X0Y3",0,152],["IOB_X0Y4",0,152],["IOB_X1Y3",114,152],["IOB_X1Y4",114,152],["IOB_X0Y1",0,154],["IOB_X0Y2",0,154],["IOB_X1Y1",114,154],["IOB_X1Y2",114,154],["IOB_X0Y0",0,155],["IOB_X1Y0",114,155]],"mmcm":[["MMCME2_ADV_X0Y2",8,43],["MMCME2_ADV_X0Y1",8,95],["MMCME2_ADV_X1Y1",106,95],["MMCME2_ADV_X0Y0",8,147],["MMCME2_ADV_X1Y0",106,147]],"pll":[["PLLE2_ADV_X0Y2",8,8],["PLLE2_ADV_X0Y1",8,60],["PLLE2_ADV_X1Y1",106,60],["PLLE2_ADV_X0Y0",8,112],["PLLE2_ADV_X1Y0",106,112]],"scols":[[0,10,"L",[0,149]],[1,10,"L",[0,149]],[2,13,"M",[0,149]],[3,13,"L",[0,149]],[4,14,"L",[0,149]],[5,14,"L",[0,149]],[6,17,"M",[0,149]],[7,17,"L",[0,149]],[8,23,"M",[0,149]],[9,23,"L",[0,149]],[10,24,"M",[0,149]],[11,24,"L",[0,149]],[12,30,"M",[0,149]],[13,30,"L",[0,149]],[14,33,"M",[0,149]],[15,33,"L",[0,149]],[16,35,"L",[100,149]],[17,35,"L",[100,149]],[18,38,"L",[100,149]],[19,38,"L",[100,149]],[20,39,"L",[100,149]],[21,39,"L",[100,149]],[22,42,"L",[100,149]],[23,42,"L",[100,149]],[24,43,"L",[100,149]],[25,43,"L",[100,149]],[26,46,"L",[100,149]],[27,46,"L",[100,149]],[28,51,"L",[0,149]],[29,51,"L",[0,149]],[30,52,"M",[0,149]],[31,52,"L",[0,149]],[32,55,"L",[0,149]],[33,55,"L",[0,149]],[34,56,"M",[0,149]],[35,56,"L",[0,149]],[36,62,"L",[0,149]],[37,62,"L",[0,149]],[38,65,"M",[0,149]],[39,65,"L",[0,149]],[40,67,"L",[0,149]],[41,67,"L",[0,149]],[42,70,"M",[0,99,125,149]],[43,70,"L",[0,99,125,149]],[44,71,"L",[0,99,125,149]],[45,71,"L",[0,99,125,149]],[46,74,"M",[0,99,125,149]],[47,74,"L",[0,99,125,149]],[48,79,"L",[0,149]],[49,79,"L",[0,149]],[50,81,"M",[0,149]],[51,81,"L",[0,149]],[52,84,"M",[0,149]],[53,84,"L",[0,149]],[54,90,"M",[0,149]],[55,90,"L",[0,149]],[56,91,"M",[0,149]],[57,91,"L",[0,149]],[58,97,"L",[0,99]],[59,97,"L",[0,99]],[60,100,"M",[0,99]],[61,100,"L",[0,99]],[62,101,"L",[0,99]],[63,101,"L",[0,99]],[64,104,"M",[0,99]],[65,104,"L",[0,99]]],"y2r":[155,154,153,152,151,150,149,148,147,146,145,144,143,142,141,140,139,138,137,136,135,134,133,132,131,129,128,127,126,125,124,123,122,121,120,119,118,117,116,115,114,113,112,111,110,109,108,107,106,105,103,102,101,100,99,98,97,96,95,94,93,92,91,90,89,88,87,86,85,84,83,82,81,80,79,77,76,75,74,73,72,71,70,69,68,67,66,65,64,63,62,61,60,59,58,57,56,55,54,53,51,50,49,48,47,46,45,44,43,42,41,40,39,38,37,36,35,34,33,32,31,30,29,28,27,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1],"cr":{"X0Y0":[0,105,56,155],"X0Y1":[0,53,56,103],"X0Y2":[0,1,56,51],"X1Y0":[62,105,114,155],"X1Y1":[62,53,114,103],"X1Y2":[62,1,91,51]}},"mods":{"aes128_core":{"s":[["X0Y57",1,4,2,0],["X0Y59",1,4,2,0],["X10Y39",4,8,3,0],["X10Y47",1,4,3,0],["X10Y48",1,3,1,0],["X10Y49",0,4,0,3],["X10Y50",0,4,0,3],["X10Y51",0,4,0,3],["X10Y52",0,5,2,0],["X10Y53",0,4,0,3],["X10Y54",0,4,0,0],["X10Y55",1,5,2,0],["X10Y56",0,4,0,3],["X10Y57",0,4,0,3],["X10Y58",0,4,0,0],["X10Y59",0,4,0,3],["X10Y60",0,4,0,3],["X10Y61",1,4,2,0],["X10Y62",1,5,2,0],["X10Y63",0,4,0,3],["X10Y64",0,4,1,0],["X10Y65",1,3,1,0],["X10Y66",1,4,1,0],["X11Y49",1,2,1,0],["X11Y50",0,2,1,0],["X11Y52",0,4,0,0],["X11Y53",0,4,0,3],["X11Y54",0,4,1,0],["X11Y55",0,4,0,3],["X11Y56",0,4,0,3],["X11Y57",0,4,0,0],["X11Y58",0,4,0,0],["X11Y59",0,4,0,0],["X11Y60",0,4,0,3],["X11Y61",0,4,0,3],["X11Y62",1,4,2,0],["X11Y63",0,4,0,3],["X11Y64",1,5,3,0],["X11Y66",1,2,1,0],["X12Y49",1,3,1,0],["X12Y50",2,4,4,0],["X12Y51",0,4,1,0],["X12Y52",0,4,0,3],["X12Y53",0,4,0,3],["X12Y54",0,4,0,3],["X12Y55",0,4,0,3],["X12Y56",0,5,0,0],["X12Y57",1,4,3,0],["X12Y58",1,4,1,0],["X12Y59",0,4,0,3],["X12Y60",0,4,0,3],["X12Y61",1,4,2,0],["X12Y62",1,5,3,0],["X12Y63",1,4,3,0],["X12Y65",1,4,4,0],["X12Y66",1,4,2,0],["X12Y67",1,4,1,0],["X12Y68",1,4,3,0],["X13Y49",1,2,1,0],["X13Y50",0,4,1,3],["X13Y51",0,2,1,0],["X13Y52",0,3,0,0],["X13Y53",0,4,0,0],["X13Y54",0,4,0,3],["X13Y55",0,4,0,3],["X13Y56",2,4,4,0],["X13Y57",1,3,1,0],["X13Y58",1,2,1,0],["X13Y59",0,4,0,3],["X13Y60",0,4,0,3],["X13Y61",2,1,1,0],["X13Y62",1,4,2,0],["X13Y63",1,4,1,0],["X13Y64",1,4,0,3],["X13Y65",1,4,1,0],["X13Y66",1,4,3,0],["X13Y67",1,4,0,3],["X14Y50",0,4,1,3],["X14Y51",1,4,1,0],["X14Y52",0,4,0,3],["X14Y54",0,4,0,3],["X14Y55",0,4,0,3],["X14Y56",0,4,0,3],["X14Y57",0,4,0,3],["X14Y61",1,2,0,0],["X14Y62",1,4,2,0],["X14Y63",1,4,0,3],["X14Y65",1,4,0,3],["X14Y66",1,4,0,3],["X15Y51",1,1,0,0],["X15Y53",2,4,4,0],["X15Y54",0,4,0,3],["X15Y55",2,1,1,0],["X15Y56",3,0,1,0],["X15Y57",0,4,1,3],["X15Y61",1,4,4,0],["X15Y62",1,4,1,0],["X15Y63",1,4,0,3],["X15Y64",1,3,2,0],["X15Y66",1,4,0,3],["X1Y53",1,1,0,0],["X1Y57",4,4,2,0],["X1Y58",4,2,1,0],["X1Y59",1,4,0,3],["X1Y60",1,4,0,3],["X28Y46",0,1,0,0],["X28Y47",0,4,0,3],["X28Y48",0,2,0,0],["X28Y49",0,4,1,3],["X28Y50",0,4,0,3],["X28Y51",1,4,1,0],["X28Y52",1,4,1,0],["X28Y53",1,5,2,0],["X28Y54",0,4,0,3],["X28Y56",1,2,1,0],["X28Y57",0,4,1,3],["X28Y58",1,4,2,0],["X28Y64",1,4,2,0],["X28Y65",1,4,1,0],["X29Y47",0,4,0,3],["X29Y48",0,4,0,3],["X29Y49",0,4,0,0],["X29Y50",0,4,0,3],["X29Y51",1,4,1,0],["X29Y52",1,4,1,0],["X29Y53",1,4,2,0],["X29Y56",0,4,1,3],["X29Y57",0,4,0,3],["X29Y59",1,2,1,0],["X29Y60",1,4,0,3],["X29Y64",1,4,2,0],["X29Y65",1,4,3,0],["X2Y51",1,4,0,3],["X2Y52",1,3,1,0],["X2Y53",1,4,0,3],["X2Y54",1,2,1,0],["X2Y55",1,4,1,0],["X2Y56",1,3,1,0],["X2Y57",0,4,1,3],["X2Y58",0,4,0,3],["X2Y59",1,4,0,3],["X2Y60",1,4,0,3],["X2Y61",1,4,0,3],["X2Y62",1,4,0,3],["X2Y63",1,4,2,0],["X2Y65",0,4,0,3],["X2Y66",0,4,0,3],["X30Y48",0,2,0,0],["X30Y49",0,4,0,3],["X30Y50",0,4,0,3],["X30Y51",0,4,0,3],["X30Y52",0,4,0,3],["X30Y53",0,4,0,0],["X30Y54",0,4,0,3],["X30Y55",0,4,0,3],["X30Y56",2,1,1,0],["X30Y57",0,4,0,3],["X30Y58",1,3,1,0],["X30Y59",1,4,1,0],["X30Y60",1,3,3,0],["X30Y63",1,4,0,3],["X30Y64",1,4,0,3],["X30Y65",1,4,0,3],["X31Y48",0,4,0,3],["X31Y49",0,4,0,3],["X31Y50",0,4,0,0],["X31Y51",0,4,0,0],["X31Y52",0,4,0,0],["X31Y53",0,4,0,0],["X31Y54",0,4,0,3],["X31Y55",0,4,0,3],["X31Y56",2,2,2,0],["X31Y57",0,4,0,3],["X31Y58",1,4,3,0],["X31Y59",1,4,0,3],["X31Y60",1,4,1,0],["X31Y61",1,4,0,3],["X31Y62",1,3,1,0],["X31Y63",1,4,3,0],["X31Y64",1,4,0,3],["X32Y48",0,1,0,0],["X32Y49",0,4,0,3],["X32Y50",0,4,0,0],["X32Y51",1,4,1,0],["X32Y52",0,4,0,3],["X32Y53",0,4,0,0],["X32Y54",0,4,0,3],["X32Y55",1,5,2,0],["X32Y56",1,3,1,0],["X32Y57",1,2,1,0],["X32Y58",1,4,1,0],["X32Y59",1,4,0,3],["X32Y60",1,4,3,0],["X32Y61",1,4,1,0],["X32Y63",1,4,1,0],["X32Y64",1,4,3,0],["X33Y48",0,4,0,3],["X33Y49",0,4,0,3],["X33Y51",0,4,0,3],["X33Y52",0,4,0,3],["X33Y53",1,4,2,0],["X33Y54",0,4,0,3],["X33Y55",0,4,0,3],["X33Y56",1,1,0,0],["X33Y57",1,4,0,3],["X33Y58",3,2,2,0],["X33Y61",1,4,3,0],["X34Y51",0,4,0,3],["X34Y52",0,4,0,3],["X34Y53",0,4,0,3],["X34Y54",0,4,0,3],["X34Y57",1,4,3,0],["X3Y51",1,4,2,0],["X3Y52",1,4,4,0],["X3Y53",1,4,3,0],["X3Y54",3,1,1,0],["X3Y55",0,4,1,3],["X3Y56",1,5,3,0],["X3Y57",1,4,3,0],["X3Y58",4,5,4,0],["X3Y59",1,5,3,0],["X3Y60",1,3,1,0],["X3Y62",1,4,1,0],["X3Y63",0,3,0,0],["X3Y64",0,4,0,3],["X3Y65",0,4,0,3],["X3Y66",0,4,0,3],["X4Y49",1,4,2,0],["X4Y51",2,0,2,0],["X4Y52",1,3,3,0],["X4Y53",1,4,1,3],["X4Y54",1,3,3,0],["X4Y55",1,6,4,0],["X4Y56",1,2,1,0],["X4Y57",0,4,0,3],["X4Y58",0,4,0,3],["X4Y59",0,3,0,0],["X4Y60",1,4,0,3],["X4Y62",0,3,1,0],["X4Y63",0,4,0,0],["X4Y64",1,5,2,0],["X4Y65",1,3,1,0],["X4Y66",0,4,0,3],["X5Y47",1,1,0,0],["X5Y48",3,2,2,0],["X5Y49",1,4,0,3],["X5Y50",1,1,0,0],["X5Y51",0,4,0,3],["X5Y52",0,4,0,3],["X5Y53",1,4,4,0],["X5Y54",0,4,0,3],["X5Y55",1,4,3,0],["X5Y56",0,4,0,3],["X5Y57",1,4,2,0],["X5Y58",0,4,0,3],["X5Y59",1,5,2,0],["X5Y60",1,4,2,0],["X5Y61",0,1,0,0],["X5Y62",0,4,0,3],["X5Y63",0,4,0,3],["X5Y64",1,5,2,0],["X5Y65",0,4,0,3],["X5Y66",0,4,0,0],["X5Y67",0,4,0,3],["X6Y47",1,4,0,3],["X6Y48",1,4,0,3],["X6Y51",0,1,0,0],["X6Y52",0,4,0,3],["X6Y53",1,4,4,0],["X6Y54",0,4,1,3],["X6Y55",0,4,0,3],["X6Y56",0,4,0,3],["X6Y57",0,4,0,3],["X6Y58",0,4,0,3],["X6Y59",1,5,3,0],["X6Y60",1,4,0,3],["X6Y61",0,4,0,3],["X6Y62",0,4,0,0],["X6Y63",0,4,0,3],["X6Y64",0,4,0,0],["X6Y65",1,3,1,0],["X6Y66",0,4,0,3],["X6Y67",0,4,0,3],["X6Y68",0,3,0,0],["X6Y69",0,4,0,3],["X7Y46",3,3,3,0],["X7Y47",1,4,3,0],["X7Y48",1,4,1,0],["X7Y49",0,4,0,3],["X7Y50",0,4,0,3],["X7Y51",0,4,0,3],["X7Y52",0,2,1,0],["X7Y53",1,4,2,0],["X7Y54",0,4,0,3],["X7Y55",0,4,0,3],["X7Y56",0,4,0,3],["X7Y57",0,4,0,3],["X7Y58",0,4,0,3],["X7Y59",1,5,2,0],["X7Y60",0,4,0,3],["X7Y61",0,4,0,3],["X7Y62",0,4,0,3],["X7Y63",0,4,0,0],["X7Y64",0,4,0,0],["X7Y66",0,4,0,3],["X7Y67",0,4,0,3],["X7Y68",0,4,0,3],["X8Y46",1,4,2,0],["X8Y47",1,4,0,3],["X8Y48",1,4,0,3],["X8Y49",0,4,0,3],["X8Y50",1,4,2,0],["X8Y51",1,5,2,0],["X8Y52",0,4,0,3],["X8Y53",0,4,0,3],["X8Y54",0,4,0,3],["X8Y55",2,3,2,0],["X8Y56",1,4,2,0],["X8Y57",0,4,0,0],["X8Y58",1,5,2,0],["X8Y59",0,4,0,3],["X8Y60",1,4,1,0],["X8Y61",0,4,0,3],["X8Y62",1,4,2,0],["X8Y63",0,4,0,3],["X8Y64",1,4,1,0],["X8Y65",0,4,0,3],["X8Y66",1,2,1,0],["X9Y39",4,4,3,0],["X9Y46",1,4,3,0],["X9Y47",1,4,1,0],["X9Y48",1,4,1,0],["X9Y49",1,5,2,0],["X9Y50",0,4,0,3],["X9Y51",0,4,1,3],["X9Y52",1,4,2,0],["X9Y53",0,4,0,0],["X9Y54",0,4,1,0],["X9Y55",0,4,0,0],["X9Y56",0,3,0,0],["X9Y57",0,4,0,0],["X9Y58",0,4,0,0],["X9Y59",0,4,0,0],["X9Y60",0,4,0,3],["X9Y61",0,4,0,3],["X9Y62",2,1,1,0],["X9Y63",0,4,0,3],["X9Y64",0,3,0,0],["X9Y65",0,4,0,3],["X9Y66",1,4,3,0]],"u":[1284,286,0],"wns":3.385,"from_":"state_reg[33]/C","to":"state_reg[3]/D","path":[["X13Y51","state_reg[33]"],["X28Y47","g_sub[11].u_sbox/g3_b2__14"],["X28Y47","g_sub[11].u_sbox/state_reg[2]_i_7"],["X28Y46","g_sub[11].u_sbox/state[11]_i_5"],["X29Y49","g_sub[11].u_sbox/state[3]_i_2"],["X3Y52","g_key_sbox[3].u_sbox/state[3]_i_1"],["X3Y52","state_reg[3]"]],"nets":2432,"g":[[177,701,0],[153,593,0],[10,1,140],[5,0,114],[5,15,32]]},"ghash":{"s":[["X0Y19",2,0,3,0],["X0Y21",3,0,7,0],["X0Y22",0,4,5,0],["X0Y23",1,3,3,0],["X0Y25",1,2,2,0],["X0Y26",2,6,4,0],["X0Y27",0,3,4,0],["X10Y19",0,4,8,0],["X10Y20",1,8,4,0],["X10Y21",0,4,4,0],["X10Y22",3,0,4,0],["X10Y23",0,5,7,0],["X10Y24",1,2,2,0],["X10Y26",0,5,7,0],["X10Y28",1,3,4,0],["X10Y29",2,6,4,0],["X10Y30",1,2,2,0],["X11Y19",3,0,3,0],["X11Y20",3,0,2,0],["X11Y21",1,0,1,0],["X11Y22",3,0,3,0],["X11Y23",2,0,1,0],["X11Y24",3,0,1,0],["X11Y25",0,1,1,0],["X11Y26",2,4,3,0],["X11Y28",2,0,1,0],["X12Y19",0,5,4,0],["X12Y20",2,0,1,0],["X12Y21",1,2,2,0],["X12Y22",1,0,1,0],["X12Y23",0,1,1,0],["X12Y24",3,0,6,0],["X12Y25",1,3,5,0],["X12Y26",1,6,3,0],["X12Y27",1,4,2,0],["X12Y28",0,4,7,0],["X12Y29",1,2,1,0],["X13Y19",3,0,2,0],["X13Y20",0,2,2,0],["X13Y21",2,2,2,0],["X13Y22",1,4,2,0],["X13Y23",0,2,4,0],["X13Y24",1,8,4,0],["X13Y25",2,4,3,0],["X13Y26",3,0,4,0],["X13Y27",1,0,1,0],["X13Y28",3,0,8,0],["X14Y19",1,8,4,0],["X14Y20",3,2,7,0],["X14Y21",0,4,5,0],["X14Y22",0,4,7,0],["X14Y23",1,8,4,0],["X14Y24",0,4,4,0],["X14Y25",0,4,4,0],["X14Y26",1,6,3,0],["X14Y27",0,3,5,0],["X14Y28",0,4,6,0],["X14Y29",1,6,3,0],["X14Y30",1,0,2,0],["X15Y19",1,2,5,0],["X15Y20",2,0,2,0],["X15Y21",3,0,1,0],["X15Y22",3,0,3,0],["X15Y23",3,0,2,0],["X15Y24",1,0,4,0],["X15Y25",1,0,3,0],["X15Y26",3,0,3,0],["X15Y27",3,0,1,0],["X15Y28",1,6,3,0],["X1Y19",1,6,1,0],["X1Y20",2,0,1,0],["X1Y21",1,6,3,0],["X1Y22",1,2,1,0],["X1Y23",3,2,2,0],["X1Y24",3,0,1,0],["X1Y25",0,1,1,0],["X1Y26",0,1,1,0],["X1Y27",3,0,3,0],["X1Y28",2,2,2,0],["X2Y19",0,5,6,0],["X2Y20",3,2,6,0],["X2Y21",0,4,4,0],["X2Y22",0,3,6,0],["X2Y23",0,4,6,0],["X2Y24",3,2,7,0],["X2Y25",0,4,4,0],["X2Y26",3,0,7,0],["X2Y27",0,1,1,0],["X2Y28",1,6,5,0],["X2Y29",0,1,1,0],["X2Y30",3,0,1,0],["X3Y19",2,2,3,0],["X3Y20",1,4,2,0],["X3Y21",1,0,4,0],["X3Y22",1,2,1,0],["X3Y23",1,4,2,0],["X3Y24",2,2,3,0],["X3Y25",2,0,1,0],["X3Y26",0,3,3,0],["X3Y28",2,2,2,0],["X3Y29",3,0,2,0],["X3Y30",3,0,1,0],["X3Y31",1,2,2,0],["X4Y19",0,5,5,0],["X4Y20",3,0,7,0],["X4Y21",2,4,4,0],["X4Y22",1,6,6,0],["X4Y23",1,7,5,0],["X4Y24",1,4,2,0],["X4Y25",1,2,2,0],["X4Y26",1,3,3,0],["X4Y28",3,0,2,0],["X4Y29",0,4,7,0],["X4Y30",1,8,4,0],["X4Y31",2,2,2,0],["X5Y19",1,5,4,0],["X5Y20",2,2,2,0],["X5Y21",0,5,6,0],["X5Y22",2,3,3,0],["X5Y23",2,2,4,0],["X5Y24",1,6,2,0],["X5Y26",2,4,4,0],["X5Y28",1,0,1,0],["X5Y29",3,0,3,0],["X5Y30",2,0,1,0],["X6Y19",4,7,5,0],["X6Y21",3,0,1,0],["X6Y22",3,0,1,0],["X6Y23",3,0,8,0],["X6Y24",2,0,3,0],["X6Y26",1,2,2,0],["X6Y27",1,0,1,0],["X6Y28",1,6,3,0],["X6Y29",0,4,8,0],["X6Y30",0,5,5,0],["X6Y31",2,0,1,0],["X7Y19",4,4,2,0],["X7Y20",4,2,2,0],["X7Y23",0,4,4,0],["X7Y28",3,0,2,0],["X7Y29",1,6,3,0],["X7Y30",3,0,5,0],["X7Y31",0,4,4,0],["X8Y20",0,4,5,0],["X8Y21",2,2,3,0],["X8Y22",0,1,1,0],["X8Y23",0,3,4,0],["X8Y24",3,0,5,0],["X8Y25",0,4,4,0],["X8Y26",2,0,1,0],["X8Y28",0,3,3,0],["X8Y29",0,1,1,0],["X9Y19",3,0,1,0],["X9Y20",2,4,3,0],["X9Y21",1,4,3,0],["X9Y22",3,0,1,0],["X9Y23",1,8,4,0],["X9Y24",2,4,3,0],["X9Y25",1,0,1,0],["X9Y26",3,2,2,0],["X9Y28",3,0,4,0],["X9Y29",3,0,1,0]],"u":[269,521,0],"wns":4.057,"from_":"busy_reg/C","to":"y_reg[41]/D","path":[["X7Y20","busy_reg"],["X14Y29","y[41]_i_1"],["X13Y28","y_reg[41]"]],"nets":770,"g":[[41,128,128],[50,129,128],[29,1,128],[39,130,128],[3,13,9]]},"aes_gcm":{"s":[["X0Y66",1,5,5,0],["X0Y67",1,5,2,0],["X0Y71",1,0,1,0],["X0Y74",1,0,1,0],["X0Y75",2,0,2,0],["X0Y78",1,4,2,0],["X0Y80",3,3,3,0],["X0Y82",5,4,4,0],["X0Y83",5,4,3,0],["X0Y84",5,4,4,0],["X0Y85",1,2,1,0],["X10Y67",1,0,3,0],["X10Y68",1,6,4,0],["X10Y69",3,1,1,0],["X10Y70",0,6,4,0],["X10Y71",2,0,7,0],["X10Y72",3,3,3,0],["X10Y73",0,8,4,0],["X10Y74",1,3,4,0],["X10Y75",4,3,3,0],["X10Y76",3,2,2,0],["X10Y77",2,0,8,0],["X10Y78",0,4,2,2],["X10Y79",2,0,7,0],["X10Y80",5,0,2,0],["X10Y81",3,4,4,0],["X10Y82",3,4,4,0],["X10Y83",1,4,3,0],["X10Y84",2,0,8,0],["X10Y85",4,4,4,0],["X10Y86",2,0,8,0],["X10Y87",3,2,2,0],["X10Y88",0,6,2,0],["X10Y89",2,0,8,0],["X10Y90",1,6,7,0],["X10Y91",1,5,4,0],["X10Y92",3,1,3,0],["X11Y67",1,0,1,0],["X11Y68",1,2,5,0],["X11Y69",1,1,1,0],["X11Y70",3,2,2,0],["X11Y71",4,3,3,0],["X11Y72",1,0,2,0],["X11Y73",1,4,3,0],["X11Y74",2,0,3,0],["X11Y75",1,0,1,0],["X11Y76",3,8,6,0],["X11Y77",0,5,4,0],["X11Y78",3,4,4,0],["X11Y79",4,4,4,0],["X11Y80",2,0,8,0],["X11Y81",4,3,3,0],["X11Y82",0,8,4,0],["X11Y83",2,0,5,0],["X11Y84",3,1,1,0],["X11Y85",2,0,2,0],["X11Y86",0,4,1,0],["X11Y87",4,3,3,0],["X11Y88",1,2,2,0],["X11Y89",3,2,2,0],["X11Y90",1,3,3,0],["X11Y91",3,2,2,0],["X12Y68",1,5,6,0],["X12Y69",3,2,2,0],["X12Y70",3,4,4,0],["X12Y71",1,6,4,0],["X12Y72",2,2,5,0],["X12Y73",0,5,3,0],["X12Y74",1,4,5,0],["X12Y75",2,0,8,0],["X12Y76",3,4,4,0],["X12Y77",1,4,6,0],["X12Y78",2,4,5,0],["X12Y79",3,4,4,0],["X12Y80",0,8,4,0],["X12Y81",3,4,4,0],["X12Y82",1,4,4,0],["X12Y83",3,4,4,0],["X12Y84",3,4,4,0],["X12Y85",3,0,1,0],["X12Y86",0,4,2,0],["X12Y87",0,4,2,0],["X12Y88",3,8,8,0],["X12Y89",1,0,1,0],["X12Y90",1,0,2,0],["X12Y91",1,2,5,0],["X12Y92",1,3,2,0],["X13Y67",1,0,2,0],["X13Y68",1,4,3,0],["X13Y69",3,4,4,0],["X13Y70",0,8,4,0],["X13Y71",1,0,5,0],["X13Y72",1,4,8,0],["X13Y73",4,4,4,0],["X13Y74",1,4,3,0],["X13Y75",4,4,4,0],["X13Y76",1,0,8,0],["X13Y77",4,4,4,0],["X13Y78",2,0,8,0],["X13Y79",1,4,3,0],["X13Y80",3,7,7,0],["X13Y81",3,4,4,0],["X13Y82",2,0,7,0],["X13Y83",0,5,3,0],["X13Y84",0,5,3,0],["X13Y85",4,4,4,0],["X13Y86",1,4,5,0],["X13Y87",0,6,4,0],["X13Y88",1,0,1,0],["X13Y89",1,2,1,0],["X13Y90",2,4,6,0],["X13Y91",1,2,5,0],["X13Y92",1,0,1,0],["X14Y68",1,4,3,0],["X14Y69",2,0,6,0],["X14Y70",5,2,3,0],["X14Y71",0,4,2,0],["X14Y72",2,0,8,0],["X14Y73",3,4,4,0],["X14Y74",0,8,4,0],["X14Y75",3,8,4,0],["X14Y76",1,4,8,0],["X14Y77",0,5,3,0],["X14Y78",3,8,8,0],["X14Y79",0,6,4,0],["X14Y80",1,0,5,0],["X14Y81",0,7,3,0],["X14Y82",4,2,2,0],["X14Y83",3,4,4,0],["X14Y84",1,2,5,0],["X14Y85",2,0,6,0],["X14Y86",3,4,4,0],["X14Y87",2,5,5,0],["X14Y88",0,8,4,0],["X14Y89",1,4,4,0],["X14Y90",2,0,1,0],["X14Y91",1,4,5,0],["X15Y68",1,2,2,0],["X15Y69",1,0,3,0],["X15Y70",1,4,4,0],["X15Y71",3,4,4,0],["X15Y72",4,4,4,0],["X15Y73",2,0,1,0],["X15Y74",3,4,4,0],["X15Y75",2,2,6,0],["X15Y76",1,6,5,0],["X15Y77",0,6,4,0],["X15Y78",4,4,4,0],["X15Y79",1,4,7,0],["X15Y80",1,4,4,0],["X15Y81",1,5,3,0],["X15Y82",2,0,8,0],["X15Y83",1,4,4,0],["X15Y84",1,8,4,0],["X15Y85",1,4,7,0],["X15Y86",3,4,4,0],["X15Y87",1,2,3,0],["X15Y88",1,2,3,0],["X15Y89",0,3,1,0],["X15Y90",1,0,1,0],["X15Y91",1,0,2,0],["X1Y69",1,0,2,0],["X1Y70",3,0,1,0],["X1Y71",1,4,3,0],["X1Y72",3,0,2,0],["X1Y74",1,2,7,0],["X1Y75",1,6,3,0],["X1Y76",3,4,4,0],["X1Y77",3,4,4,0],["X1Y78",3,4,4,0],["X1Y79",5,0,3,0],["X1Y80",0,8,4,0],["X1Y81",3,3,3,0],["X1Y82",5,3,2,1],["X1Y83",5,4,3,1],["X1Y84",5,4,3,1],["X1Y85",5,1,1,1],["X1Y86",1,0,1,0],["X28Y72",0,4,1,3],["X28Y73",0,4,0,3],["X28Y88",0,0,1,0],["X29Y72",0,0,5,0],["X29Y73",0,4,1,3],["X29Y74",0,4,1,3],["X29Y79",0,2,0,0],["X29Y80",0,4,0,3],["X29Y81",0,1,0,0],["X29Y82",0,1,0,0],["X29Y83",0,4,0,3],["X2Y68",1,5,3,0],["X2Y69",1,4,4,0],["X2Y70",5,0,5,0],["X2Y71",3,6,3,0],["X2Y72",2,0,6,0],["X2Y73",5,0,5,0],["X2Y74",3,4,4,0],["X2Y75",0,8,4,0],["X2Y76",1,0,1,0],["X2Y77",0,8,4,0],["X2Y78",1,4,8,0],["X2Y79",0,8,4,0],["X2Y80",3,4,4,0],["X2Y81",2,0,7,0],["X2Y82",5,2,1,0],["X2Y83",5,5,2,0],["X2Y84",5,4,2,0],["X2Y85",0,5,4,0],["X2Y86",2,0,4,0],["X2Y87",2,0,3,0],["X2Y89",5,2,1,0],["X2Y90",5,3,0,1],["X2Y91",5,4,0,1],["X2Y92",5,4,0,1],["X2Y93",5,1,0,1],["X30Y72",0,4,0,3],["X30Y73",0,4,0,3],["X30Y74",0,4,0,3],["X30Y75",0,4,0,3],["X30Y79",0,4,0,3],["X30Y80",0,4,0,3],["X30Y81",0,4,0,3],["X30Y82",0,4,0,3],["X30Y83",0,4,0,3],["X30Y88",3,2,2,0],["X30Y89",2,0,2,0],["X31Y71",0,4,0,3],["X31Y72",0,4,0,3],["X31Y73",0,2,1,0],["X31Y74",0,4,0,3],["X31Y75",0,1,0,0],["X31Y78",0,4,0,3],["X31Y79",0,4,0,3],["X31Y80",0,4,0,3],["X31Y81",0,4,0,3],["X31Y82",0,4,0,3],["X31Y83",0,4,0,3],["X31Y84",0,4,0,3],["X31Y87",0,4,3,0],["X31Y88",0,2,1,0],["X32Y72",0,4,0,3],["X32Y73",0,4,0,3],["X32Y74",0,4,0,3],["X32Y75",0,4,0,3],["X32Y77",0,4,0,3],["X32Y78",0,4,0,3],["X32Y79",0,4,0,0],["X32Y80",0,4,0,3],["X32Y81",0,4,0,0],["X32Y82",0,4,0,3],["X32Y83",0,1,1,0],["X32Y84",0,4,0,3],["X32Y87",0,7,3,0],["X32Y88",3,1,1,0],["X32Y89",2,1,3,0],["X32Y90",3,3,3,0],["X33Y71",0,4,0,3],["X33Y72",0,4,0,3],["X33Y73",0,3,0,0],["X33Y74",0,4,0,0],["X33Y75",0,4,0,3],["X33Y76",0,4,0,3],["X33Y77",0,2,0,0],["X33Y78",0,4,0,3],["X33Y79",0,4,0,3],["X33Y80",0,4,0,3],["X33Y81",0,4,0,3],["X33Y82",0,4,0,3],["X33Y83",0,4,1,0],["X33Y84",0,4,0,3],["X33Y87",2,2,4,0],["X33Y88",3,1,1,0],["X33Y89",3,3,3,0],["X33Y90",2,0,3,0],["X34Y70",0,4,0,3],["X34Y71",0,4,0,3],["X34Y72",0,2,0,0],["X34Y73",0,4,0,3],["X34Y74",0,4,0,0],["X34Y75",0,4,0,3],["X34Y76",0,4,0,3],["X34Y77",0,4,0,3],["X34Y78",0,4,0,3],["X34Y79",0,4,1,0],["X34Y80",0,4,0,3],["X34Y81",0,4,0,3],["X34Y82",0,4,1,0],["X34Y83",0,4,0,3],["X34Y84",0,3,2,0],["X34Y85",0,4,3,0],["X34Y86",2,4,4,0],["X34Y87",3,3,2,0],["X34Y88",2,1,3,0],["X34Y89",2,0,1,0],["X34Y90",2,1,1,0],["X35Y70",0,4,0,3],["X35Y71",0,4,0,0],["X35Y72",0,4,0,3],["X35Y73",0,4,0,0],["X35Y74",0,4,0,3],["X35Y75",0,4,0,3],["X35Y76",0,4,0,3],["X35Y77",0,4,0,3],["X35Y78",0,4,0,3],["X35Y79",0,4,0,3],["X35Y80",0,4,0,3],["X35Y81",0,4,0,3],["X35Y82",0,4,1,0],["X35Y83",0,4,0,3],["X35Y84",0,2,1,0],["X35Y87",2,1,1,0],["X35Y88",3,3,2,0],["X35Y89",2,0,1,0],["X36Y71",0,4,0,3],["X36Y72",0,4,3,0],["X36Y73",0,4,0,0],["X36Y74",0,4,0,3],["X36Y75",0,4,0,3],["X36Y76",0,4,0,3],["X36Y77",0,4,2,0],["X36Y78",0,3,1,0],["X36Y79",0,4,0,3],["X36Y80",0,3,1,0],["X36Y81",0,4,1,0],["X36Y82",0,3,1,0],["X36Y83",0,4,1,3],["X36Y84",0,4,4,0],["X36Y85",0,3,1,0],["X36Y86",0,4,2,0],["X36Y87",0,5,5,0],["X36Y88",0,4,2,0],["X36Y90",2,1,1,0],["X37Y71",0,4,0,3],["X37Y72",0,4,0,3],["X37Y73",0,4,0,0],["X37Y74",0,4,0,3],["X37Y75",0,4,0,3],["X37Y76",0,4,1,0],["X37Y77",0,4,0,3],["X37Y78",0,4,0,3],["X37Y79",0,3,1,0],["X37Y80",0,4,0,3],["X37Y81",0,4,1,3],["X37Y82",0,4,1,3],["X37Y83",3,2,1,0],["X37Y84",0,1,1,0],["X37Y85",0,3,1,0],["X37Y86",0,4,0,3],["X37Y87",0,4,1,3],["X37Y88",0,4,1,3],["X38Y71",0,4,0,3],["X38Y72",0,1,0,0],["X38Y73",0,4,3,0],["X38Y74",0,4,1,0],["X38Y75",0,4,3,0],["X38Y76",0,4,0,3],["X38Y77",0,4,0,3],["X38Y78",0,4,0,3],["X38Y79",0,1,1,0],["X38Y80",0,4,0,3],["X38Y81",0,4,2,0],["X38Y82",0,3,0,0],["X38Y83",0,4,1,3],["X38Y84",0,2,2,0],["X38Y85",0,4,0,3],["X38Y86",0,4,1,0],["X38Y87",0,4,4,0],["X38Y88",0,4,1,0],["X38Y89",0,4,4,0],["X38Y90",2,2,5,0],["X39Y70",2,0,4,0],["X39Y72",0,4,0,3],["X39Y73",0,4,4,0],["X39Y74",0,4,0,0],["X39Y75",0,4,1,0],["X39Y76",0,3,1,0],["X39Y77",0,4,0,3],["X39Y78",0,4,0,3],["X39Y79",0,4,0,3],["X39Y80",0,4,2,0],["X39Y81",0,4,3,0],["X39Y82",0,3,1,0],["X39Y83",0,2,1,0],["X39Y84",0,4,1,3],["X39Y85",0,3,2,0],["X39Y86",0,4,0,3],["X39Y87",0,4,1,3],["X39Y88",0,4,1,0],["X39Y89",0,4,1,3],["X39Y90",3,3,3,0],["X3Y68",1,0,4,0],["X3Y69",1,7,4,0],["X3Y70",3,4,4,0],["X3Y71",1,4,7,0],["X3Y72",3,4,4,0],["X3Y73",0,6,4,0],["X3Y74",1,8,4,0],["X3Y75",1,0,8,0],["X3Y76",3,5,5,0],["X3Y77",2,2,7,0],["X3Y78",1,0,8,0],["X3Y79",3,4,4,0],["X3Y80",1,6,5,0],["X3Y81",1,6,5,0],["X3Y82",1,4,6,0],["X3Y83",1,6,6,0],["X3Y84",3,4,4,0],["X3Y85",1,8,4,0],["X3Y86",1,4,6,0],["X3Y87",1,8,4,0],["X3Y88",3,3,3,0],["X3Y89",5,4,4,0],["X3Y90",5,4,2,0],["X3Y91",5,4,4,0],["X3Y92",5,4,4,0],["X40Y70",3,4,4,0],["X40Y71",0,4,0,3],["X40Y72",0,2,1,0],["X40Y73",0,4,1,3],["X40Y74",0,5,2,0],["X40Y75",0,4,2,0],["X40Y76",0,4,1,0],["X40Y77",0,4,3,0],["X40Y78",0,4,0,3],["X40Y79",0,4,2,0],["X40Y80",0,2,0,0],["X40Y81",0,4,0,3],["X40Y82",0,4,0,3],["X40Y83",0,4,2,0],["X40Y84",0,4,0,3],["X40Y85",0,3,2,0],["X40Y86",0,4,0,3],["X40Y87",0,4,1,3],["X40Y88",0,4,0,3],["X40Y89",0,4,0,3],["X41Y70",3,2,2,0],["X41Y71",2,0,1,0],["X41Y72",2,2,2,0],["X41Y73",0,4,2,0],["X41Y74",0,4,4,0],["X41Y75",0,3,4,0],["X41Y76",0,4,1,0],["X41Y77",0,2,1,0],["X41Y78",0,2,0,0],["X41Y79",0,4,1,0],["X41Y80",0,2,1,0],["X41Y81",0,4,0,3],["X41Y82",0,4,1,3],["X41Y83",0,4,2,0],["X41Y84",0,3,3,0],["X41Y85",0,1,1,0],["X41Y87",3,2,1,0],["X41Y88",0,3,1,0],["X41Y89",0,4,0,3],["X42Y69",3,4,3,0],["X42Y70",3,4,3,0],["X42Y71",2,1,1,0],["X42Y72",2,1,7,0],["X42Y73",3,2,1,0],["X42Y74",3,1,1,0],["X42Y75",0,4,1,3],["X42Y76",0,4,1,3],["X42Y77",0,4,0,3],["X42Y78",0,4,0,3],["X42Y79",0,4,0,3],["X42Y80",0,4,0,3],["X42Y81",0,1,0,0],["X42Y82",0,4,0,3],["X42Y83",0,3,2,0],["X42Y84",0,4,0,3],["X42Y85",2,0,1,0],["X42Y86",0,4,1,3],["X42Y87",0,3,2,0],["X42Y88",0,4,0,3],["X43Y69",2,2,7,0],["X43Y70",2,1,5,0],["X43Y71",2,0,1,0],["X43Y72",3,4,3,0],["X43Y73",0,2,2,0],["X43Y74",0,4,4,0],["X43Y75",0,3,2,0],["X43Y76",0,2,1,0],["X43Y77",0,4,0,0],["X43Y78",0,4,0,3],["X43Y79",0,4,0,0],["X43Y80",0,4,0,3],["X43Y81",0,2,1,0],["X43Y82",0,3,3,0],["X43Y83",0,4,3,0],["X43Y84",0,4,0,3],["X43Y85",0,1,1,0],["X43Y86",0,4,0,3],["X43Y87",0,4,1,0],["X44Y69",3,1,1,0],["X44Y71",2,3,4,0],["X44Y72",0,4,4,0],["X44Y73",2,4,5,0],["X44Y74",0,4,4,0],["X44Y75",0,4,2,0],["X44Y76",0,4,0,3],["X44Y77",0,4,0,3],["X44Y78",0,4,0,3],["X44Y79",0,4,0,3],["X44Y80",0,4,0,3],["X44Y81",0,4,1,0],["X44Y82",0,4,1,0],["X44Y83",0,4,1,0],["X44Y84",0,4,1,0],["X44Y85",2,2,4,0],["X44Y86",0,4,2,0],["X44Y87",0,4,0,3],["X45Y69",2,2,3,0],["X45Y71",0,4,3,0],["X45Y72",0,4,1,0],["X45Y73",0,4,2,0],["X45Y74",0,4,4,0],["X45Y75",0,4,2,0],["X45Y76",0,4,1,0],["X45Y77",0,4,3,0],["X45Y78",0,4,2,0],["X45Y79",0,4,1,0],["X45Y80",0,4,0,3],["X45Y81",0,4,3,0],["X45Y82",0,4,1,0],["X45Y83",0,4,1,0],["X45Y84",0,4,2,0],["X45Y85",0,4,2,0],["X45Y86",0,4,2,0],["X45Y87",0,1,1,0],["X45Y88",2,1,1,0],["X45Y89",2,0,3,0],["X46Y69",3,1,1,0],["X46Y70",2,2,6,0],["X46Y71",0,4,0,3],["X46Y72",0,4,0,3],["X46Y73",0,4,1,3],["X46Y74",3,4,3,0],["X46Y75",0,4,1,3],["X46Y76",0,4,1,3],["X46Y77",0,4,3,0],["X46Y78",0,4,1,3],["X46Y79",0,4,0,3],["X46Y80",0,4,2,0],["X46Y81",0,4,1,0],["X46Y82",2,0,1,0],["X46Y83",0,1,1,0],["X46Y85",2,0,1,0],["X46Y86",0,4,3,0],["X46Y87",0,1,1,0],["X46Y89",3,3,3,0],["X47Y69",2,0,1,0],["X47Y70",3,4,3,0],["X47Y71",0,1,0,0],["X47Y72",0,2,1,0],["X47Y73",0,4,0,3],["X47Y74",0,4,2,0],["X47Y75",0,2,1,0],["X47Y76",0,2,2,0],["X47Y77",0,4,0,3],["X47Y78",0,4,0,3],["X47Y79",0,4,0,3],["X47Y80",0,3,3,0],["X47Y81",3,4,4,0],["X47Y82",0,1,0,0],["X47Y85",2,0,1,0],["X47Y86",0,4,0,3],["X47Y87",2,1,4,0],["X47Y88",3,3,2,0],["X48Y69",0,3,2,0],["X48Y70",0,4,1,3],["X48Y71",0,4,2,0],["X48Y72",0,4,2,0],["X48Y73",0,4,4,0],["X48Y74",2,2,3,0],["X48Y75",0,4,3,0],["X48Y76",0,4,1,3],["X48Y77",0,4,2,0],["X48Y78",0,4,1,3],["X48Y79",0,4,3,0],["X48Y80",3,4,2,0],["X48Y81",3,4,3,0],["X48Y82",3,4,4,0],["X48Y83",0,4,2,0],["X48Y84",0,3,2,0],["X48Y85",0,4,1,3],["X48Y86",0,4,1,3],["X48Y87",0,4,1,0],["X48Y88",0,4,3,0],["X48Y89",2,1,1,0],["X48Y90",3,1,1,0],["X49Y69",2,0,2,0],["X49Y70",3,4,4,0],["X49Y71",0,4,1,3],["X49Y72",0,5,2,0],["X49Y73",3,4,4,0],["X49Y74",3,4,3,0],["X49Y75",3,4,3,0],["X49Y76",0,2,0,0],["X49Y77",3,3,3,0],["X49Y78",2,0,1,0],["X49Y79",2,1,3,0],["X49Y80",3,2,1,0],["X49Y81",5,5,2,0],["X49Y82",3,3,2,0],["X49Y83",0,4,2,0],["X49Y84",0,4,2,0],["X49Y85",0,3,2,0],["X49Y86",0,4,2,0],["X49Y87",0,4,2,0],["X49Y88",3,5,3,0],["X49Y89",2,0,2,0],["X49Y90",2,0,2,0],["X4Y68",1,0,5,0],["X4Y69",2,2,6,0],["X4Y70",3,2,3,0],["X4Y71",1,5,3,0],["X4Y72",3,8,4,0],["X4Y73",3,7,5,0],["X4Y74",2,0,2,0],["X4Y75",3,4,4,0],["X4Y76",0,8,4,0],["X4Y77",1,4,8,0],["X4Y78",1,4,4,0],["X4Y79",5,0,8,0],["X4Y80",3,4,4,0],["X4Y81",0,6,4,0],["X4Y82",1,4,4,0],["X4Y83",3,4,4,0],["X4Y84",0,6,4,0],["X4Y85",0,8,4,0],["X4Y86",3,4,4,0],["X4Y87",1,4,6,0],["X4Y88",3,4,4,0],["X4Y89",3,5,1,0],["X4Y90",3,3,0,0],["X4Y91",3,3,0,0],["X4Y92",5,2,1,0],["X50Y69",3,1,1,0],["X50Y70",3,1,1,0],["X50Y71",2,0,2,0],["X50Y72",0,4,1,3],["X50Y73",0,4,1,3],["X50Y74",0,4,2,0],["X50Y75",5,0,1,1],["X50Y76",2,0,2,1],["X50Y77",5,0,0,1],["X50Y78",5,0,0,1],["X50Y79",5,0,1,1],["X50Y80",5,0,1,1],["X50Y81",2,0,4,1],["X50Y82",5,0,1,1],["X50Y83",0,4,1,3],["X50Y84",0,4,1,3],["X50Y85",3,4,3,0],["X50Y86",0,4,2,0],["X50Y87",2,1,3,0],["X50Y88",2,2,6,0],["X50Y89",2,1,4,0],["X50Y90",3,2,2,0],["X51Y69",2,0,1,0],["X51Y70",2,0,3,0],["X51Y71",3,1,1,0],["X51Y72",0,4,1,0],["X51Y73",0,5,1,0],["X51Y74",0,4,2,0],["X51Y75",5,8,8,0],["X51Y76",2,0,3,0],["X51Y77",5,6,4,0],["X51Y78",5,6,4,0],["X51Y79",0,4,2,0],["X51Y80",5,8,8,0],["X51Y81",0,4,2,0],["X51Y82",5,7,6,0],["X51Y83",0,1,1,0],["X51Y84",0,4,2,0],["X51Y85",2,0,3,0],["X51Y86",0,4,3,0],["X51Y88",3,3,3,0],["X51Y89",3,2,2,0],["X52Y70",2,0,2,0],["X52Y71",3,3,3,0],["X52Y72",2,2,4,0],["X52Y73",0,4,2,0],["X52Y74",0,2,1,0],["X52Y75",0,4,1,3],["X52Y76",3,1,1,0],["X52Y77",0,4,2,0],["X52Y78",0,4,0,3],["X52Y79",0,2,1,0],["X52Y80",3,2,2,0],["X52Y81",0,4,0,3],["X52Y82",2,0,1,0],["X52Y83",0,4,1,0],["X52Y84",0,4,1,3],["X52Y85",0,4,1,3],["X52Y86",0,4,1,3],["X52Y88",2,0,3,0],["X53Y70",3,2,2,0],["X53Y72",2,0,3,0],["X53Y73",2,2,5,0],["X53Y74",0,4,4,0],["X53Y75",0,3,1,0],["X53Y77",3,2,2,0],["X53Y78",0,1,1,0],["X53Y79",2,0,1,0],["X53Y80",2,0,2,0],["X53Y83",0,2,2,0],["X53Y84",0,4,2,0],["X53Y85",0,3,1,0],["X53Y86",3,3,3,0],["X53Y87",2,0,2,0],["X54Y71",3,1,1,0],["X54Y76",2,0,2,0],["X54Y77",3,2,1,0],["X54Y78",2,0,1,0],["X54Y79",3,1,1,0],["X54Y80",2,0,2,0],["X54Y81",3,4,3,0],["X54Y82",2,1,6,0],["X54Y83",3,3,2,0],["X54Y84",2,0,1,0],["X54Y85",3,4,3,0],["X55Y71",2,0,1,0],["X55Y80",2,0,1,0],["X55Y81",3,3,2,0],["X55Y82",3,2,2,0],["X55Y83",2,0,2,0],["X55Y85",2,1,5,0],["X56Y81",2,0,1,0],["X5Y68",1,1,1,0],["X5Y69",1,5,6,0],["X5Y70",0,8,4,0],["X5Y71",1,2,6,0],["X5Y72",4,4,4,0],["X5Y73",3,4,4,0],["X5Y74",1,0,1,0],["X5Y75",1,4,6,0],["X5Y76",3,4,4,0],["X5Y77",1,6,4,0],["X5Y78",4,5,3,0],["X5Y79",2,2,7,0],["X5Y80",1,4,8,0],["X5Y81",0,3,1,0],["X5Y82",0,4,2,0],["X5Y83",1,6,3,0],["X5Y84",2,2,5,0],["X5Y85",3,4,4,0],["X5Y86",0,6,4,0],["X5Y87",1,0,8,0],["X5Y88",1,5,5,0],["X5Y89",1,4,4,0],["X5Y90",5,6,3,0],["X6Y68",1,1,1,0],["X6Y69",1,3,4,0],["X6Y70",0,7,3,0],["X6Y71",1,0,1,0],["X6Y72",2,0,8,0],["X6Y73",3,4,4,0],["X6Y74",2,0,8,0],["X6Y75",1,5,5,0],["X6Y76",4,4,2,0],["X6Y77",0,3,2,1],["X6Y78",0,4,2,2],["X6Y79",2,0,6,0],["X6Y80",4,4,4,0],["X6Y81",2,0,6,0],["X6Y82",3,4,2,0],["X6Y83",5,0,3,0],["X6Y84",0,5,1,0],["X6Y85",1,4,4,0],["X6Y86",3,4,4,0],["X6Y87",3,4,4,0],["X6Y88",0,8,4,0],["X6Y89",2,0,6,0],["X7Y68",1,0,3,0],["X7Y69",2,2,2,0],["X7Y70",3,5,5,0],["X7Y71",4,1,1,0],["X7Y72",4,4,4,0],["X7Y73",0,8,4,0],["X7Y74",1,8,4,0],["X7Y75",1,0,8,0],["X7Y76",2,0,5,0],["X7Y77",4,2,2,0],["X7Y78",1,4,7,0],["X7Y79",3,5,3,0],["X7Y80",1,2,2,0],["X7Y81",4,4,4,0],["X7Y82",1,0,1,0],["X7Y83",1,0,2,0],["X7Y84",4,4,4,0],["X7Y85",0,1,1,0],["X7Y86",5,6,4,0],["X7Y87",1,4,4,0],["X7Y88",0,4,2,0],["X7Y89",1,0,3,0],["X8Y68",1,0,1,0],["X8Y69",1,1,1,0],["X8Y70",5,0,4,0],["X8Y71",2,0,1,0],["X8Y72",2,0,8,0],["X8Y73",3,4,4,0],["X8Y74",4,4,4,0],["X8Y75",4,4,4,0],["X8Y76",1,4,4,0],["X8Y77",4,4,4,0],["X8Y78",4,4,4,0],["X8Y79",1,0,7,0],["X8Y80",4,4,4,0],["X8Y81",4,4,4,0],["X8Y82",1,5,7,0],["X8Y83",1,4,6,0],["X8Y84",4,4,4,0],["X8Y85",1,4,5,0],["X8Y86",3,3,3,0],["X8Y87",0,5,3,0],["X8Y88",3,6,4,0],["X8Y89",3,8,4,0],["X8Y90",3,4,5,0],["X8Y91",3,6,5,0],["X9Y68",1,0,5,0],["X9Y69",1,2,2,0],["X9Y70",3,3,3,0],["X9Y71",4,4,4,0],["X9Y72",4,4,4,0],["X9Y73",1,4,8,0],["X9Y74",4,4,0,1],["X9Y75",4,4,0,1],["X9Y76",4,4,0,1],["X9Y77",4,4,0,1],["X9Y78",4,4,0,1],["X9Y79",4,4,0,1],["X9Y80",4,4,0,1],["X9Y81",4,4,0,1],["X9Y82",4,4,0,1],["X9Y83",4,4,0,1],["X9Y84",4,3,2,1],["X9Y85",4,3,3,0],["X9Y86",4,4,4,0],["X9Y87",2,0,7,0],["X9Y88",3,5,4,0],["X9Y89",1,6,4,0],["X9Y90",1,2,6,0],["X9Y91",3,4,4,0]],"u":[2363,2052,0],"wns":1.498,"from_":"FSM_sequential_state_reg[2]_rep/C","to":"aes_in_reg[105]/D","path":[["X7Y86","FSM_sequential_state_reg[2]_rep"],["X50Y69","aes_in[105]_i_1"],["X50Y69","aes_in_reg[105]"]],"nets":5562,"g":[[383,1859,262],[126,402,521],[113,0,480],[135,279,528],[44,43,128],[42,109,133]]},"motion_detect":{"s":[["BX0Y10",0,0,0,1],["BX0Y11",0,0,0,1],["BX0Y12",0,0,0,1],["BX0Y6",0,0,0,1],["BX0Y7",0,0,0,1],["BX0Y8",0,0,0,1],["BX0Y9",0,0,0,1],["BX1Y10",0,0,0,1],["BX1Y11",0,0,0,1],["BX1Y12",0,0,0,1],["BX1Y6",0,0,0,1],["BX1Y7",0,0,0,1],["BX1Y8",0,0,0,1],["BX1Y9",0,0,0,1],["BX2Y10",0,0,0,1],["BX2Y6",0,0,0,1],["BX2Y7",0,0,0,1],["BX2Y8",0,0,0,1],["BX2Y9",0,0,0,1],["X34Y51",3,0,6,0],["X35Y51",3,0,6,0],["X36Y49",4,0,1,0],["X36Y50",3,2,2,0],["X37Y49",3,0,2,0],["X38Y47",3,0,2,0],["X38Y48",3,0,1,0],["X38Y49",3,0,2,0],["X38Y50",3,0,4,0],["X39Y50",3,0,4,0],["X40Y59",4,0,2,0],["X40Y61",4,0,4,0],["X41Y59",4,3,1,0],["X42Y51",3,4,4,0],["X42Y52",3,4,4,0],["X42Y53",3,5,3,0],["X42Y54",3,4,4,0],["X42Y58",2,4,4,1],["X42Y59",2,4,4,1],["X42Y60",2,4,4,1],["X42Y61",2,4,4,1],["X42Y62",2,1,1,1],["X42Y63",4,0,3,0],["X43Y51",3,4,0,1],["X43Y52",3,4,0,1],["X43Y53",3,4,0,1],["X43Y54",3,4,0,1],["X43Y58",2,4,4,1],["X43Y59",2,4,4,1],["X43Y60",2,4,4,1],["X43Y61",2,4,4,1],["X43Y62",2,1,1,1],["X44Y51",0,8,2,0],["X44Y52",3,5,1,0],["X44Y53",3,1,1,0],["X44Y59",2,4,1,0],["X44Y60",2,2,0,0],["X44Y61",2,1,0,0],["X45Y51",3,5,0,0],["X45Y52",3,7,1,0],["X46Y47",1,0,5,0],["X46Y51",3,0,1,0],["X47Y47",1,0,5,0],["X48Y37",0,2,0,0],["X48Y41",0,2,0,0],["X48Y42",0,2,0,0],["X48Y47",1,4,5,0],["X48Y48",1,8,2,1],["X48Y49",1,4,3,0],["X48Y50",1,4,2,0],["X48Y52",0,1,0,0],["X48Y53",1,4,0,0],["X48Y57",0,2,0,0],["X49Y47",1,4,4,0],["X49Y48",1,8,4,1],["X49Y49",1,7,4,1],["X49Y50",1,0,1,0],["X50Y48",1,1,1,0],["X50Y49",0,2,0,0],["X56Y37",0,2,0,0],["X56Y40",1,2,0,1],["X56Y41",0,2,0,0],["X56Y42",0,2,0,0],["X56Y43",1,2,0,1],["X56Y47",0,2,0,0],["X56Y49",0,1,0,0],["X56Y52",0,1,0,0],["X57Y40",1,4,0,2],["X57Y41",1,2,0,1],["X57Y42",1,2,0,1],["X57Y43",1,4,0,2],["X8Y37",0,2,0,0],["X8Y41",0,2,0,0],["X8Y42",0,2,0,0],["X8Y45",1,4,0,2],["X8Y46",1,2,0,1],["X8Y47",1,4,0,1],["X8Y48",1,4,0,2],["X8Y49",1,4,0,1],["X8Y52",0,1,0,0],["X8Y57",0,2,0,0],["X9Y45",1,2,0,1],["X9Y49",0,1,0,0]],"u":[192,132,19],"wns":3.006,"from_":"g_bank[8].mem_reg/CLKBWRCLK","to":"prev2_reg[4]/D","path":[["BX1Y9","g_bank[8].mem_reg"],["X8Y45","prev2[4]_i_5"],["X8Y45","prev2_reg[4]_i_3"],["X48Y47","prev2[4]_i_1"],["X48Y47","prev2_reg[4]"]],"nets":416,"g":[[38,50,0],[24,73,33],[13,42,35],[22,48,52],[5,3,12]]},"puf_keygen":{"s":[["X0Y73",6,1,5,0],["X0Y87",5,4,0,3],["X0Y89",6,0,1,0],["X0Y90",6,2,4,0],["X0Y91",6,0,1,0],["X10Y72",5,4,0,3],["X10Y73",5,4,0,3],["X10Y76",5,4,0,3],["X10Y77",5,2,1,0],["X10Y78",6,4,4,0],["X10Y79",6,4,4,0],["X10Y80",6,3,1,0],["X10Y81",6,3,3,0],["X10Y82",6,3,1,0],["X10Y83",6,2,4,0],["X10Y84",5,4,0,3],["X10Y85",5,4,0,3],["X10Y86",5,4,0,3],["X10Y87",5,4,0,3],["X10Y88",5,1,1,0],["X10Y89",6,2,2,0],["X10Y90",6,4,4,0],["X10Y91",5,4,1,3],["X10Y92",6,4,4,0],["X10Y93",5,4,1,3],["X10Y94",6,0,6,0],["X11Y72",5,4,0,3],["X11Y73",5,4,0,3],["X11Y75",5,4,0,3],["X11Y76",5,4,0,3],["X11Y78",5,1,1,0],["X11Y79",6,4,2,0],["X11Y80",6,3,3,0],["X11Y82",6,2,1,0],["X11Y83",5,1,1,0],["X11Y84",5,4,0,3],["X11Y85",5,4,0,3],["X11Y89",5,1,1,0],["X11Y90",6,2,2,0],["X11Y91",5,3,2,0],["X11Y92",6,2,4,0],["X11Y93",5,4,2,0],["X11Y94",5,4,4,0],["X12Y59",4,5,3,0],["X12Y61",4,1,0,0],["X12Y62",4,1,4,1],["X12Y63",4,0,4,1],["X12Y64",4,0,4,1],["X12Y65",4,0,4,1],["X12Y70",6,4,0,0],["X12Y75",5,4,0,3],["X12Y76",5,4,1,3],["X12Y77",6,5,4,0],["X12Y78",6,7,1,0],["X12Y79",5,2,3,0],["X12Y80",5,4,0,3],["X12Y81",5,4,0,3],["X12Y82",5,4,0,3],["X12Y83",5,4,0,3],["X12Y84",5,4,0,3],["X12Y85",5,4,0,3],["X12Y86",6,1,1,0],["X12Y87",6,1,1,0],["X12Y88",6,3,3,0],["X12Y89",6,3,3,0],["X12Y90",6,4,4,0],["X12Y91",5,4,2,0],["X12Y92",5,4,4,0],["X12Y93",5,4,0,3],["X12Y94",5,5,3,0],["X13Y58",4,2,4,1],["X13Y59",4,0,4,1],["X13Y60",4,0,4,1],["X13Y61",4,0,4,1],["X13Y62",4,2,4,0],["X13Y63",4,4,0,0],["X13Y65",4,1,1,0],["X13Y67",4,2,1,0],["X13Y68",6,1,4,1],["X13Y69",6,0,4,1],["X13Y70",6,0,4,1],["X13Y71",6,0,4,1],["X13Y74",6,2,0,0],["X13Y75",5,4,0,3],["X13Y76",5,4,1,3],["X13Y77",6,4,3,0],["X13Y78",6,4,1,0],["X13Y79",6,3,2,0],["X13Y81",5,5,0,0],["X13Y82",5,4,0,3],["X13Y83",5,4,0,3],["X13Y84",5,4,0,3],["X13Y85",5,4,0,3],["X13Y89",5,1,1,0],["X13Y91",5,4,0,3],["X13Y92",5,4,3,0],["X13Y93",5,2,1,0],["X14Y59",4,5,2,0],["X14Y60",4,4,4,0],["X14Y61",4,6,2,0],["X14Y62",4,5,2,0],["X14Y76",6,6,4,0],["X14Y77",6,4,1,0],["X14Y78",5,1,1,0],["X14Y79",6,3,0,0],["X14Y80",6,1,0,0],["X14Y81",5,3,1,0],["X14Y82",6,4,0,0],["X14Y83",5,4,1,3],["X14Y84",5,4,0,3],["X14Y85",5,4,0,3],["X14Y86",5,2,1,0],["X14Y88",5,2,2,0],["X14Y89",6,1,1,0],["X14Y90",5,4,1,3],["X14Y91",5,4,1,0],["X14Y92",5,4,0,3],["X14Y93",5,4,0,3],["X14Y94",5,1,0,0],["X14Y96",5,4,3,0],["X15Y59",4,3,3,0],["X15Y60",4,6,1,0],["X15Y61",4,3,2,0],["X15Y62",4,1,1,0],["X15Y76",5,0,2,0],["X15Y77",5,2,2,0],["X15Y79",5,4,0,0],["X15Y80",5,5,0,0],["X15Y81",5,4,0,0],["X15Y82",5,3,0,0],["X15Y83",5,4,0,3],["X15Y84",6,2,1,0],["X15Y85",5,4,0,3],["X15Y86",5,4,1,3],["X15Y87",5,4,1,3],["X15Y88",6,0,4,0],["X15Y89",6,3,5,0],["X15Y90",5,5,3,0],["X15Y91",5,3,2,0],["X15Y92",5,4,1,0],["X15Y93",5,2,0,0],["X15Y94",5,4,0,3],["X15Y96",5,4,3,0],["X1Y73",6,4,5,0],["X1Y74",6,0,1,0],["X1Y79",5,4,0,3],["X1Y80",5,4,0,3],["X1Y85",5,3,0,0],["X1Y86",5,3,0,0],["X1Y87",5,4,0,3],["X1Y89",5,4,1,3],["X1Y90",6,3,3,0],["X28Y18",0,5,0,0],["X28Y19",0,1,0,0],["X28Y20",0,5,0,0],["X28Y21",0,5,0,0],["X28Y23",0,5,0,0],["X28Y25",0,5,0,0],["X28Y26",0,5,0,0],["X28Y27",0,5,0,0],["X28Y29",0,5,0,0],["X28Y30",0,8,0,0],["X28Y31",0,5,0,0],["X28Y32",0,7,0,0],["X28Y33",0,5,0,0],["X28Y34",0,8,0,0],["X28Y36",0,4,0,0],["X28Y37",0,6,0,0],["X28Y38",0,5,0,0],["X28Y39",0,5,0,0],["X28Y40",0,5,0,0],["X28Y41",0,7,0,0],["X28Y42",0,5,0,0],["X28Y43",0,5,0,0],["X28Y44",0,5,0,0],["X28Y45",0,7,0,0],["X28Y46",0,5,0,0],["X28Y47",0,7,0,0],["X28Y48",0,5,0,0],["X28Y76",6,4,4,0],["X28Y77",5,4,4,0],["X28Y78",5,4,3,0],["X28Y79",5,4,0,3],["X28Y80",5,6,0,0],["X28Y81",5,6,0,0],["X28Y82",5,4,0,0],["X28Y83",5,5,0,0],["X28Y84",5,5,0,0],["X28Y85",5,4,0,3],["X28Y86",5,4,0,3],["X28Y87",5,4,0,3],["X28Y88",5,4,0,3],["X28Y89",6,1,1,0],["X28Y90",6,4,4,0],["X28Y91",6,4,4,0],["X28Y92",5,4,4,0],["X28Y93",5,4,4,0],["X28Y94",5,4,1,0],["X28Y95",5,1,1,0],["X29Y18",0,3,0,0],["X29Y20",0,2,0,0],["X29Y21",0,2,0,0],["X29Y23",0,2,0,0],["X29Y25",0,4,0,0],["X29Y26",0,2,0,0],["X29Y27",0,2,0,0],["X29Y29",0,3,0,0],["X29Y30",0,6,0,0],["X29Y31",0,1,0,0],["X29Y32",0,8,0,0],["X29Y33",0,4,0,0],["X29Y34",0,7,0,0],["X29Y36",0,6,0,0],["X29Y37",0,8,0,0],["X29Y38",0,3,0,0],["X29Y39",0,3,0,0],["X29Y40",0,1,0,0],["X29Y41",0,5,0,0],["X29Y42",0,2,0,0],["X29Y43",0,2,0,0],["X29Y45",0,7,0,0],["X29Y46",0,2,0,0],["X29Y47",0,7,0,0],["X29Y48",0,2,0,0],["X29Y49",2,4,4,0],["X29Y50",2,4,4,0],["X29Y76",5,3,4,0],["X29Y77",6,3,1,0],["X29Y78",5,4,3,0],["X29Y79",5,5,1,0],["X29Y80",5,5,1,0],["X29Y81",5,5,1,0],["X29Y82",5,5,0,0],["X29Y83",5,5,0,0],["X29Y84",5,6,0,0],["X29Y85",5,4,0,0],["X29Y86",5,4,0,3],["X29Y87",5,4,0,3],["X29Y88",5,4,0,3],["X29Y89",5,4,1,3],["X29Y90",6,4,4,0],["X29Y91",5,4,4,0],["X29Y92",5,4,1,3],["X29Y93",5,4,4,0],["X29Y94",5,2,2,0],["X2Y72",6,0,4,0],["X2Y73",5,4,1,3],["X2Y74",6,4,4,0],["X2Y75",6,0,3,0],["X2Y76",5,4,0,3],["X2Y77",5,4,0,3],["X2Y78",5,4,1,3],["X2Y79",5,4,0,3],["X2Y80",5,4,0,3],["X2Y83",5,3,0,0],["X2Y84",5,4,0,0],["X2Y85",5,6,0,0],["X2Y86",5,5,0,0],["X2Y87",5,4,0,3],["X2Y88",5,4,0,3],["X2Y89",6,1,1,0],["X2Y90",5,4,1,3],["X2Y92",6,0,2,0],["X2Y93",5,4,0,3],["X2Y94",5,4,0,3],["X2Y95",5,4,0,3],["X30Y19",0,5,0,0],["X30Y21",0,7,0,0],["X30Y22",0,5,0,0],["X30Y25",0,5,0,0],["X30Y26",0,8,0,0],["X30Y27",0,7,0,0],["X30Y29",0,8,0,0],["X30Y30",0,7,0,0],["X30Y31",0,8,0,0],["X30Y32",0,5,0,0],["X30Y33",0,5,0,0],["X30Y34",0,5,0,0],["X30Y35",0,6,0,0],["X30Y36",1,4,0,3],["X30Y37",0,8,0,0],["X30Y38",0,8,0,0],["X30Y39",0,6,0,0],["X30Y41",1,4,0,3],["X30Y43",0,6,0,0],["X30Y44",0,5,0,0],["X30Y46",1,4,0,3],["X30Y47",0,5,0,0],["X30Y48",2,0,0,1],["X30Y49",2,0,0,1],["X30Y50",2,0,0,1],["X30Y51",2,0,0,1],["X30Y52",2,0,0,1],["X30Y53",2,0,0,1],["X30Y75",6,0,3,0],["X30Y76",6,3,3,0],["X30Y77",6,1,1,0],["X30Y78",5,4,0,3],["X30Y79",5,4,1,3],["X30Y80",6,4,3,0],["X30Y81",5,4,3,0],["X30Y82",5,4,1,3],["X30Y83",5,4,0,0],["X30Y84",5,6,0,0],["X30Y85",5,4,3,0],["X30Y86",5,4,0,0],["X30Y87",5,3,0,0],["X30Y88",5,4,0,3],["X30Y89",5,4,0,3],["X30Y90",6,4,4,0],["X30Y91",5,4,4,0],["X30Y92",5,5,4,0],["X30Y93",6,3,6,0],["X30Y94",6,1,4,0],["X30Y95",6,0,1,0],["X31Y21",0,7,0,0],["X31Y22",0,2,0,0],["X31Y26",0,6,0,0],["X31Y27",0,5,0,0],["X31Y29",0,5,0,0],["X31Y30",1,4,0,3],["X31Y31",0,7,0,0],["X31Y32",0,1,0,0],["X31Y33",1,4,0,3],["X31Y34",0,1,0,0],["X31Y35",0,8,0,0],["X31Y36",0,8,0,0],["X31Y37",0,8,0,0],["X31Y38",0,6,0,0],["X31Y39",0,6,0,0],["X31Y41",0,7,0,0],["X31Y42",1,4,0,3],["X31Y43",0,8,0,0],["X31Y44",0,2,0,0],["X31Y45",1,4,0,3],["X31Y46",0,7,0,0],["X31Y47",0,2,0,0],["X31Y49",2,4,3,0],["X31Y50",2,5,0,0],["X31Y51",2,5,1,0],["X31Y52",2,5,1,0],["X31Y53",2,5,3,0],["X31Y77",5,4,5,0],["X31Y78",6,3,2,0],["X31Y79",5,4,2,0],["X31Y80",5,4,2,0],["X31Y81",5,4,3,0],["X31Y82",5,4,3,0],["X31Y83",6,4,4,0],["X31Y84",5,4,3,0],["X31Y85",5,4,2,0],["X31Y86",5,5,0,0],["X31Y87",5,1,1,0],["X31Y88",5,4,1,3],["X31Y89",5,4,0,3],["X31Y90",5,4,0,3],["X31Y91",5,3,1,0],["X31Y92",5,4,4,0],["X31Y93",6,4,6,0],["X32Y18",0,5,0,0],["X32Y19",0,5,0,0],["X32Y20",1,4,0,3],["X32Y21",1,4,0,3],["X32Y22",0,5,0,0],["X32Y23",0,5,0,0],["X32Y25",0,8,0,0],["X32Y26",1,4,0,3],["X32Y27",1,4,0,3],["X32Y28",0,5,0,0],["X32Y29",0,2,0,0],["X32Y30",1,4,0,3],["X32Y31",0,5,0,0],["X32Y32",0,5,0,0],["X32Y33",1,4,0,3],["X32Y34",0,5,0,0],["X32Y35",0,5,0,0],["X32Y36",0,5,0,0],["X32Y37",1,4,0,3],["X32Y38",0,5,0,0],["X32Y40",0,8,0,0],["X32Y41",0,5,0,0],["X32Y42",0,8,0,0],["X32Y43",0,5,0,0],["X32Y44",0,2,0,0],["X32Y45",0,7,0,0],["X32Y46",0,7,0,0],["X32Y47",0,5,0,0],["X32Y49",2,6,1,0],["X32Y50",2,5,0,0],["X32Y51",2,4,3,0],["X32Y52",2,4,3,0],["X32Y54",3,1,1,0],["X32Y55",3,5,4,0],["X32Y77",6,4,4,0],["X32Y78",5,4,0,3],["X32Y79",5,4,0,3],["X32Y80",5,4,0,3],["X32Y81",5,4,0,3],["X32Y82",5,4,2,0],["X32Y83",5,4,1,3],["X32Y84",5,4,3,0],["X32Y85",5,4,0,3],["X32Y86",5,4,0,3],["X32Y87",5,4,0,3],["X32Y88",6,1,1,0],["X32Y89",5,4,1,3],["X32Y90",5,4,1,3],["X32Y91",5,4,1,3],["X32Y92",5,2,2,0],["X32Y93",6,0,4,0],["X33Y18",0,1,0,0],["X33Y19",0,2,0,0],["X33Y22",0,2,0,0],["X33Y23",0,2,0,0],["X33Y25",0,6,0,0],["X33Y27",0,7,0,0],["X33Y28",0,2,0,0],["X33Y29",0,5,0,0],["X33Y31",0,2,0,0],["X33Y34",0,2,0,0],["X33Y35",0,1,0,0],["X33Y36",0,1,0,0],["X33Y37",0,6,0,0],["X33Y38",0,3,0,0],["X33Y40",0,8,0,0],["X33Y41",0,1,0,0],["X33Y42",0,8,0,0],["X33Y43",0,1,0,0],["X33Y44",2,6,3,0],["X33Y45",0,5,0,0],["X33Y46",0,5,0,0],["X33Y47",0,2,0,0],["X33Y49",2,1,1,0],["X33Y51",2,1,1,0],["X33Y52",2,6,4,0],["X33Y77",6,0,4,0],["X33Y78",5,3,3,0],["X33Y79",5,4,0,3],["X33Y80",5,4,0,3],["X33Y81",5,3,3,0],["X33Y82",6,0,2,0],["X33Y83",5,4,4,0],["X33Y84",5,4,4,0],["X33Y85",6,4,3,0],["X33Y86",5,4,3,0],["X33Y89",5,4,0,3],["X33Y90",5,4,0,3],["X33Y91",6,4,5,0],["X33Y92",5,4,1,3],["X33Y93",5,2,1,0],["X34Y19",0,8,0,0],["X34Y20",0,5,0,0],["X34Y22",0,5,0,0],["X34Y24",0,4,0,0],["X34Y26",0,5,0,0],["X34Y27",0,5,0,0],["X34Y28",0,5,0,0],["X34Y29",0,8,0,0],["X34Y30",0,5,0,0],["X34Y31",0,5,0,0],["X34Y32",0,5,0,0],["X34Y33",0,7,0,0],["X34Y34",0,7,0,0],["X34Y35",0,5,0,0],["X34Y37",0,2,0,0],["X34Y38",0,8,0,0],["X34Y40",0,6,0,0],["X34Y42",0,8,0,0],["X34Y43",0,2,0,0],["X34Y45",0,5,0,0],["X34Y46",0,7,0,0],["X34Y51",2,4,0,0],["X34Y77",6,1,5,0],["X34Y78",6,5,5,0],["X34Y80",6,1,1,0],["X34Y81",5,4,0,3],["X34Y82",5,4,0,3],["X34Y83",5,4,0,3],["X34Y84",6,3,3,0],["X34Y85",5,4,0,3],["X34Y86",5,1,0,0],["X34Y87",6,0,1,0],["X34Y88",6,0,1,0],["X34Y89",5,4,0,3],["X34Y91",6,0,4,0],["X35Y19",0,5,0,0],["X35Y20",0,2,0,0],["X35Y22",0,2,0,0],["X35Y24",0,7,0,0],["X35Y26",0,2,0,0],["X35Y27",0,2,0,0],["X35Y28",0,2,0,0],["X35Y29",0,6,0,0],["X35Y30",0,2,0,0],["X35Y31",0,2,0,0],["X35Y32",0,4,0,0],["X35Y33",0,7,0,0],["X35Y34",0,7,0,0],["X35Y35",0,1,0,0],["X35Y37",0,6,0,0],["X35Y38",1,4,0,3],["X35Y40",0,6,0,0],["X35Y42",0,6,0,0],["X35Y45",0,2,0,0],["X35Y46",2,6,4,0],["X35Y51",2,5,3,0],["X35Y77",6,0,1,0],["X35Y78",5,4,1,3],["X35Y81",5,4,0,3],["X35Y82",5,4,0,3],["X35Y83",5,4,0,3],["X35Y84",5,4,0,3],["X35Y85",5,4,0,3],["X36Y19",0,5,0,0],["X36Y20",0,6,0,0],["X36Y23",0,6,0,0],["X36Y24",0,5,0,0],["X36Y26",0,5,0,0],["X36Y27",0,7,0,0],["X36Y28",0,5,0,0],["X36Y29",0,1,0,0],["X36Y30",0,8,0,0],["X36Y31",0,5,0,0],["X36Y32",0,5,0,0],["X36Y33",0,5,0,0],["X36Y34",0,5,0,0],["X36Y35",0,5,0,0],["X36Y36",0,5,0,0],["X36Y37",1,4,0,3],["X36Y38",0,8,0,0],["X36Y39",0,8,0,0],["X36Y40",0,8,0,0],["X36Y41",0,6,0,0],["X36Y42",1,4,0,3],["X36Y43",0,8,0,0],["X36Y44",2,2,3,0],["X36Y45",2,2,2,0],["X36Y46",2,6,6,0],["X36Y47",2,6,2,0],["X36Y48",2,4,3,0],["X36Y49",2,4,0,0],["X36Y50",2,5,1,0],["X36Y51",2,5,4,0],["X36Y52",2,6,3,0],["X36Y81",6,1,1,0],["X36Y84",6,4,4,0],["X37Y19",0,1,0,0],["X37Y20",0,8,0,0],["X37Y23",0,8,0,0],["X37Y24",0,1,0,0],["X37Y26",0,2,0,0],["X37Y27",0,7,0,0],["X37Y30",0,7,0,0],["X37Y32",0,2,0,0],["X37Y33",0,2,0,0],["X37Y34",0,2,0,0],["X37Y35",0,5,0,0],["X37Y36",0,3,0,0],["X37Y37",0,6,0,0],["X37Y38",0,8,0,0],["X37Y39",0,6,0,0],["X37Y40",0,8,0,0],["X37Y41",0,6,0,0],["X37Y42",0,6,0,0],["X37Y43",0,6,0,0],["X37Y44",2,0,0,1],["X37Y45",2,0,0,1],["X37Y46",2,0,0,1],["X37Y47",2,0,0,1],["X37Y49",2,6,3,0],["X37Y50",2,3,0,0],["X37Y52",2,5,3,0],["X37Y84",6,0,4,0],["X38Y17",0,5,0,0],["X38Y18",0,8,0,0],["X38Y20",0,5,0,0],["X38Y22",0,6,0,0],["X38Y23",1,4,0,3],["X38Y24",0,6,0,0],["X38Y25",0,6,0,0],["X38Y26",0,5,0,0],["X38Y27",0,5,0,0],["X38Y28",0,5,0,0],["X38Y29",0,5,0,0],["X38Y30",1,4,0,3],["X38Y31",1,4,0,3],["X38Y32",0,8,0,0],["X38Y33",0,6,0,0],["X38Y34",0,4,0,0],["X38Y35",1,4,0,2],["X38Y36",0,6,0,0],["X38Y37",0,6,0,0],["X38Y38",0,8,0,0],["X38Y39",0,4,0,0],["X38Y40",0,6,0,0],["X38Y41",1,4,0,3],["X38Y42",0,6,0,0],["X38Y43",0,5,0,0],["X38Y44",2,4,4,0],["X38Y46",2,5,0,0],["X38Y52",2,8,0,1],["X38Y53",2,8,0,1],["X39Y17",0,1,0,0],["X39Y18",0,6,0,0],["X39Y20",0,1,0,0],["X39Y22",0,2,0,0],["X39Y23",1,4,0,3],["X39Y24",0,8,0,0],["X39Y25",0,8,0,0],["X39Y26",0,1,0,0],["X39Y27",0,2,0,0],["X39Y28",0,2,0,0],["X39Y29",0,2,0,0],["X39Y32",0,6,0,0],["X39Y33",0,2,0,0],["X39Y34",0,6,0,0],["X39Y35",0,6,0,0],["X39Y36",0,1,0,0],["X39Y37",0,2,0,0],["X39Y38",0,8,0,0],["X39Y40",0,2,0,0],["X39Y41",0,1,0,0],["X39Y42",0,2,0,0],["X39Y43",0,1,0,0],["X39Y44",2,5,5,0],["X39Y46",0,3,0,0],["X39Y51",2,4,4,1],["X39Y52",2,4,4,1],["X39Y53",2,4,4,1],["X39Y54",2,4,4,1],["X3Y71",5,2,1,0],["X3Y72",5,3,2,0],["X3Y73",5,4,2,0],["X3Y74",5,4,3,0],["X3Y75",5,4,1,3],["X3Y76",5,4,1,3],["X3Y77",5,4,0,3],["X3Y78",5,5,4,0],["X3Y79",5,4,1,3],["X3Y80",5,4,0,3],["X3Y83",5,3,0,0],["X3Y84",5,1,0,0],["X3Y85",5,5,0,0],["X3Y86",5,3,1,0],["X3Y87",5,6,0,0],["X3Y88",5,4,0,3],["X3Y89",5,4,0,3],["X3Y90",5,4,0,3],["X3Y91",5,4,0,3],["X3Y92",6,2,3,0],["X3Y93",5,4,0,3],["X3Y94",5,4,0,3],["X40Y16",0,5,0,0],["X40Y17",0,6,0,0],["X40Y18",0,5,0,0],["X40Y19",0,6,0,0],["X40Y20",0,5,0,0],["X40Y21",0,5,0,0],["X40Y23",0,5,0,0],["X40Y24",0,2,0,0],["X40Y25",0,5,0,0],["X40Y26",0,4,0,0],["X40Y27",0,8,0,0],["X40Y28",0,5,0,0],["X40Y29",0,5,0,0],["X40Y31",0,6,0,0],["X40Y32",0,5,0,0],["X40Y33",0,6,0,0],["X40Y34",0,8,0,0],["X40Y35",1,4,0,3],["X40Y36",0,8,0,0],["X40Y37",0,7,0,0],["X40Y38",0,6,0,0],["X40Y39",0,8,0,0],["X40Y40",0,5,0,0],["X40Y41",0,4,0,0],["X40Y42",0,6,0,0],["X40Y43",0,8,0,0],["X40Y44",0,6,0,0],["X40Y45",0,3,0,0],["X40Y46",0,6,0,0],["X40Y47",0,6,0,0],["X40Y48",0,5,0,0],["X40Y49",0,5,0,0],["X40Y50",1,1,4,1],["X40Y51",1,0,4,1],["X40Y52",1,0,4,1],["X40Y53",1,0,4,1],["X41Y16",0,1,0,0],["X41Y17",0,2,0,0],["X41Y18",0,1,0,0],["X41Y20",0,3,0,0],["X41Y23",0,1,0,0],["X41Y25",0,1,0,0],["X41Y26",0,4,0,0],["X41Y27",0,6,0,0],["X41Y28",0,3,0,0],["X41Y29",0,2,0,0],["X41Y31",0,7,0,0],["X41Y32",0,2,0,0],["X41Y33",0,2,0,0],["X41Y34",0,6,0,0],["X41Y35",1,4,0,3],["X41Y36",0,8,0,0],["X41Y37",0,7,0,0],["X41Y38",0,7,0,0],["X41Y39",0,6,0,0],["X41Y40",0,2,0,0],["X41Y41",0,5,0,0],["X41Y42",0,6,0,0],["X41Y43",0,7,0,0],["X41Y44",0,8,0,0],["X41Y46",0,1,0,0],["X41Y47",0,2,0,0],["X41Y48",0,1,0,0],["X41Y49",0,3,0,0],["X42Y14",0,5,0,0],["X42Y16",0,6,0,0],["X42Y17",0,2,0,0],["X42Y18",0,2,0,0],["X42Y21",0,5,0,0],["X42Y22",0,8,0,0],["X42Y24",0,4,0,0],["X42Y25",0,5,0,0],["X42Y26",0,6,0,0],["X42Y27",1,4,0,3],["X42Y28",0,6,0,0],["X42Y29",0,5,0,0],["X42Y30",0,6,0,0],["X42Y31",0,6,0,0],["X42Y32",1,4,0,3],["X42Y33",0,5,0,0],["X42Y34",0,6,0,0],["X42Y35",0,5,0,0],["X42Y37",0,7,0,0],["X42Y38",1,4,0,3],["X42Y39",1,4,0,3],["X42Y40",0,5,0,0],["X42Y41",0,6,0,0],["X42Y42",0,2,0,0],["X42Y43",0,5,0,0],["X42Y45",0,8,0,0],["X42Y46",0,6,0,0],["X42Y48",0,6,0,0],["X42Y49",0,8,0,0],["X42Y51",2,4,4,1],["X42Y52",2,4,4,1],["X42Y53",2,4,4,1],["X42Y54",2,4,4,1],["X43Y14",0,1,0,0],["X43Y16",0,6,0,0],["X43Y17",0,2,0,0],["X43Y18",1,4,0,3],["X43Y19",0,1,0,0],["X43Y21",0,1,0,0],["X43Y22",0,8,0,0],["X43Y25",0,1,0,0],["X43Y26",0,2,0,0],["X43Y27",0,8,0,0],["X43Y28",0,1,0,0],["X43Y29",0,1,0,0],["X43Y30",0,8,0,0],["X43Y31",0,8,0,0],["X43Y32",0,8,0,0],["X43Y33",0,1,0,0],["X43Y34",0,7,0,0],["X43Y35",0,3,0,0],["X43Y37",0,5,0,0],["X43Y38",0,7,0,0],["X43Y39",0,7,0,0],["X43Y40",0,2,0,0],["X43Y41",0,2,0,0],["X43Y42",1,4,0,3],["X43Y43",0,3,0,0],["X43Y45",0,6,0,0],["X43Y46",1,4,0,3],["X43Y47",1,4,0,3],["X43Y48",0,8,0,0],["X43Y49",0,8,0,0],["X43Y50",1,1,4,1],["X43Y51",1,0,4,1],["X43Y52",1,0,4,1],["X43Y53",1,0,4,1],["X44Y17",0,8,0,0],["X44Y18",1,4,0,3],["X44Y20",0,6,0,0],["X44Y22",0,8,0,0],["X44Y23",1,4,0,3],["X44Y24",0,6,0,0],["X44Y25",0,6,0,0],["X44Y26",0,6,0,0],["X44Y27",1,4,0,3],["X44Y28",0,6,0,0],["X44Y29",0,6,0,0],["X44Y30",0,6,0,0],["X44Y31",1,4,0,3],["X44Y32",0,6,0,0],["X44Y33",0,6,0,0],["X44Y34",0,2,0,0],["X44Y35",0,8,0,0],["X44Y37",0,6,0,0],["X44Y38",0,7,0,0],["X44Y39",0,5,0,0],["X44Y40",0,5,0,0],["X44Y42",0,8,0,0],["X44Y43",1,4,0,3],["X44Y44",0,6,0,0],["X44Y45",0,6,0,0],["X44Y46",0,1,0,0],["X44Y47",0,6,0,0],["X44Y48",0,8,0,0],["X44Y49",0,6,0,0],["X44Y51",0,4,0,0],["X44Y54",0,4,0,0],["X44Y56",0,5,0,0],["X45Y17",0,6,0,0],["X45Y18",0,6,0,0],["X45Y20",0,2,0,0],["X45Y22",0,6,0,0],["X45Y23",1,4,0,3],["X45Y24",0,7,0,0],["X45Y25",0,2,0,0],["X45Y26",0,6,0,0],["X45Y27",0,8,0,0],["X45Y28",0,7,0,0],["X45Y29",0,8,0,0],["X45Y30",0,8,0,0],["X45Y31",0,8,0,0],["X45Y32",0,8,0,0],["X45Y33",0,4,0,0],["X45Y34",0,5,0,0],["X45Y35",0,8,0,0],["X45Y37",0,7,0,0],["X45Y38",0,7,0,0],["X45Y39",0,2,0,0],["X45Y40",0,2,0,0],["X45Y42",0,8,0,0],["X45Y43",0,6,0,0],["X45Y44",0,6,0,0],["X45Y45",0,2,0,0],["X45Y46",0,5,0,0],["X45Y47",0,3,0,0],["X45Y48",0,8,0,0],["X45Y49",0,2,0,0],["X45Y51",0,6,0,0],["X45Y56",0,3,0,0],["X46Y16",0,5,0,0],["X46Y17",0,6,0,0],["X46Y18",0,5,0,0],["X46Y19",0,6,0,0],["X46Y20",0,5,0,0],["X46Y22",0,2,0,0],["X46Y23",0,8,0,0],["X46Y24",0,7,0,0],["X46Y25",0,5,0,0],["X46Y26",0,5,0,0],["X46Y27",0,6,0,0],["X46Y28",0,6,0,0],["X46Y29",0,1,0,0],["X46Y31",0,8,0,0],["X46Y32",0,5,0,0],["X46Y33",0,8,0,0],["X46Y35",0,8,0,0],["X46Y36",0,5,0,0],["X46Y37",0,3,0,0],["X46Y39",1,2,0,0],["X46Y40",0,5,0,0],["X46Y41",0,6,0,0],["X46Y43",0,5,0,0],["X46Y45",0,5,0,0],["X46Y46",0,6,0,0],["X46Y48",0,5,0,0],["X46Y49",0,6,0,0],["X46Y50",1,4,0,3],["X46Y51",0,6,0,0],["X46Y53",0,8,0,0],["X46Y54",0,5,0,0],["X47Y16",0,1,0,0],["X47Y17",0,2,0,0],["X47Y18",0,1,0,0],["X47Y19",0,2,0,0],["X47Y20",0,3,0,0],["X47Y23",0,6,0,0],["X47Y24",0,8,0,0],["X47Y25",0,1,0,0],["X47Y26",0,2,0,0],["X47Y27",0,2,0,0],["X47Y28",0,2,0,0],["X47Y31",0,6,0,0],["X47Y32",0,3,0,0],["X47Y33",0,8,0,0],["X47Y35",0,6,0,0],["X47Y36",0,1,0,0],["X47Y39",0,5,0,0],["X47Y40",0,3,0,0],["X47Y41",0,7,0,0],["X47Y44",0,2,0,0],["X47Y45",0,3,0,0],["X47Y46",0,2,0,0],["X47Y48",0,1,0,0],["X47Y49",0,2,0,0],["X47Y51",1,4,0,3],["X47Y53",0,6,0,0],["X47Y54",0,3,0,0],["X48Y16",0,5,0,0],["X48Y18",0,6,0,0],["X48Y19",0,6,0,0],["X48Y20",0,5,0,0],["X48Y22",0,6,0,0],["X48Y25",0,8,0,0],["X48Y26",0,5,0,0],["X48Y27",1,4,0,3],["X48Y28",0,8,0,0],["X48Y29",0,4,0,0],["X48Y30",0,7,0,0],["X48Y32",0,5,0,0],["X48Y33",0,6,0,0],["X48Y34",1,4,0,3],["X48Y35",1,4,0,3],["X48Y36",0,8,0,0],["X48Y37",0,6,0,0],["X48Y38",0,8,0,0],["X48Y39",1,4,0,3],["X48Y40",0,5,0,0],["X48Y42",0,8,0,0],["X48Y43",0,1,0,0],["X48Y44",0,8,0,0],["X48Y45",1,4,0,3],["X48Y46",0,5,0,0],["X48Y47",0,6,0,0],["X48Y49",0,6,0,0],["X48Y50",0,6,0,0],["X48Y51",0,6,0,0],["X49Y16",0,3,0,0],["X49Y19",0,2,0,0],["X49Y20",0,3,0,0],["X49Y22",0,1,0,0],["X49Y25",0,6,0,0],["X49Y26",0,2,0,0],["X49Y27",1,4,0,3],["X49Y28",0,6,0,0],["X49Y30",0,5,0,0],["X49Y32",0,3,0,0],["X49Y33",0,8,0,0],["X49Y35",0,6,0,0],["X49Y36",0,6,0,0],["X49Y37",0,2,0,0],["X49Y38",0,8,0,0],["X49Y39",0,8,0,0],["X49Y40",0,1,0,0],["X49Y42",1,4,0,3],["X49Y43",0,5,0,0],["X49Y44",0,8,0,0],["X49Y45",0,7,0,0],["X49Y46",0,5,0,0],["X49Y47",0,2,0,0],["X49Y49",0,6,0,0],["X49Y50",0,2,0,0],["X49Y51",0,8,0,0],["X4Y70",6,1,3,0],["X4Y71",5,4,1,3],["X4Y72",5,4,1,3],["X4Y73",5,4,2,0],["X4Y74",5,4,4,0],["X4Y75",5,4,2,0],["X4Y76",5,4,1,3],["X4Y77",5,4,0,3],["X4Y78",6,0,8,0],["X4Y79",5,4,0,3],["X4Y80",5,4,0,3],["X4Y81",5,4,1,3],["X4Y82",5,6,0,0],["X4Y83",5,5,0,0],["X4Y84",5,4,0,0],["X4Y85",5,5,0,0],["X4Y86",5,6,1,0],["X4Y87",5,4,0,3],["X4Y88",5,4,0,3],["X4Y89",5,4,0,3],["X4Y90",5,4,2,0],["X4Y91",5,4,0,3],["X4Y92",5,2,2,0],["X4Y93",5,4,0,3],["X4Y94",5,4,0,3],["X4Y95",6,4,4,0],["X4Y96",6,0,1,0],["X50Y17",0,8,0,0],["X50Y19",1,4,0,3],["X50Y22",0,5,0,0],["X50Y23",0,5,0,0],["X50Y24",0,8,0,0],["X50Y25",0,7,0,0],["X50Y27",1,4,0,3],["X50Y28",0,8,0,0],["X50Y29",0,5,0,0],["X50Y30",0,5,0,0],["X50Y31",0,7,0,0],["X50Y32",0,5,0,0],["X50Y34",0,8,0,0],["X50Y35",0,8,0,0],["X50Y36",0,5,0,0],["X50Y37",0,5,0,0],["X50Y38",1,4,0,3],["X50Y39",0,7,0,0],["X50Y40",0,8,0,0],["X50Y41",0,6,0,0],["X50Y43",1,4,0,3],["X50Y44",0,8,0,0],["X50Y45",1,4,0,3],["X50Y46",0,5,0,0],["X50Y48",0,8,0,0],["X50Y49",0,6,0,0],["X50Y52",0,5,0,0],["X50Y53",0,7,0,0],["X50Y55",0,5,0,0],["X51Y17",0,6,0,0],["X51Y19",1,4,0,3],["X51Y22",0,1,0,0],["X51Y23",0,3,0,0],["X51Y24",0,8,0,0],["X51Y25",0,6,0,0],["X51Y27",1,4,0,3],["X51Y28",0,6,0,0],["X51Y29",0,2,0,0],["X51Y30",0,2,0,0],["X51Y31",0,7,0,0],["X51Y32",0,2,0,0],["X51Y34",0,8,0,0],["X51Y35",0,8,0,0],["X51Y36",0,3,0,0],["X51Y37",0,5,0,0],["X51Y38",0,7,0,0],["X51Y39",0,2,0,0],["X51Y40",0,6,0,0],["X51Y41",0,1,0,0],["X51Y43",0,8,0,0],["X51Y44",0,6,0,0],["X51Y45",0,8,0,0],["X51Y46",0,4,0,0],["X51Y48",0,8,0,0],["X51Y49",0,2,0,0],["X51Y52",0,2,0,0],["X51Y53",0,5,0,0],["X51Y55",0,2,0,0],["X52Y17",0,5,0,0],["X52Y18",0,5,0,0],["X52Y19",0,4,0,0],["X52Y20",0,5,0,0],["X52Y22",0,5,0,0],["X52Y23",0,4,0,0],["X52Y24",0,6,0,0],["X52Y27",0,1,0,0],["X52Y28",0,8,0,0],["X52Y31",1,4,0,3],["X52Y32",1,4,0,3],["X52Y33",0,7,0,0],["X52Y34",0,5,0,0],["X52Y36",0,5,0,0],["X52Y37",0,8,0,0],["X52Y38",0,4,0,0],["X52Y39",0,5,0,0],["X52Y40",0,8,0,0],["X52Y41",0,5,0,0],["X52Y43",0,6,0,0],["X52Y44",0,5,0,0],["X52Y46",0,3,0,0],["X52Y47",0,7,0,0],["X52Y48",0,6,0,0],["X52Y49",0,5,0,0],["X52Y50",0,5,0,0],["X52Y55",0,1,0,0],["X52Y57",0,5,0,0],["X53Y17",0,1,0,0],["X53Y18",0,1,0,0],["X53Y19",0,6,0,0],["X53Y20",0,3,0,0],["X53Y22",0,1,0,0],["X53Y24",0,2,0,0],["X53Y27",0,5,0,0],["X53Y28",0,6,0,0],["X53Y31",0,7,0,0],["X53Y32",0,7,0,0],["X53Y33",0,5,0,0],["X53Y34",0,1,0,0],["X53Y36",0,1,0,0],["X53Y37",0,6,0,0],["X53Y40",0,6,0,0],["X53Y41",0,1,0,0],["X53Y42",1,4,0,3],["X53Y43",0,2,0,0],["X53Y44",0,3,0,0],["X53Y47",0,1,0,0],["X53Y48",0,2,0,0],["X53Y49",0,1,0,0],["X53Y50",0,1,0,0],["X53Y53",1,4,0,3],["X53Y54",0,5,0,0],["X53Y57",0,3,0,0],["X54Y19",0,8,0,0],["X54Y20",0,5,0,0],["X54Y21",0,5,0,0],["X54Y22",0,6,0,0],["X54Y23",1,4,0,3],["X54Y24",1,4,0,3],["X54Y25",0,8,0,0],["X54Y26",0,8,0,0],["X54Y27",0,5,0,0],["X54Y28",0,5,0,0],["X54Y29",0,5,0,0],["X54Y30",0,5,0,0],["X54Y31",0,5,0,0],["X54Y32",0,8,0,0],["X54Y33",0,5,0,0],["X54Y34",0,5,0,0],["X54Y35",0,6,0,0],["X54Y38",0,6,0,0],["X54Y39",0,6,0,0],["X54Y41",0,6,0,0],["X54Y42",1,4,0,3],["X54Y43",0,6,0,0],["X54Y44",0,8,0,0],["X54Y45",0,8,0,0],["X54Y47",1,4,0,3],["X54Y48",0,8,0,0],["X54Y50",0,7,0,0],["X54Y53",1,4,0,3],["X54Y54",0,5,0,0],["X54Y55",0,7,0,0],["X54Y57",0,5,0,0],["X55Y19",0,7,0,0],["X55Y20",0,1,0,0],["X55Y21",0,1,0,0],["X55Y22",0,2,0,0],["X55Y23",0,6,0,0],["X55Y24",0,8,0,0],["X55Y25",0,6,0,0],["X55Y26",0,8,0,0],["X55Y27",0,1,0,0],["X55Y28",0,3,0,0],["X55Y29",0,2,0,0],["X55Y30",0,2,0,0],["X55Y31",0,1,0,0],["X55Y32",0,6,0,0],["X55Y33",0,2,0,0],["X55Y34",0,3,0,0],["X55Y35",0,8,0,0],["X55Y38",0,8,0,0],["X55Y39",0,8,0,0],["X55Y41",0,8,0,0],["X55Y43",0,2,0,0],["X55Y44",0,6,0,0],["X55Y45",0,6,0,0],["X55Y47",1,4,0,3],["X55Y48",0,8,0,0],["X55Y50",0,6,0,0],["X55Y53",0,2,0,0],["X55Y54",0,1,0,0],["X55Y55",0,8,0,0],["X55Y57",0,3,0,0],["X56Y21",0,5,0,0],["X56Y22",0,8,0,0],["X56Y25",0,5,0,0],["X56Y27",0,8,0,0],["X56Y30",0,5,0,0],["X56Y31",0,8,0,0],["X56Y33",0,5,0,0],["X56Y34",1,4,0,3],["X56Y35",1,4,0,3],["X56Y36",0,8,0,0],["X56Y37",0,6,0,0],["X56Y39",1,4,0,3],["X56Y40",0,6,0,0],["X56Y42",0,5,0,0],["X56Y43",0,5,0,0],["X56Y44",0,5,0,0],["X56Y45",0,5,0,0],["X56Y46",0,8,0,0],["X56Y47",0,6,0,0],["X56Y49",0,8,0,0],["X56Y51",0,5,0,0],["X56Y52",0,6,0,0],["X56Y53",0,6,0,0],["X56Y55",0,5,0,0],["X57Y21",0,1,0,0],["X57Y22",0,8,0,0],["X57Y25",0,3,0,0],["X57Y27",1,4,0,3],["X57Y30",0,3,0,0],["X57Y31",0,8,0,0],["X57Y33",0,1,0,0],["X57Y34",0,8,0,0],["X57Y35",0,7,0,0],["X57Y36",0,6,0,0],["X57Y37",0,8,0,0],["X57Y39",1,4,0,3],["X57Y40",0,8,0,0],["X57Y42",0,1,0,0],["X57Y43",0,1,0,0],["X57Y44",0,1,0,0],["X57Y45",0,1,0,0],["X57Y46",0,6,0,0],["X57Y47",0,2,0,0],["X57Y49",0,6,0,0],["X57Y51",0,1,0,0],["X57Y52",0,2,0,0],["X57Y55",0,1,0,0],["X58Y18",0,5,0,0],["X58Y19",0,5,0,0],["X58Y21",0,5,0,0],["X58Y22",0,6,0,0],["X58Y24",0,5,0,0],["X58Y25",0,8,0,0],["X58Y26",0,6,0,0],["X58Y27",1,4,0,3],["X58Y28",0,6,0,0],["X58Y29",0,5,0,0],["X58Y31",0,8,0,0],["X58Y32",0,5,0,0],["X58Y33",0,6,0,0],["X58Y34",0,8,0,0],["X58Y35",0,5,0,0],["X58Y36",0,5,0,0],["X58Y38",0,8,0,0],["X58Y39",0,6,0,0],["X58Y40",0,6,0,0],["X58Y41",0,6,0,0],["X58Y42",0,6,0,0],["X58Y43",0,4,0,0],["X58Y44",0,7,0,0],["X58Y45",0,5,0,0],["X58Y46",0,2,0,0],["X58Y48",0,6,0,0],["X58Y50",0,6,0,0],["X58Y52",0,5,0,0],["X59Y18",0,2,0,0],["X59Y19",0,2,0,0],["X59Y21",0,4,0,0],["X59Y22",0,5,0,0],["X59Y24",0,3,0,0],["X59Y25",0,8,0,0],["X59Y26",0,2,0,0],["X59Y27",0,6,0,0],["X59Y28",0,8,0,0],["X59Y29",0,3,0,0],["X59Y31",0,8,0,0],["X59Y32",0,3,0,0],["X59Y33",0,5,0,0],["X59Y34",0,8,0,0],["X59Y35",0,1,0,0],["X59Y36",0,1,0,0],["X59Y38",0,8,0,0],["X59Y39",0,8,0,0],["X59Y40",0,8,0,0],["X59Y41",0,6,0,0],["X59Y42",0,2,0,0],["X59Y43",0,2,0,0],["X59Y44",0,8,0,0],["X59Y45",0,1,0,0],["X59Y48",0,8,0,0],["X59Y50",0,2,0,0],["X59Y52",0,3,0,0],["X5Y71",5,2,1,0],["X5Y72",5,4,2,0],["X5Y73",5,4,3,0],["X5Y74",5,4,4,0],["X5Y75",5,4,3,0],["X5Y76",5,4,0,3],["X5Y77",5,3,3,0],["X5Y78",6,5,5,0],["X5Y80",5,5,0,0],["X5Y81",5,6,3,0],["X5Y82",5,4,1,0],["X5Y83",5,4,0,0],["X5Y84",5,5,0,0],["X5Y85",6,2,2,0],["X5Y86",5,4,0,3],["X5Y87",5,4,1,0],["X5Y88",5,4,3,0],["X5Y89",6,1,1,0],["X5Y90",5,4,4,0],["X5Y91",5,4,3,0],["X5Y92",5,3,2,0],["X5Y93",5,4,1,3],["X5Y94",5,3,3,0],["X5Y95",6,1,1,0],["X5Y96",6,0,4,0],["X60Y17",0,5,0,0],["X60Y18",0,5,0,0],["X60Y19",0,5,0,0],["X60Y20",1,4,0,3],["X60Y21",1,4,0,3],["X60Y23",0,5,0,0],["X60Y24",0,5,0,0],["X60Y25",0,6,0,0],["X60Y26",0,5,0,0],["X60Y28",0,6,0,0],["X60Y29",0,8,0,0],["X60Y30",0,2,0,0],["X60Y32",0,8,0,0],["X60Y33",0,6,0,0],["X60Y34",0,6,0,0],["X60Y35",0,6,0,0],["X60Y36",0,8,0,0],["X60Y37",0,6,0,0],["X60Y38",0,3,0,0],["X60Y39",0,5,0,0],["X60Y40",0,5,0,0],["X60Y41",0,6,0,0],["X60Y42",0,6,0,0],["X60Y43",0,5,0,0],["X60Y44",1,4,0,3],["X60Y45",0,8,0,0],["X60Y46",0,8,0,0],["X60Y49",0,8,0,0],["X60Y52",0,5,0,0],["X61Y17",0,2,0,0],["X61Y18",0,2,0,0],["X61Y19",0,2,0,0],["X61Y23",0,1,0,0],["X61Y24",0,2,0,0],["X61Y25",0,2,0,0],["X61Y26",0,1,0,0],["X61Y28",0,2,0,0],["X61Y29",0,8,0,0],["X61Y31",1,4,0,3],["X61Y32",0,8,0,0],["X61Y33",0,1,0,0],["X61Y34",0,2,0,0],["X61Y35",0,8,0,0],["X61Y36",0,6,0,0],["X61Y37",0,2,0,0],["X61Y38",0,1,0,0],["X61Y39",0,6,0,0],["X61Y40",0,1,0,0],["X61Y41",0,8,0,0],["X61Y42",0,3,0,0],["X61Y43",0,1,0,0],["X61Y44",0,6,0,0],["X61Y45",1,4,0,3],["X61Y46",0,8,0,0],["X61Y49",0,6,0,0],["X61Y50",1,4,0,3],["X61Y52",0,3,0,0],["X62Y18",0,5,0,0],["X62Y19",0,5,0,0],["X62Y20",0,4,0,0],["X62Y21",0,7,0,0],["X62Y24",0,5,0,0],["X62Y25",0,6,0,0],["X62Y26",1,4,0,3],["X62Y27",1,4,0,3],["X62Y28",0,8,0,0],["X62Y29",0,8,0,0],["X62Y30",0,8,0,0],["X62Y31",1,4,0,3],["X62Y32",0,6,0,0],["X62Y33",0,6,0,0],["X62Y34",0,6,0,0],["X62Y35",1,4,0,3],["X62Y36",1,4,0,3],["X62Y37",0,5,0,0],["X62Y38",0,8,0,0],["X62Y39",0,7,0,0],["X62Y40",1,4,0,3],["X62Y41",1,4,0,3],["X62Y42",0,4,0,0],["X62Y43",0,7,0,0],["X62Y44",0,5,0,0],["X62Y45",0,3,0,0],["X62Y46",0,5,0,0],["X62Y48",0,6,0,0],["X62Y49",0,6,0,0],["X62Y50",1,4,0,3],["X62Y51",0,7,0,0],["X62Y52",0,8,0,0],["X62Y53",0,5,0,0],["X63Y18",0,2,0,0],["X63Y19",0,3,0,0],["X63Y20",0,1,0,0],["X63Y21",0,7,0,0],["X63Y23",0,1,0,0],["X63Y24",0,2,0,0],["X63Y25",0,2,0,0],["X63Y26",0,2,0,0],["X63Y28",0,6,0,0],["X63Y29",0,8,0,0],["X63Y30",0,6,0,0],["X63Y32",0,2,0,0],["X63Y33",0,8,0,0],["X63Y34",0,2,0,0],["X63Y35",0,8,0,0],["X63Y36",0,6,0,0],["X63Y37",0,3,0,0],["X63Y38",0,6,0,0],["X63Y39",0,8,0,0],["X63Y40",0,6,0,0],["X63Y41",0,2,0,0],["X63Y42",0,6,0,0],["X63Y43",0,1,0,0],["X63Y44",0,2,0,0],["X63Y45",0,5,0,0],["X63Y46",0,1,0,0],["X63Y48",0,2,0,0],["X63Y49",0,2,0,0],["X63Y51",0,1,0,0],["X63Y52",0,8,0,0],["X63Y53",0,3,0,0],["X64Y20",0,5,0,0],["X64Y23",0,5,0,0],["X64Y24",0,6,0,0],["X64Y25",0,6,0,0],["X64Y26",0,8,0,0],["X64Y28",0,5,0,0],["X64Y29",0,5,0,0],["X64Y30",0,8,0,0],["X64Y31",0,8,0,0],["X64Y32",0,5,0,0],["X64Y35",0,8,0,0],["X64Y36",0,6,0,0],["X64Y37",0,6,0,0],["X64Y38",0,6,0,0],["X64Y39",0,5,0,0],["X64Y40",0,6,0,0],["X64Y41",0,8,0,0],["X64Y43",0,5,0,0],["X64Y44",0,4,0,0],["X64Y45",0,8,0,0],["X64Y47",0,5,0,0],["X64Y48",0,5,0,0],["X65Y20",0,3,0,0],["X65Y23",0,1,0,0],["X65Y24",0,6,0,0],["X65Y25",0,2,0,0],["X65Y26",0,6,0,0],["X65Y28",0,3,0,0],["X65Y29",0,1,0,0],["X65Y30",0,6,0,0],["X65Y31",0,6,0,0],["X65Y32",0,3,0,0],["X65Y35",0,6,0,0],["X65Y36",0,4,0,0],["X65Y37",0,2,0,0],["X65Y38",0,2,0,0],["X65Y39",0,1,0,0],["X65Y40",0,6,0,0],["X65Y41",0,6,0,0],["X65Y43",0,3,0,0],["X65Y45",0,6,0,0],["X65Y47",0,1,0,0],["X65Y48",0,1,0,0],["X6Y71",6,0,1,0],["X6Y72",5,4,1,3],["X6Y73",5,4,3,0],["X6Y74",5,4,1,3],["X6Y75",6,4,4,0],["X6Y76",5,4,3,0],["X6Y77",5,4,0,3],["X6Y78",5,2,2,0],["X6Y80",5,4,0,3],["X6Y81",5,4,1,3],["X6Y82",5,4,0,3],["X6Y83",5,4,0,3],["X6Y84",5,5,0,0],["X6Y85",5,3,2,0],["X6Y86",5,4,2,0],["X6Y87",5,4,0,3],["X6Y88",5,4,3,0],["X6Y89",5,4,1,3],["X6Y90",5,4,3,0],["X6Y91",5,4,3,0],["X6Y92",5,4,1,3],["X6Y93",6,4,5,0],["X6Y94",5,1,1,0],["X7Y71",6,0,2,0],["X7Y72",5,4,3,0],["X7Y73",5,4,4,0],["X7Y74",6,4,2,0],["X7Y75",5,4,4,0],["X7Y76",5,4,1,3],["X7Y77",6,4,4,0],["X7Y78",6,0,1,0],["X7Y80",5,4,0,3],["X7Y81",5,4,1,3],["X7Y82",5,1,1,0],["X7Y83",5,5,0,0],["X7Y84",5,4,0,0],["X7Y85",6,4,4,0],["X7Y86",5,4,4,0],["X7Y87",5,4,0,3],["X7Y88",5,4,0,3],["X7Y89",5,4,0,3],["X7Y90",5,4,0,3],["X7Y91",5,4,4,0],["X7Y92",5,4,2,0],["X7Y93",6,1,4,0],["X8Y71",6,1,1,0],["X8Y72",5,4,1,3],["X8Y73",5,4,0,3],["X8Y74",6,4,4,0],["X8Y75",6,3,3,0],["X8Y76",5,4,0,3],["X8Y77",6,1,1,0],["X8Y78",5,4,4,0],["X8Y79",6,3,3,0],["X8Y80",5,5,3,0],["X8Y81",5,4,2,0],["X8Y82",6,2,2,0],["X8Y83",5,4,0,3],["X8Y84",5,4,0,3],["X8Y85",6,4,3,0],["X8Y86",5,4,0,3],["X8Y87",5,4,0,3],["X8Y88",5,4,2,0],["X8Y89",6,4,4,0],["X8Y90",5,4,3,0],["X8Y91",6,4,6,0],["X8Y92",6,2,2,0],["X8Y93",6,0,6,0],["X8Y94",6,1,1,0],["X9Y71",6,0,1,0],["X9Y72",5,4,0,3],["X9Y73",5,4,0,3],["X9Y74",6,1,1,0],["X9Y76",5,4,0,3],["X9Y77",5,2,1,0],["X9Y78",5,4,3,0],["X9Y79",5,4,3,0],["X9Y80",5,4,4,0],["X9Y81",5,4,4,0],["X9Y82",6,3,1,0],["X9Y83",6,8,4,0],["X9Y84",5,3,3,0],["X9Y85",5,4,0,3],["X9Y86",5,1,1,0],["X9Y87",5,4,0,3],["X9Y88",5,4,4,0],["X9Y89",5,1,1,0],["X9Y90",6,4,4,0],["X9Y91",5,5,3,0],["X9Y92",5,4,3,0],["X9Y93",6,4,4,0],["X9Y94",6,3,3,0]],"u":[5083,903,0],"wns":3.188,"from_":"u_hash/u_aes/busy_reg/C","to":"u_hash/u_aes/state_reg[82]/D","path":[["X15Y96","u_hash/u_aes/busy_reg"],["X14Y76","u_hash/u_aes/rk_rep[7]_i_3"],["X6Y91","u_hash/u_aes/state[82]_i_1"],["X6Y91","u_hash/u_aes/state_reg[82]"]],"nets":9738,"g":[[922,4586,0],[94,347,64],[53,188,76],[2,7,5],[22,50,58],[324,1342,286],[125,184,414]]},"ro_trng":{"s":[["X0Y72",0,6,0,0],["X0Y73",1,3,1,0],["X1Y72",0,7,0,0],["X1Y73",1,1,4,1],["X1Y74",1,0,2,1],["X2Y73",1,1,3,0]],"u":[13,10,0],"wns":6.804,"from_":"cnt_reg[5]/C","to":"cnt_reg[0]/R","path":[["X1Y74","cnt_reg[5]"],["X0Y73","raw_valid_i_2"],["X0Y73","cnt[0]_i_1"],["X1Y73","cnt_reg[0]"]],"nets":31,"g":[[2,12,0],[4,6,10]]},"trng_health":{"s":[["X10Y70",0,4,4,0],["X1Y69",1,6,6,0],["X1Y71",1,2,2,0],["X2Y68",1,1,0,1],["X2Y69",1,0,0,1],["X2Y70",1,0,0,1],["X2Y71",1,7,4,0],["X2Y72",1,6,6,0],["X3Y67",1,3,2,0],["X3Y68",2,1,0,1],["X3Y69",2,0,0,1],["X3Y70",2,0,1,1],["X3Y71",2,5,1,0],["X3Y72",2,3,2,0],["X4Y68",1,1,1,0],["X4Y69",1,2,1,0],["X4Y71",2,2,0,0],["X6Y69",0,0,1,0],["X8Y69",0,5,5,0],["X8Y70",0,6,0,0],["X9Y70",0,6,2,0]],"u":[43,38,0],"wns":4.971,"from_":"apt_b_reg[0]/C","to":"apt_fail_reg/D","path":[["X1Y69","apt_b_reg[0]"],["X3Y68","out_valid_i_9"],["X3Y68","out_valid_reg_i_8"],["X3Y67","out_valid_i_5"],["X4Y71","out_valid_i_2"],["X3Y72","apt_fail_i_1"],["X3Y72","apt_fail_reg"]],"nets":86,"g":[[5,22,13],[10,27,23],[6,11,2]]},"session_kdf":{"s":[["X0Y10",1,1,1,0],["X0Y11",0,2,1,0],["X0Y12",0,4,4,0],["X0Y15",0,1,0,0],["X0Y16",1,2,1,0],["X0Y19",0,5,4,0],["X0Y9",0,3,2,0],["X10Y10",0,3,2,0],["X10Y11",2,6,6,0],["X10Y12",0,5,4,0],["X10Y13",1,1,1,0],["X10Y14",2,2,2,0],["X10Y15",0,5,5,0],["X10Y16",0,4,2,0],["X10Y17",2,2,2,0],["X10Y18",1,1,1,0],["X10Y19",0,5,4,0],["X10Y20",0,4,2,0],["X10Y21",2,6,4,0],["X10Y22",0,3,3,0],["X10Y27",3,4,4,0],["X10Y29",3,4,4,0],["X10Y30",3,4,4,0],["X10Y31",3,2,2,0],["X10Y32",3,4,4,0],["X10Y33",3,4,4,0],["X10Y34",3,4,4,0],["X10Y35",3,4,4,0],["X10Y37",3,0,4,0],["X10Y38",3,0,4,0],["X10Y7",0,5,4,0],["X10Y8",1,3,3,0],["X10Y9",0,4,2,0],["X11Y10",1,3,3,0],["X11Y11",0,3,2,0],["X11Y12",0,3,2,0],["X11Y13",1,1,1,0],["X11Y14",0,4,2,0],["X11Y15",1,4,4,0],["X11Y16",0,3,2,0],["X11Y17",2,2,2,0],["X11Y18",0,5,4,0],["X11Y19",2,2,2,0],["X11Y20",1,7,0,0],["X11Y21",0,4,1,0],["X11Y29",3,4,4,0],["X11Y30",3,4,4,0],["X11Y33",3,4,4,0],["X11Y35",3,0,2,0],["X11Y37",3,0,4,0],["X11Y38",3,0,3,0],["X11Y7",0,3,2,0],["X11Y8",0,3,2,0],["X11Y9",1,2,2,0],["X12Y10",0,3,3,0],["X12Y11",0,5,4,0],["X12Y12",0,5,4,0],["X12Y13",0,3,3,0],["X12Y14",0,4,3,0],["X12Y15",1,4,4,0],["X12Y16",0,4,2,0],["X12Y17",1,4,4,0],["X12Y18",1,2,1,0],["X12Y19",0,3,2,0],["X12Y20",1,6,3,0],["X12Y21",0,5,1,0],["X12Y22",5,2,2,0],["X12Y27",3,4,4,0],["X12Y29",3,4,4,0],["X12Y30",3,4,4,0],["X12Y32",3,4,4,0],["X12Y33",3,4,4,0],["X12Y35",3,4,4,0],["X12Y38",3,0,4,0],["X12Y7",0,3,1,0],["X12Y8",0,5,4,0],["X12Y9",0,3,2,0],["X13Y10",1,4,4,0],["X13Y11",0,4,2,0],["X13Y12",1,4,4,0],["X13Y13",1,3,3,0],["X13Y14",2,5,4,0],["X13Y15",0,4,2,0],["X13Y16",2,4,4,0],["X13Y17",0,5,4,0],["X13Y18",0,3,2,0],["X13Y19",1,4,4,0],["X13Y20",2,6,4,0],["X13Y21",0,5,3,0],["X13Y22",5,4,4,0],["X13Y29",3,4,4,0],["X13Y32",3,4,4,0],["X13Y33",3,4,4,0],["X13Y35",3,0,2,0],["X13Y38",3,0,4,0],["X13Y7",0,5,5,0],["X13Y8",2,8,8,0],["X13Y9",1,4,4,0],["X14Y10",0,5,5,0],["X14Y11",2,4,4,0],["X14Y12",0,4,3,0],["X14Y13",0,4,2,0],["X14Y14",0,5,4,0],["X14Y15",0,5,5,0],["X14Y16",1,1,1,0],["X14Y17",0,5,5,0],["X14Y18",2,2,2,0],["X14Y19",0,5,4,0],["X14Y20",0,3,2,0],["X14Y21",5,4,2,0],["X14Y22",3,6,4,0],["X14Y29",3,4,4,0],["X14Y30",3,4,4,0],["X14Y31",3,4,4,0],["X14Y32",3,4,4,0],["X14Y7",0,4,4,0],["X14Y8",0,4,2,0],["X14Y9",0,5,4,0],["X15Y10",0,1,0,0],["X15Y12",2,3,2,0],["X15Y13",2,2,2,0],["X15Y15",0,4,4,0],["X15Y17",0,4,3,0],["X15Y20",0,4,4,0],["X15Y21",5,5,3,0],["X15Y22",3,0,1,0],["X1Y10",1,1,1,0],["X1Y11",1,3,3,0],["X1Y13",2,2,2,0],["X1Y15",0,5,5,0],["X1Y16",0,5,5,0],["X1Y18",1,1,1,0],["X1Y19",1,1,1,0],["X1Y20",1,1,1,0],["X1Y21",0,3,2,0],["X1Y22",2,4,4,0],["X1Y7",2,2,2,0],["X1Y8",0,3,2,0],["X1Y9",0,5,4,0],["X2Y10",1,2,2,0],["X2Y11",0,4,2,0],["X2Y12",0,4,4,0],["X2Y13",0,3,2,0],["X2Y14",0,3,2,0],["X2Y15",1,4,4,0],["X2Y16",2,6,6,0],["X2Y17",0,5,4,0],["X2Y18",0,5,4,0],["X2Y19",0,3,2,0],["X2Y2",4,0,8,0],["X2Y20",0,5,4,0],["X2Y21",0,5,4,0],["X2Y22",0,3,2,0],["X2Y23",4,0,4,0],["X2Y25",4,0,4,0],["X2Y26",4,0,4,0],["X2Y3",4,0,7,0],["X2Y30",3,0,4,0],["X2Y32",3,0,4,0],["X2Y33",3,0,4,0],["X2Y34",3,0,4,0],["X2Y35",3,0,4,0],["X2Y37",3,0,4,0],["X2Y38",3,0,4,0],["X2Y4",4,0,4,0],["X2Y5",4,0,4,0],["X2Y6",4,0,4,0],["X2Y7",0,5,4,0],["X2Y8",1,4,4,0],["X2Y9",0,3,2,0],["X3Y10",0,3,2,0],["X3Y11",2,6,6,0],["X3Y12",0,3,2,0],["X3Y13",0,5,4,0],["X3Y14",0,5,4,0],["X3Y15",0,4,2,0],["X3Y16",0,4,2,0],["X3Y17",0,4,3,0],["X3Y18",2,8,8,0],["X3Y19",1,2,2,0],["X3Y2",4,0,8,0],["X3Y20",1,4,4,0],["X3Y21",0,2,1,0],["X3Y22",2,4,4,0],["X3Y23",4,0,4,0],["X3Y25",4,0,4,0],["X3Y26",4,0,4,0],["X3Y3",4,0,8,0],["X3Y30",3,0,4,0],["X3Y32",3,0,4,0],["X3Y33",3,0,4,0],["X3Y35",3,0,4,0],["X3Y37",3,0,4,0],["X3Y38",3,0,4,0],["X3Y4",4,0,4,0],["X3Y5",4,0,4,0],["X3Y7",2,6,6,0],["X3Y8",0,5,4,0],["X3Y9",2,6,6,0],["X4Y10",2,2,2,0],["X4Y11",0,5,4,0],["X4Y12",1,2,2,0],["X4Y13",0,5,4,0],["X4Y14",2,4,4,0],["X4Y15",1,3,3,0],["X4Y16",1,4,4,0],["X4Y17",1,4,3,0],["X4Y18",0,5,4,0],["X4Y19",0,5,4,0],["X4Y2",4,0,4,0],["X4Y20",1,2,2,0],["X4Y21",0,4,4,0],["X4Y22",0,4,2,0],["X4Y26",4,0,4,0],["X4Y3",4,0,4,0],["X4Y31",3,0,4,0],["X4Y32",3,0,4,0],["X4Y33",3,0,4,0],["X4Y34",3,0,4,0],["X4Y35",3,0,4,0],["X4Y36",3,0,4,0],["X4Y37",3,0,4,0],["X4Y38",3,0,7,0],["X4Y5",4,0,4,0],["X4Y6",4,0,2,0],["X4Y7",0,4,2,0],["X4Y8",0,5,4,0],["X4Y9",0,3,2,0],["X5Y10",0,3,2,0],["X5Y11",0,5,4,0],["X5Y12",1,1,1,0],["X5Y13",1,4,2,0],["X5Y14",0,5,2,0],["X5Y15",1,1,1,0],["X5Y16",0,6,4,0],["X5Y17",1,1,1,0],["X5Y18",0,3,2,0],["X5Y19",0,3,2,0],["X5Y2",4,0,2,0],["X5Y20",1,3,3,0],["X5Y21",0,4,2,0],["X5Y22",0,4,4,0],["X5Y26",4,0,4,0],["X5Y3",4,0,4,0],["X5Y31",3,0,4,0],["X5Y32",3,0,4,0],["X5Y33",3,0,4,0],["X5Y34",3,0,4,0],["X5Y35",3,0,4,0],["X5Y36",3,0,4,0],["X5Y37",3,0,4,0],["X5Y38",3,0,8,0],["X5Y5",4,0,2,0],["X5Y6",4,0,4,0],["X5Y7",0,4,2,0],["X5Y8",1,4,5,0],["X5Y9",1,2,2,0],["X6Y10",1,4,4,0],["X6Y11",2,2,2,0],["X6Y12",0,5,4,0],["X6Y13",0,4,2,0],["X6Y14",1,2,2,0],["X6Y15",0,5,4,0],["X6Y16",0,5,2,0],["X6Y17",0,3,2,0],["X6Y18",0,3,2,0],["X6Y19",2,8,8,0],["X6Y2",4,0,4,0],["X6Y20",0,3,2,0],["X6Y21",0,5,4,0],["X6Y22",5,4,1,0],["X6Y23",5,3,3,0],["X6Y29",3,2,4,0],["X6Y31",3,2,4,0],["X6Y32",3,0,2,0],["X6Y33",3,0,4,0],["X6Y34",3,0,4,0],["X6Y36",3,0,4,0],["X6Y37",3,0,4,0],["X6Y38",3,0,4,0],["X6Y4",4,0,4,0],["X6Y7",0,5,4,0],["X6Y8",0,3,2,0],["X6Y9",0,5,4,0],["X7Y10",0,3,2,0],["X7Y11",0,5,4,0],["X7Y12",1,3,3,0],["X7Y13",2,2,2,0],["X7Y14",2,2,2,0],["X7Y15",1,1,1,0],["X7Y16",0,5,4,0],["X7Y17",1,3,3,0],["X7Y18",0,5,4,0],["X7Y19",1,1,1,0],["X7Y2",4,0,4,0],["X7Y20",1,2,1,0],["X7Y22",5,7,4,0],["X7Y29",3,0,3,0],["X7Y31",3,0,3,0],["X7Y33",3,0,4,0],["X7Y34",3,0,2,0],["X7Y36",3,0,4,0],["X7Y37",3,0,4,0],["X7Y38",3,0,4,0],["X7Y4",4,0,4,0],["X7Y7",0,4,4,0],["X7Y8",0,4,4,0],["X7Y9",2,4,4,0],["X8Y10",0,3,2,0],["X8Y11",0,3,2,0],["X8Y12",0,3,2,0],["X8Y13",2,2,2,0],["X8Y14",1,2,0,0],["X8Y15",0,4,4,0],["X8Y16",1,4,2,0],["X8Y17",0,3,2,0],["X8Y2",4,0,4,0],["X8Y20",0,5,4,0],["X8Y21",0,4,4,0],["X8Y25",3,2,2,0],["X8Y27",3,4,4,0],["X8Y29",3,4,4,0],["X8Y30",3,4,4,0],["X8Y31",3,2,4,0],["X8Y32",3,4,4,0],["X8Y34",3,2,5,0],["X8Y37",3,0,4,0],["X8Y38",3,0,4,0],["X8Y7",0,5,4,0],["X8Y8",0,5,5,0],["X8Y9",0,5,4,0],["X9Y10",1,4,4,0],["X9Y11",1,2,2,0],["X9Y12",0,5,4,0],["X9Y13",1,5,1,0],["X9Y15",2,4,4,0],["X9Y16",1,4,4,0],["X9Y17",0,5,4,0],["X9Y18",1,1,1,0],["X9Y19",1,1,1,0],["X9Y20",1,4,4,0],["X9Y21",0,4,2,0],["X9Y27",3,4,4,0],["X9Y30",3,0,1,0],["X9Y31",3,0,1,0],["X9Y32",3,0,2,0],["X9Y34",3,2,7,0],["X9Y37",3,0,4,0],["X9Y38",3,0,4,0],["X9Y7",2,6,6,0],["X9Y8",0,4,2,0],["X9Y9",0,2,1,0]],"u":[762,1158,0],"wns":3.454,"from_":"FSM_sequential_state_reg[2]_rep__0/C","to":"feed_reg[337]/D","path":[["X13Y22","FSM_sequential_state_reg[2]_rep__0"],["X4Y7","feed[337]_i_2"],["X4Y7","feed[337]_i_1"],["X4Y7","feed_reg[337]"]],"nets":861,"g":[[130,523,386],[58,160,134],[33,129,128],[94,129,358],[30,4,130],[7,33,22]]},"hello_fsm":{"s":[["X0Y75",5,4,4,0],["X0Y76",5,5,2,0],["X0Y77",5,5,2,0],["X0Y78",5,5,2,0],["X0Y79",5,5,2,0],["X0Y80",5,5,2,0],["X0Y81",5,6,6,0],["X10Y65",0,0,2,0],["X10Y66",4,0,5,0],["X10Y67",2,8,8,0],["X10Y68",0,4,4,0],["X10Y69",1,2,1,0],["X10Y70",0,3,3,0],["X10Y71",2,8,8,0],["X10Y72",0,3,3,0],["X10Y73",2,8,8,0],["X10Y74",3,6,6,0],["X10Y75",4,6,6,0],["X10Y76",0,4,0,1],["X10Y77",0,4,0,1],["X10Y78",3,8,8,0],["X10Y79",1,0,7,0],["X10Y80",0,4,4,0],["X10Y81",1,8,8,0],["X10Y82",2,6,6,0],["X10Y83",6,4,2,0],["X10Y84",6,4,2,0],["X10Y85",0,2,2,0],["X11Y65",2,0,4,0],["X11Y66",1,8,4,0],["X11Y67",0,4,4,0],["X11Y68",0,4,4,0],["X11Y69",0,4,4,0],["X11Y70",3,6,6,0],["X11Y71",2,4,4,0],["X11Y72",0,0,8,0],["X11Y73",4,3,2,0],["X11Y74",0,4,4,0],["X11Y75",2,4,4,0],["X11Y76",1,0,8,0],["X11Y77",1,0,7,0],["X11Y78",0,4,4,0],["X11Y79",1,1,7,0],["X11Y80",4,6,6,0],["X11Y81",1,8,8,0],["X11Y82",0,0,2,0],["X11Y83",6,5,1,0],["X11Y84",6,6,2,0],["X11Y85",0,4,4,0],["X12Y65",0,0,4,0],["X12Y66",1,0,3,0],["X12Y67",3,4,4,0],["X12Y68",0,4,4,0],["X12Y69",1,8,4,0],["X12Y70",3,4,4,0],["X12Y71",0,0,8,0],["X12Y72",0,4,4,0],["X12Y73",3,2,2,0],["X12Y74",0,4,4,0],["X12Y75",0,0,7,0],["X12Y76",0,4,4,0],["X12Y77",0,4,4,0],["X12Y78",0,4,4,0],["X12Y79",0,4,4,0],["X12Y80",2,5,5,0],["X12Y81",3,4,4,0],["X12Y82",0,0,4,0],["X12Y83",4,0,5,0],["X12Y84",6,5,4,0],["X12Y85",0,4,4,0],["X12Y86",4,4,5,0],["X12Y87",4,0,5,0],["X13Y64",2,1,3,0],["X13Y65",4,6,4,0],["X13Y66",1,2,4,0],["X13Y67",4,0,7,0],["X13Y68",0,4,4,0],["X13Y69",2,0,5,0],["X13Y70",1,0,4,0],["X13Y71",3,8,8,0],["X13Y72",1,6,6,0],["X13Y73",1,0,3,0],["X13Y74",1,8,8,0],["X13Y75",1,6,6,0],["X13Y76",2,8,8,0],["X13Y77",2,8,8,0],["X13Y78",4,8,8,0],["X13Y79",3,8,8,0],["X13Y80",0,4,4,0],["X13Y81",1,2,2,0],["X13Y82",4,2,4,0],["X13Y83",2,7,8,0],["X13Y84",2,4,4,0],["X13Y85",0,2,1,0],["X13Y86",2,5,8,0],["X13Y87",1,6,6,0],["X14Y65",4,0,2,0],["X14Y66",1,6,6,0],["X14Y67",4,0,1,0],["X14Y68",1,8,8,0],["X14Y69",0,4,4,0],["X14Y70",4,0,7,0],["X14Y71",1,6,3,0],["X14Y72",0,4,4,0],["X14Y73",2,4,6,0],["X14Y74",4,0,4,0],["X14Y75",4,0,6,0],["X14Y76",3,4,4,0],["X14Y77",0,0,5,0],["X14Y78",0,4,4,0],["X14Y79",0,4,4,0],["X14Y80",0,4,4,0],["X14Y81",1,8,8,0],["X14Y82",1,8,8,0],["X14Y83",3,8,8,0],["X14Y84",4,0,8,0],["X14Y85",0,4,4,0],["X14Y86",4,0,1,0],["X14Y87",1,6,6,0],["X15Y65",2,2,3,0],["X15Y66",4,2,3,0],["X15Y67",2,3,4,0],["X15Y68",1,2,7,0],["X15Y70",0,0,6,0],["X15Y71",2,6,7,0],["X15Y72",1,0,1,0],["X15Y73",0,4,4,0],["X15Y74",2,2,2,0],["X15Y75",4,0,2,0],["X15Y76",2,4,4,0],["X15Y77",4,2,2,0],["X15Y78",2,8,8,0],["X15Y79",4,0,1,0],["X15Y80",0,5,3,0],["X15Y81",4,0,8,0],["X15Y82",2,6,7,0],["X15Y83",0,0,8,0],["X15Y84",2,4,4,0],["X1Y67",2,0,1,0],["X1Y69",0,4,4,0],["X1Y71",1,4,4,0],["X1Y75",5,0,0,1],["X1Y76",4,0,1,1],["X1Y77",5,0,0,1],["X1Y78",5,0,0,1],["X1Y79",5,0,0,1],["X1Y80",5,0,0,1],["X1Y81",5,0,0,1],["X1Y82",5,0,0,1],["X1Y83",5,4,0,0],["X1Y85",0,4,4,0],["X1Y86",0,0,2,0],["X28Y64",2,3,3,0],["X28Y65",4,0,3,0],["X28Y66",2,1,1,0],["X28Y67",4,0,1,0],["X28Y69",4,0,1,0],["X28Y70",2,1,1,0],["X28Y75",4,0,4,0],["X28Y76",2,4,4,0],["X28Y77",4,0,1,0],["X28Y78",2,2,2,0],["X28Y79",4,0,2,0],["X28Y80",2,1,1,0],["X28Y81",4,0,1,0],["X29Y64",4,0,3,0],["X29Y66",1,6,6,0],["X29Y67",4,0,1,0],["X29Y68",2,4,4,0],["X29Y70",1,4,4,0],["X29Y78",4,0,1,0],["X29Y79",4,0,1,0],["X29Y80",4,0,1,0],["X29Y81",2,3,3,0],["X29Y82",1,8,8,0],["X29Y83",4,0,2,0],["X2Y65",0,8,8,0],["X2Y66",4,0,1,0],["X2Y67",2,2,4,0],["X2Y68",0,4,4,0],["X2Y69",0,4,4,0],["X2Y70",0,0,7,0],["X2Y71",0,4,4,0],["X2Y72",0,0,1,0],["X2Y73",4,0,4,0],["X2Y74",2,0,2,0],["X2Y76",5,4,4,0],["X2Y77",5,3,2,0],["X2Y78",5,2,2,0],["X2Y79",5,4,2,0],["X2Y80",5,2,2,0],["X2Y81",5,1,1,0],["X2Y83",1,5,1,0],["X2Y84",1,2,2,0],["X2Y85",0,3,2,0],["X2Y86",0,8,8,0],["X2Y87",0,8,8,0],["X2Y88",0,6,6,0],["X30Y64",4,0,2,0],["X30Y65",4,0,2,0],["X30Y66",1,8,8,0],["X30Y67",4,0,2,0],["X30Y68",4,0,5,0],["X30Y69",4,0,4,0],["X30Y70",1,8,8,0],["X30Y73",1,8,8,0],["X30Y74",4,0,1,0],["X30Y76",4,0,5,0],["X30Y79",2,1,1,0],["X30Y81",4,0,3,0],["X30Y82",1,8,8,0],["X30Y83",1,4,4,0],["X30Y84",1,4,4,0],["X30Y86",1,4,4,0],["X31Y64",2,2,2,0],["X31Y66",1,2,2,0],["X31Y68",2,1,1,0],["X31Y70",1,4,4,0],["X31Y71",4,0,1,0],["X31Y72",4,0,4,0],["X31Y73",1,8,8,0],["X31Y74",2,4,4,0],["X31Y75",4,0,2,0],["X31Y76",1,8,8,0],["X31Y80",4,0,4,0],["X31Y81",2,1,1,0],["X31Y82",4,0,2,0],["X31Y83",1,4,4,0],["X31Y86",2,4,4,0],["X32Y69",1,2,2,0],["X32Y70",4,0,3,0],["X32Y72",2,4,4,0],["X32Y73",4,0,8,0],["X32Y74",4,0,3,0],["X32Y75",4,0,1,0],["X32Y76",1,8,8,0],["X32Y79",4,0,2,0],["X32Y81",4,0,1,0],["X32Y82",2,3,3,0],["X32Y83",1,8,8,0],["X32Y84",4,0,4,0],["X32Y85",4,0,4,0],["X32Y86",4,0,4,0],["X33Y69",1,2,2,0],["X33Y70",2,4,4,0],["X33Y73",4,0,2,0],["X33Y79",2,2,2,0],["X33Y82",4,0,1,0],["X33Y83",4,0,4,0],["X34Y69",4,0,2,0],["X34Y70",4,0,6,0],["X34Y71",2,1,1,0],["X34Y73",2,3,3,0],["X34Y74",4,0,1,0],["X34Y79",4,0,2,0],["X34Y83",2,4,4,0],["X35Y70",2,1,1,0],["X35Y83",4,0,1,0],["X3Y65",0,8,8,0],["X3Y66",4,0,8,0],["X3Y67",1,8,8,0],["X3Y68",0,6,6,0],["X3Y69",0,6,6,0],["X3Y70",1,8,4,0],["X3Y71",1,0,8,0],["X3Y72",1,7,4,0],["X3Y73",2,5,6,0],["X3Y74",1,8,6,0],["X3Y75",4,0,1,0],["X3Y77",0,6,6,0],["X3Y79",5,4,4,0],["X3Y80",5,2,2,0],["X3Y81",5,4,3,0],["X3Y82",5,3,3,0],["X3Y83",5,5,2,0],["X3Y84",0,2,1,0],["X3Y85",0,6,3,0],["X3Y86",0,8,8,0],["X3Y87",0,8,8,0],["X3Y88",0,8,8,0],["X4Y63",0,0,4,0],["X4Y64",0,8,8,0],["X4Y65",0,0,8,0],["X4Y66",3,7,7,0],["X4Y67",1,0,8,0],["X4Y68",1,8,4,0],["X4Y69",0,4,4,0],["X4Y70",0,4,4,0],["X4Y71",0,4,4,0],["X4Y72",3,8,6,0],["X4Y73",0,4,4,0],["X4Y74",1,4,6,0],["X4Y75",3,7,5,0],["X4Y76",0,4,4,0],["X4Y77",0,0,3,1],["X4Y78",5,0,0,1],["X4Y79",4,0,2,1],["X4Y80",5,0,0,1],["X4Y81",5,0,0,1],["X4Y82",1,0,1,1],["X4Y83",5,0,1,1],["X4Y84",5,0,0,1],["X4Y85",0,8,8,0],["X4Y86",0,8,8,0],["X4Y87",0,8,8,0],["X4Y88",0,8,8,0],["X4Y89",0,6,6,0],["X5Y63",0,0,4,0],["X5Y64",0,8,8,0],["X5Y65",2,6,8,0],["X5Y66",3,6,6,0],["X5Y67",1,8,4,0],["X5Y68",0,4,2,0],["X5Y69",3,6,6,0],["X5Y70",2,6,8,0],["X5Y71",4,0,7,0],["X5Y72",2,6,7,0],["X5Y73",4,2,4,0],["X5Y74",4,0,8,0],["X5Y75",2,6,6,0],["X5Y76",5,4,4,0],["X5Y77",5,4,4,0],["X5Y78",5,4,1,0],["X5Y79",0,4,2,0],["X5Y80",5,5,3,0],["X5Y81",1,4,0,0],["X5Y82",5,4,4,0],["X5Y83",5,6,1,0],["X5Y84",6,5,3,0],["X5Y85",6,7,4,0],["X5Y86",0,8,8,0],["X5Y87",0,0,8,0],["X5Y88",0,8,8,0],["X5Y89",0,8,8,0],["X5Y90",0,8,8,0],["X6Y62",0,0,5,0],["X6Y63",0,0,7,0],["X6Y64",0,0,8,0],["X6Y65",1,2,1,0],["X6Y66",2,4,7,0],["X6Y67",0,4,4,0],["X6Y68",0,4,4,0],["X6Y69",0,0,8,0],["X6Y70",3,8,8,0],["X6Y71",0,4,4,0],["X6Y72",0,0,8,0],["X6Y73",0,0,7,0],["X6Y74",0,4,4,0],["X6Y75",0,0,2,0],["X6Y76",0,4,4,0],["X6Y77",2,3,3,0],["X6Y78",0,4,4,0],["X6Y79",3,4,2,0],["X6Y80",2,2,2,0],["X6Y81",2,5,1,0],["X6Y82",2,6,1,0],["X6Y83",0,4,1,0],["X6Y84",6,3,3,0],["X6Y85",6,5,0,0],["X6Y86",0,8,8,0],["X6Y87",0,0,8,0],["X6Y88",0,8,8,0],["X6Y89",0,0,8,0],["X6Y90",0,0,7,0],["X7Y62",0,0,8,0],["X7Y63",0,0,8,0],["X7Y64",0,0,8,0],["X7Y65",0,0,8,0],["X7Y66",0,2,2,0],["X7Y67",0,4,4,0],["X7Y68",0,0,7,0],["X7Y69",0,4,4,0],["X7Y70",1,2,1,0],["X7Y71",0,3,3,0],["X7Y72",0,4,4,0],["X7Y73",3,8,8,0],["X7Y74",0,4,4,0],["X7Y75",0,4,4,0],["X7Y76",0,4,4,0],["X7Y77",0,4,3,1],["X7Y78",0,4,0,1],["X7Y79",0,4,2,1],["X7Y80",0,4,2,1],["X7Y81",0,4,1,1],["X7Y82",0,4,1,1],["X7Y83",0,4,0,1],["X7Y84",0,4,0,1],["X7Y85",0,4,3,0],["X7Y86",0,6,8,0],["X7Y87",0,8,8,0],["X7Y88",0,8,8,0],["X7Y89",0,8,8,0],["X7Y90",0,0,7,0],["X8Y65",4,0,1,0],["X8Y66",2,0,1,0],["X8Y67",0,0,8,0],["X8Y68",0,4,4,0],["X8Y69",2,7,8,0],["X8Y70",0,4,0,1],["X8Y71",0,4,0,1],["X8Y72",0,4,0,1],["X8Y73",0,4,0,1],["X8Y74",0,4,0,1],["X8Y75",0,2,3,1],["X8Y76",0,6,6,0],["X8Y77",0,4,4,0],["X8Y78",0,2,2,0],["X8Y79",0,4,0,1],["X8Y80",0,4,0,1],["X8Y81",0,4,4,0],["X8Y82",2,4,1,0],["X8Y83",6,5,2,0],["X8Y84",6,2,1,0],["X8Y85",0,5,8,0],["X8Y86",0,0,4,0],["X8Y88",0,4,4,0],["X8Y89",5,1,4,1],["X8Y90",5,0,4,1],["X8Y91",5,0,4,1],["X8Y92",5,0,4,1],["X9Y66",1,2,1,0],["X9Y67",3,8,8,0],["X9Y68",3,8,8,0],["X9Y69",2,8,8,0],["X9Y70",0,0,8,0],["X9Y71",2,4,4,0],["X9Y72",2,8,8,0],["X9Y73",2,6,6,0],["X9Y74",2,4,4,0],["X9Y75",1,0,7,0],["X9Y76",1,0,8,0],["X9Y77",0,0,8,0],["X9Y78",0,0,2,0],["X9Y79",0,3,3,0],["X9Y80",0,4,4,0],["X9Y81",0,4,4,0],["X9Y82",3,4,2,0],["X9Y83",6,4,3,0],["X9Y84",6,7,1,0],["X9Y85",0,5,4,0],["X9Y86",0,0,2,0],["X9Y88",0,0,1,0]],"u":[981,1829,0],"wns":2.269,"from_":"nr_reg[2]/C","to":"c_aad_reg[120]/CE","path":[["X5Y69","nr_reg[2]"],["X8Y70","c_op[1]_i_86"],["X8Y70","c_op_reg[1]_i_73"],["X8Y71","c_op_reg[1]_i_63"],["X8Y72","c_op_reg[1]_i_53"],["X8Y73","c_op_reg[1]_i_43"],["X8Y74","c_op_reg[1]_i_31"],["X8Y75","c_op_reg[1]_i_20"],["X9Y82","c_op[1]_i_10"],["X6Y84","c_op[1]_i_3"],["X7Y85","c_op[1]_i_1"],["X14Y69","c_aad_reg[120]"]],"nets":993,"g":[[159,577,726],[64,280,306],[67,298,286],[22,130,128],[76,27,282],[41,94,80],[13,46,21]]}}}</script>
 <script>
 // SIM-START
 var SBOX=[0x63,0x7c,0x77,0x7b,0xf2,0x6b,0x6f,0xc5,0x30,0x01,0x67,0x2b,0xfe,0xd7,0xab,0x76,0xca,0x82,0xc9,0x7d,0xfa,0x59,0x47,0xf0,0xad,0xd4,0xa2,0xaf,0x9c,0xa4,0x72,0xc0,0xb7,0xfd,0x93,0x26,0x36,0x3f,0xf7,0xcc,0x34,0xa5,0xe5,0xf1,0x71,0xd8,0x31,0x15,0x04,0xc7,0x23,0xc3,0x18,0x96,0x05,0x9a,0x07,0x12,0x80,0xe2,0xeb,0x27,0xb2,0x75,0x09,0x83,0x2c,0x1a,0x1b,0x6e,0x5a,0xa0,0x52,0x3b,0xd6,0xb3,0x29,0xe3,0x2f,0x84,0x53,0xd1,0x00,0xed,0x20,0xfc,0xb1,0x5b,0x6a,0xcb,0xbe,0x39,0x4a,0x4c,0x58,0xcf,0xd0,0xef,0xaa,0xfb,0x43,0x4d,0x33,0x85,0x45,0xf9,0x02,0x7f,0x50,0x3c,0x9f,0xa8,0x51,0xa3,0x40,0x8f,0x92,0x9d,0x38,0xf5,0xbc,0xb6,0xda,0x21,0x10,0xff,0xf3,0xd2,0xcd,0x0c,0x13,0xec,0x5f,0x97,0x44,0x17,0xc4,0xa7,0x7e,0x3d,0x64,0x5d,0x19,0x73,0x60,0x81,0x4f,0xdc,0x22,0x2a,0x90,0x88,0x46,0xee,0xb8,0x14,0xde,0x5e,0x0b,0xdb,0xe0,0x32,0x3a,0x0a,0x49,0x06,0x24,0x5c,0xc2,0xd3,0xac,0x62,0x91,0x95,0xe4,0x79,0xe7,0xc8,0x37,0x6d,0x8d,0xd5,0x4e,0xa9,0x6c,0x56,0xf4,0xea,0x65,0x7a,0xae,0x08,0xba,0x78,0x25,0x2e,0x1c,0xa6,0xb4,0xc6,0xe8,0xdd,0x74,0x1f,0x4b,0xbd,0x8b,0x8a,0x70,0x3e,0xb5,0x66,0x48,0x03,0xf6,0x0e,0x61,0x35,0x57,0xb9,0x86,0xc1,0x1d,0x9e,0xe1,0xf8,0x98,0x11,0x69,0xd9,0x8e,0x94,0x9b,0x1e,0x87,0xe9,0xce,0x55,0x28,0xdf,0x8c,0xa1,0x89,0x0d,0xbf,0xe6,0x42,0x68,0x41,0x99,0x2d,0x0f,0xb0,0x54,0xbb,0x16];
@@ -4483,7 +4914,7 @@ function $(id) { return document.getElementById(id); }
 // =====================================================================
 // Router
 var CURRENT = "overview";
-var VIEWS = ["overview", "aes-core", "ghash", "aes-gcm", "motion", "puf", "trng", "session"];
+var VIEWS = ["overview", "aes-core", "ghash", "aes-gcm", "motion", "puf", "trng", "session", "chip", "single", "packet2"];
 function route() {
   var h = (location.hash || "").replace("#", "");
   if (VIEWS.indexOf(h) < 0) h = "overview";
@@ -4496,6 +4927,7 @@ function route() {
     else links[i].removeAttribute("aria-current");
   }
   if (h === "motion") mdEnsure();
+  if (h === "chip") cmEnsure();
   if (h !== "aes-core" && timer) stopPlay();
   if (h !== "motion" && MD && MD.timer) mdStopPlay();
   if (changed) window.scrollTo(0, 0);
@@ -5086,6 +5518,399 @@ $("seqBtns").addEventListener("click", function (e) { var b = e.target.closest("
 $("sqStep").onclick = function () { if (SQ.i < SC[SQ.sc].s.length - 1) { SQ.i++; seqRender(); } };
 $("sqBack").onclick = function () { if (SQ.i > 0) { SQ.i--; seqRender(); } };
 $("sqAll").onclick = function () { SQ.i = SC[SQ.sc].s.length - 1; seqRender(); };
+
+// =====================================================================
+// Chip map: real placement read from the routed checkpoints of
+// scripts/synth.tcl (data in <script id="chip-data">, refreshed by
+// scripts\chipmap.bat). Each slice is coloured by the part of the core
+// that owns most of its cells. The group order in CM_MOD must match
+// GROUPS in scripts/chipmap_build.py.
+var CM = null;
+var CW = 8, RH = 6;   // world units per tile column / tile row
+var CM_MOD = {
+  aes128_core: { w: "AES-128 encryption, one round per clock. Every keystream block, key derivation and PUF hash goes through an AES core like this one.", g: [
+    ["Round S-boxes (16)", "SubBytes: one 256-entry lookup table per state byte, built from LUTs (rom_style = distributed) so it uses no block RAM. Vivado merged the ShiftRows wiring and the MixColumns / AddRoundKey XORs into the same LUTs, so this is most of one AES round."],
+    ["Key S-boxes (4)", "SubWord for the on-the-fly key expansion. The next round key is computed in the same clock as the round, so no key memory is needed."],
+    ["State register", "The 128-bit AES state flip-flops. It loads plaintext ⊕ key, then takes one round result per clock for 10 clocks."],
+    ["Round-key register", "The 128-bit round-key flip-flops, updated every clock by the key expansion."],
+    ["Control", "Round counter, rcon, busy and done: the start / done handshake."]] },
+  ghash: { w: "The GCM authentication multiplier: one bit of a GF(2¹²⁸) multiply per clock, 128 clocks per block.", g: [
+    ["a: multiplier bits", "Y ⊕ X, shifted out one bit per clock, most significant bit first. Each bit decides whether v is added in."],
+    ["v: H · xⁱ", "Starts as H and shifts right every clock; when a 1 falls off the end, the GCM polynomial (0xE1…) is XORed in. That is the field reduction."],
+    ["z: partial product", "z ⊕= v whenever the current bit of a is 1. After 128 clocks it holds (Y ⊕ X) · H."],
+    ["y: running hash", "The GHASH value carried from block to block. The last one, XORed with E_K(J0), is the tag."],
+    ["Control", "7-bit counter for the 128 clocks and the busy flag."]] },
+  aes_gcm: { w: "The full AES-GCM engine: its own aes128_core and ghash plus control. Encrypts on the rover; decrypts and checks the tag on the base.", g: [
+    ["AES core", "The aes128_core inside GCM. It computes H = E_K(0), the tag mask E_K(J0) and one keystream block per 16 bytes. In rover_top the session ops and the PUF hash reuse it."],
+    ["GHASH", "The bit-serial multiplier. It authenticates the 18-byte header (AAD), the ciphertext and the length block."],
+    ["Per-message constants", "Key, IV, H and E_K(J0), held for the whole packet."],
+    ["Data path", "The muxes that pick the next AES and GHASH inputs, the keystream XOR (text ⊕ E_K(counter)) and the byte mask for a last partial block (the 18-byte AAD, test case 4)."],
+    ["Tag", "The final tag register and the 128-bit compare that decides pass / fail on decrypt. Only a passing packet is released (project brief §5.1)."],
+    ["Control", "The state machine, the 32-bit block counter and the remaining AAD / text byte counts. The critical path starts here (state → AES input mux): the tightest margin of all cores."]] },
+  motion_detect: { w: "Compares each camera pixel with the same pixel of the previous frame, held in 19 block RAMs, and raises the motion flag.", g: [
+    ["Frame buffer (19 BRAM36)", "The previous 320×240 frame, 76,800 bytes, in 19 banks of 4K × 8 so each bank is one BRAM36. Each pixel reads the old value and writes the new one."],
+    ["Compare pipeline", "Current pixel against previous pixel: |cur − prev| > PIX_THRESH gives a hit."],
+    ["Count and decide", "Counts hits over the frame; at frame end motion = count > AREA_THRESH."],
+    ["Addressing", "Pixel address, bank select and write address."],
+    ["Control", "Start / end-of-frame pipeline flags and the suppress logic that ignores motion while the motors run."]] },
+  puf_keygen: { w: "Makes the rover's key K from its own silicon at every power-up: 1,280 ring oscillators, debias, error correction and a hash.", g: [
+    ["1,280 ring oscillators", "Each RO is 3 LUTs in a loop. Tiny manufacturing differences make each one run at a slightly different speed, and those differences are the key material. Here Vivado placed them freely; the fixed, identical placement (Pblock, LOC / RLOC, locked routes) comes with the board XDC in Phase 4 (project brief §5.3)."],
+    ["Frequency counters", "Two counters clocked by the selected pair of ROs. After a fixed window the faster RO gives one bit. These are the only flops not on the system clock."],
+    ["Pair select and voting", "Chooses the RO pair, repeats the measurement and takes a majority vote; plus the measuring state machine."],
+    ["Debias", "Removes the bias from the raw bits before error correction, so the helper data doesn't leak the key (project brief §5.3)."],
+    ["Fuzzy extractor", "Repetition-code error correction with public helper data, so noisy bits still give the same K every time."],
+    ["Hash AES", "Its own aes128_core for the Davies–Meyer hash. In rover_top it will share the GCM core instead, saving about 1,284 LUTs."],
+    ["Hash control", "Davies–Meyer, h = AES_m(h) ⊕ h, over the corrected response: the output is K (privacy amplification)."]] },
+  ro_trng: { w: "Four free-running ring oscillators: the raw random bits for the session nonces.", g: [
+    ["4 ring oscillators", "Free-running ROs; their jitter against the system clock is the noise source."],
+    ["XOR, sync, sample", "XOR of the four, a 2-flop synchronizer, and the counter that takes one bit every 64 clocks."]] },
+  trng_health: { w: "SP 800-90B health tests that block the TRNG output when the source looks broken.", g: [
+    ["Repetition count test", "Fails if 41 equal bits arrive in a row (a stuck source)."],
+    ["Adaptive proportion test", "Fails if one value appears 793 or more times in a 1,024-bit window (a biased source)."],
+    ["Output gate", "Holds the output back until the first window passes, and blocks it for good after any failure."]] },
+  session_kdf: { w: "Drives the shared AES-GCM core for the session operations: TRNG conditioning, K_s derivation and HELLO GMAC.", g: [
+    ["Block feed", "Up to three 128-bit blocks (384 bits) queued for the GCM core: the HELLO AAD or the KDF input. The largest register here; utilization.md note 4 plans to build it on the fly."],
+    ["TRNG collector", "Collects 128 health-tested TRNG bits per conditioning block."],
+    ["CBC-MAC chain", "X_i = AES(X_i−1 ⊕ R_i): conditions the raw random bits into nonces."],
+    ["Operands", "Key, IV, received tag and AAD length passed to the GCM core."],
+    ["Result", "The result block: a nonce, K_s, or a GMAC tag."],
+    ["Control", "The state machine that sequences the GCM core."]] },
+  hello_fsm: { w: "The authenticated HELLO exchange that sets up a fresh session key K_s at every boot (project brief §5.2).", g: [
+    ["Requests to session_kdf", "Op, key, IV, 384-bit AAD and tag for each request. A second copy of what session_kdf holds; one of the fixes in utilization.md note 4."],
+    ["Session keys", "Current and pending K_s and session_id. The pending key becomes current after the first packet under it verifies (key confirmation)."],
+    ["Outgoing HELLO", "Header, N_rover, N_base and tag handed to the packetizer."],
+    ["Nonces", "N_rover and N_base for this handshake."],
+    ["Incoming HELLO check", "The received header, tag and result: checks the echoed N_rover and the GMAC."],
+    ["Timers", "Reply, confirm, link-loss and HELLO_REQ timers, and the restart counter."],
+    ["Control", "The handshake state machine."]] }
+};
+var CM_F = {
+  slicel: ["SLICEL", "Logic slice: 4 six-input LUTs, 8 flip-flops, a carry chain and wide muxes.", "Everything that is not memory: AES rounds, GHASH, counters, state machines."],
+  slicem: ["SLICEM", "Like SLICEL, but its LUTs can also work as 64-bit RAM or shift registers (LUTRAM / SRL).", "Ordinary logic so far. Planned: the small key store from utilization.md note 4."],
+  bram: ["RAMB36", "36 Kbit dual-port block RAM.", "motion_detect's previous frame (19), the base frame buffer (~10 at 4 bits per pixel), and the camera and SPI FIFOs."],
+  dsp: ["DSP48E1", "Hard multiplier-accumulator.", "None. GHASH multiplies in GF(2¹²⁸), which is XOR without carries, so an integer multiplier doesn't help."],
+  iob: ["IOB33", "3.3 V I/O pins in banks down both edges.", "Rover: OV7670 data, PCLK (clock-capable pin), HREF / VSYNC, XCLK (via ODDR), SCCB, SPI and ready GPIO to the ESP32, motor and servo PWM, external SRAM. Base: VGA, buttons, SPI. Out-of-context cores have no pins yet."],
+  mmcm: ["MMCM", "Clock manager: makes new clock frequencies from an input clock.", "Rover: 12 MHz → 100 MHz system clock and 24 MHz camera XCLK. Base: 100 MHz → 25 MHz VGA pixel clock."],
+  pll: ["PLL", "Simpler clock synthesizer next to each MMCM.", "Spare."],
+  bufg: ["BUFGCTRL", "Global clock buffers in the centre column. They drive the chip-wide clock trees.", "One per clock: system, camera XCLK, camera PCLK, VGA."],
+  cr: ["Clock region", "The die is split into 6 regions (X0Y0 … X1Y2), each with its own branch of the clock tree.", "The PUF's oscillators go in one fixed Pblock so their layout is the same on every chip (project brief §5.3)."],
+  cfg: ["Configuration", "Loads the bitstream from flash or JTAG. Holds the AES-256 bitstream decryptor, the eFUSE / BBRAM key and the device DNA.", "Not used (Option B). Option A would switch on bitstream encryption here, on a spare board only (project brief §5.5)."],
+  xadc: ["XADC", "12-bit ADC with on-die temperature and supply sensors.", "Not in the design. Could log the die temperature during the PUF temperature tests (project brief §10, test 10)."],
+  pcie: ["PCIe", "Hard PCI Express block.", "Not used."],
+  gtp: ["GTP", "Multi-gigabit serial transceivers.", "Not used."]
+};
+
+function cmBuild() {
+  var D = JSON.parse($("chip-data").textContent), d = D.dev, O = [], K = {}, i, j, y;
+  function add(o) { O.push(o); if (o.key) K[o.key] = o; return o; }
+  for (i = 0; i < d.scols.length; i++) {
+    var sc = d.scols[i], X = sc[0], col = sc[1];
+    for (j = 0; j < sc[3].length; j += 2) for (y = sc[3][j]; y <= sc[3][j + 1]; y++) {
+      var row = d.y2r[y];
+      add({ k: sc[2] === "M" ? "slicem" : "slicel", n: "SLICE_X" + X + "Y" + y, key: "X" + X + "Y" + y, col: col, row: row,
+            x: col * CW + (X % 2) * CW * 0.5 + 0.4, y: row * RH + 0.5, w: CW * 0.5 - 0.8, h: RH - 1 });
+    }
+  }
+  d.bram.forEach(function (b) { add({ k: "bram", n: b[0], key: "B" + b[0].slice(7), col: b[1], row: b[2], x: b[1] * CW, y: (b[2] - 4) * RH + 0.5, w: CW * 1.5, h: 5 * RH - 1 }); });
+  d.dsp.forEach(function (b) {
+    var yy = +b[0].split("Y")[1], lo = yy % 2 === 0;
+    add({ k: "dsp", n: b[0], col: b[1], row: b[2], x: b[1] * CW, y: (b[2] - 4) * RH + (lo ? 2.5 * RH : 0) + 0.5, w: CW * 1.5, h: 2.5 * RH - 1 });
+  });
+  d.iob.forEach(function (b) {
+    var yy = +b[0].split("Y")[1], up = yy % 2 === 0, left = b[1] === 0;
+    add({ k: "iob", n: b[0], col: b[1], row: b[2], x: left ? 0 : b[1] * CW - CW * 0.5, y: (b[2] - (up ? 1 : 0)) * RH + 0.5, w: CW * 1.5, h: RH - 1 });
+  });
+  d.mmcm.forEach(function (b) { add({ k: "mmcm", n: b[0], col: b[1], row: b[2], x: b[1] * CW, y: (b[2] - 16) * RH, w: CW * 1.8, h: 17 * RH, lab: "MMCM" }); });
+  d.pll.forEach(function (b) { add({ k: "pll", n: b[0], col: b[1], row: b[2], x: b[1] * CW, y: (b[2] - 7) * RH, w: CW * 1.8, h: 15 * RH, lab: "PLL" }); });
+  add({ k: "bufg", n: "BUFGCTRL_X0Y16 … X0Y31", col: 60, row: 103, x: 60 * CW, y: 95 * RH, w: CW * 1.5, h: 9 * RH, lab: "BUFG" });
+  add({ k: "bufg", n: "BUFGCTRL_X0Y0 … X0Y15", col: 60, row: 108, x: 60 * CW, y: 105 * RH, w: CW * 1.5, h: 9 * RH, lab: "BUFG" });
+  add({ k: "xadc", n: "XADC_X0Y0", col: 46, row: 77, x: 46 * CW, y: 53 * RH, w: 4 * CW, h: 26 * RH, lab: "XADC" });
+  add({ k: "cfg", n: "CFG_CENTER", col: 46, row: 124, x: 46 * CW, y: 80 * RH, w: 4 * CW, h: 76 * RH, lab: "CONFIG" });
+  add({ k: "pcie", n: "PCIE_X0Y0", col: 70, row: 27, x: 70 * CW, y: 27 * RH, w: 7 * CW, h: 25 * RH, lab: "PCIe" });
+  add({ k: "gtp", n: "GTP_QUAD", col: 94, row: 1, x: 93 * CW, y: 1 * RH, w: 22 * CW, h: 51 * RH, lab: "GTP ×4" });
+  var R = [];
+  if (d.cr.X1Y2) d.cr.X1Y2[2] = 114;   // the GTP quad at the top right belongs to region X1Y2
+  for (var mn in D.mods) if (!CM_MOD[mn]) {   // a core with no description yet: generic text
+    CM_MOD[mn] = { w: "No description yet: add one to CM_MOD in this page and group rules to scripts/chipmap_build.py. Colours show its sub-instances.",
+      g: (D.mods[mn].gl || ["Logic"]).map(function (l) { return [l, l === "Top-level logic" ? "Cells directly in " + mn + ", not in a sub-instance." : "Cells inside the sub-instance " + l + "."]; }) };
+  }
+  for (var nm in d.cr) { var c = d.cr[nm]; R.push({ k: "cr", n: nm, x: c[0] * CW - 2, y: c[1] * RH - 2, w: (c[2] - c[0] + 1.5) * CW + 4, h: (c[3] - c[1] + 1) * RH + 4, c: c }); }
+  var cnt = {};
+  O.forEach(function (o) { cnt[o.k] = (cnt[o.k] || 0) + 1; });
+  return { D: D, O: O, K: K, R: R, cnt: cnt, W: 116 * CW, H: 157 * RH };
+}
+
+function cmRegionOf(col, row) {
+  for (var i = 0; i < CM.R.length; i++) { var c = CM.R[i].c; if (col >= c[0] && col <= c[2] + 1 && row >= c[1] && row <= c[3]) return CM.R[i].n; }
+  return "centre column";
+}
+
+function cmEnsure() {
+  if (!CM) {
+    CM = cmBuild();
+    CM.mod = CM.D.mods.aes_gcm ? "aes_gcm" : Object.keys(CM.D.mods)[0]; CM.focus = -1;
+    var mt = CM.D.meta || {};
+    if (mt.date) $("cmStamp").textContent = "Placement data: " + (mt.part || "") + ", Vivado " + (mt.vivado || "?") + ", exported " + mt.date + ". Refresh after synthesis with scripts\\chipmap.bat."; CM.sel = null; CM.hov = null; CM.fk = null; CM.s = 1; CM.ox = 0; CM.oy = 0; CM.fit = true;
+    var mb = $("cmMods");
+    Object.keys(CM.D.mods).forEach(function (m) {
+      var b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.textContent = m; b.setAttribute("data-m", m);
+      mb.appendChild(b);
+    });
+    mb.addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (b) cmSetMod(b.getAttribute("data-m")); });
+    var tb = $("cmFeat").querySelector("tbody");
+    Object.keys(CM_F).forEach(function (k) {
+      var f = CM_F[k], tr = document.createElement("tr");
+      tr.tabIndex = 0; tr.setAttribute("data-f", k);
+      tr.innerHTML = "<td>" + esc(f[0]) + "</td><td>" + esc(f[1]) + cmCount(k) + "</td><td>" + esc(f[2]) + "</td>";
+      tb.appendChild(tr);
+    });
+    function featPick(e) {
+      var tr = e.target.closest("tr[data-f]"); if (!tr) return;
+      if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+      if (e.type === "keydown") e.preventDefault();
+      var k = tr.getAttribute("data-f");
+      CM.fk = CM.fk === k ? null : k;
+      var all = tb.querySelectorAll("tr"); for (var i = 0; i < all.length; i++) all[i].setAttribute("aria-selected", all[i] === tr && CM.fk ? "true" : "false");
+      if (CM.fk) { var o = k === "cr" ? CM.R[0] : CM.O.filter(function (q) { return q.k === k; })[0]; CM.sel = o; cmDetail(o); cmFitTo(null); $("cmCv").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+      cmDraw();
+    }
+    tb.addEventListener("click", featPick); tb.addEventListener("keydown", featPick);
+    $("cmLegend").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-g]"); if (!b) return;
+      var g = +b.getAttribute("data-g"); CM.focus = CM.focus === g ? -1 : g; cmLegend();
+      if (CM.focus >= 0) cmGroupDetail(g); else cmModDetail();
+      cmDraw();
+    });
+    ["cmPath", "cmRegions", "cmDim"].forEach(function (id) { $(id).onchange = cmDraw; });
+    $("cmIn").onclick = function () { cmZoom(1.5); };
+    $("cmOut").onclick = function () { cmZoom(1 / 1.5); };
+    $("cmFit").onclick = function () { cmFitTo(null); };
+    $("cmCore").onclick = function () { cmFitTo(CM.box); };
+    cmCanvasEvents();
+    if (window.ResizeObserver) new ResizeObserver(function () { cmResize(); }).observe($("cmCv"));
+    if (window.matchMedia) { var mq = window.matchMedia("(prefers-color-scheme: dark)"); if (mq.addEventListener) mq.addEventListener("change", cmDraw); }
+    cmSetMod(CM.mod);
+  }
+  cmResize();
+}
+
+function cmCount(k) {
+  var n = k === "cr" ? CM.R.length : CM.cnt[k];
+  var t = { slicel: " sites on the die", slicem: " sites on the die", bram: " on the die", dsp: " on the die", iob: " pins on the die" }[k];
+  return t ? '<br><span class="muted mono" style="font-size:12px">' + n.toLocaleString("en-US") + t + "</span>" : "";
+}
+
+function cmSetMod(m) {
+  CM.mod = m; CM.focus = -1; CM.sel = null;
+  var md = CM.D.mods[m], u = {}, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, nsl = 0, i;
+  for (i = 0; i < md.s.length; i++) {
+    var s = md.s[i], o = CM.K[s[0]];
+    u[s[0]] = s;
+    if (!o) continue;
+    if (o.k !== "bram") nsl++;
+    x0 = Math.min(x0, o.x); y0 = Math.min(y0, o.y); x1 = Math.max(x1, o.x + o.w); y1 = Math.max(y1, o.y + o.h);
+  }
+  CM.used = u; CM.box = [x0, y0, x1, y1]; CM.nsl = nsl;
+  var bs = $("cmMods").querySelectorAll("[data-m]");
+  for (i = 0; i < bs.length; i++) bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-m") === m ? "true" : "false");
+  var ut = md.u, fmax = 1000 / (10 - md.wns);
+  $("cmSpec").innerHTML =
+    "<div><dt>Core</dt><dd style=\"font-size:20px\">" + esc(m) + "</dd></div>" +
+    "<div><dt>Slices used</dt><dd>" + nsl.toLocaleString("en-US") + " <small>of 5,200</small></dd></div>" +
+    "<div><dt>LUTs</dt><dd>" + ut[0].toLocaleString("en-US") + " <small>" + (ut[0] / 208).toFixed(1) + "%</small></dd></div>" +
+    "<div><dt>Flip-flops</dt><dd>" + ut[1].toLocaleString("en-US") + "</dd></div>" +
+    "<div><dt>BRAM36</dt><dd>" + ut[2] + " <small>of 50</small></dd></div>" +
+    "<div><dt>WNS @100 MHz</dt><dd>" + (md.wns >= 0 ? "+" : "") + md.wns.toFixed(2) + " <small>ns · ~" + Math.round(fmax) + " MHz</small></dd></div>";
+  cmLegend(); cmModDetail(); cmDraw();
+}
+
+function cmLegend() {
+  var md = CM.D.mods[CM.mod], g = CM_MOD[CM.mod].g, h = "";
+  for (var i = 0; i < g.length; i++) {
+    var t = md.g[i] || [0, 0, 0];
+    h += '<button type="button" data-g="' + i + '" aria-pressed="' + (CM.focus === i) + '"><i style="background:var(--g' + i + ')"></i><span>' + esc(g[i][0]) +
+         '</span><small>' + t[0] + " sl · " + t[1] + " LUT · " + t[2] + " FF</small></button>";
+  }
+  $("cmLegend").innerHTML = h;
+}
+
+function cmModDetail() {
+  var md = CM.D.mods[CM.mod];
+  $("cmDet").innerHTML = '<div class="kind d">Core · ' + esc(CM.mod) + "</div><h3>" + esc(CM.mod) + "</h3><p>" + esc(CM_MOD[CM.mod].w) + "</p>" +
+    '<dl class="facts"><dt>Placed in</dt><dd>' + CM.nsl + " slices" + (md.u[2] ? " + " + md.u[2] + " BRAM36" : "") + "</dd>" +
+    "<dt>Routed nets</dt><dd>" + md.nets.toLocaleString("en-US") + "</dd>" +
+    '<dt>Critical path</dt><dd><span class="mono">' + esc(md.from_) + "</span> → <span class=\"mono\">" + esc(md.to) + "</span>, slack " + (md.wns >= 0 ? "+" : "") + md.wns.toFixed(3) + " ns (the pink line on the map)</dd></dl>" +
+    '<p class="muted" style="font-size:13px">Click a coloured slice or a legend entry for what that part does.</p>';
+}
+
+function cmGroupDetail(g) {
+  var gd = CM_MOD[CM.mod].g[g], t = CM.D.mods[CM.mod].g[g] || [0, 0, 0];
+  $("cmDet").innerHTML = '<div class="kind"><span class="cm-sw" style="background:var(--g' + g + ')"></span>' + esc(CM.mod) + "</div><h3>" + esc(gd[0]) + "</h3><p>" + esc(gd[1]) + "</p>" +
+    '<dl class="facts"><dt>Slices</dt><dd>' + t[0] + "</dd><dt>LUT cells</dt><dd>" + t[1] + "</dd><dt>Flip-flops</dt><dd>" + t[2] + "</dd></dl>";
+}
+
+function cmDetail(o) {
+  if (!o) { cmModDetail(); return; }
+  var s = o.key && CM.used[o.key], f = CM_F[o.k], where = o.k === "cr" ? "" : cmRegionOf(o.col, o.row);
+  if (s) {
+    var gd = CM_MOD[CM.mod].g[s[1]];
+    $("cmDet").innerHTML = '<div class="kind"><span class="cm-sw" style="background:var(--g' + s[1] + ')"></span>' + esc(CM.mod) + " · " + esc(gd[0]) + "</div>" +
+      '<h3 class="mono" style="font-family:var(--f-mono);font-size:16px">' + esc(o.n) + "</h3><p>" + esc(gd[1]) + "</p>" +
+      '<dl class="facts"><dt>Site</dt><dd>' + esc(f[0]) + " · clock region " + esc(where) + "</dd>" +
+      (o.k === "bram" ? "<dt>Holds</dt><dd>" + (CM.mod === "motion_detect" ? "One 4K × 8 bank of the previous frame" : "Block RAM of this core") + "</dd>" :
+        "<dt>In this slice</dt><dd>" + s[2] + " LUT cells, " + s[3] + " flip-flops" + (s[4] ? ", " + s[4] + " carry / mux cells" : "") + "</dd>") +
+      "<dt>What it is</dt><dd>" + esc(f[1]) + "</dd></dl>";
+    return;
+  }
+  $("cmDet").innerHTML = '<div class="kind">' + (o.k === "cr" ? "Clock region" : "Empty in " + esc(CM.mod)) + "</div>" +
+    '<h3 class="mono" style="font-family:var(--f-mono);font-size:16px">' + esc(o.n) + "</h3><p>" + esc(f[1]) + "</p>" +
+    '<dl class="facts"><dt>Type</dt><dd>' + esc(f[0]) + (where ? " · clock region " + esc(where) : "") + "</dd><dt>In this project</dt><dd>" + esc(f[2]) + "</dd></dl>";
+}
+
+function cmResize() {
+  var cv = $("cmCv"), r = cv.getBoundingClientRect();
+  if (!r.width) return;
+  var dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  CM.cw = r.width; CM.ch = r.height;
+  if (CM.fit) cmFitTo(CM.fitBox || null); else cmDraw();
+}
+
+function cmFitTo(b) {
+  var x0 = 0, y0 = 0, x1 = CM.W, y1 = CM.H;
+  if (b) { x0 = b[0] - 20; y0 = b[1] - 20; x1 = b[2] + 20; y1 = b[3] + 20; }
+  CM.s = Math.min(CM.cw / (x1 - x0), CM.ch / (y1 - y0));
+  CM.ox = (CM.cw - (x1 - x0) * CM.s) / 2 - x0 * CM.s; CM.oy = (CM.ch - (y1 - y0) * CM.s) / 2 - y0 * CM.s;
+  CM.fit = true; CM.fitBox = b;
+  cmDraw();
+}
+
+function cmZoom(f, px, py) {
+  if (px === undefined) { px = CM.cw / 2; py = CM.ch / 2; }
+  var smin = Math.min(CM.cw / CM.W, CM.ch / CM.H) * 0.7, s2 = Math.max(smin, Math.min(smin * 40, CM.s * f));
+  CM.ox = px - (px - CM.ox) * s2 / CM.s; CM.oy = py - (py - CM.oy) * s2 / CM.s; CM.s = s2; CM.fit = false;
+  cmDraw();
+}
+
+function cmHit(px, py) {
+  var x = (px - CM.ox) / CM.s, y = (py - CM.oy) / CM.s, i, o;
+  for (i = CM.O.length - 1; i >= 0; i--) { o = CM.O[i]; if (x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h) return o; }
+  for (i = 0; i < CM.R.length; i++) { o = CM.R[i]; if (x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h) return o; }
+  return null;
+}
+
+function cmStatus(o) {
+  var el = $("cmStatus");
+  if (!o) { el.textContent = "Move over the chip. Scroll to zoom, drag to move, click for details."; return; }
+  var s = o.key && CM.used[o.key], f = CM_F[o.k], h = "<b>" + esc(o.n) + "</b> · " + esc(f[0]);
+  if (o.k !== "cr") h += " · region " + esc(cmRegionOf(o.col, o.row));
+  if (s) h += ' · <span class="cm-sw" style="background:var(--g' + s[1] + ')"></span>' + esc(CM_MOD[CM.mod].g[s[1]][0]) + (o.k === "bram" ? "" : " · " + s[2] + " LUT, " + s[3] + " FF");
+  else if (o.key) h += " · empty";
+  el.innerHTML = h;
+}
+
+function cmCanvasEvents() {
+  var cv = $("cmCv"), drag = null;
+  function pt(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  cv.addEventListener("pointerdown", function (e) { var p = pt(e); drag = { x: p[0], y: p[1], ox: CM.ox, oy: CM.oy, moved: false }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", function (e) {
+    var p = pt(e);
+    if (drag) {
+      if (Math.abs(p[0] - drag.x) + Math.abs(p[1] - drag.y) > 4) { drag.moved = true; cv.classList.add("drag"); }
+      if (drag.moved) { CM.ox = drag.ox + p[0] - drag.x; CM.oy = drag.oy + p[1] - drag.y; CM.fit = false; cmDraw(); return; }
+    }
+    var o = cmHit(p[0], p[1]);
+    if (o !== CM.hov) { CM.hov = o; cmStatus(o); cmDraw(); }
+  });
+  cv.addEventListener("pointerup", function (e) {
+    var p = pt(e);
+    if (drag && !drag.moved) { var o = cmHit(p[0], p[1]); CM.sel = o; cmDetail(o); cmStatus(o); cmDraw(); }
+    drag = null; cv.classList.remove("drag");
+  });
+  cv.addEventListener("pointerleave", function () { if (!drag) { CM.hov = null; cmStatus(null); cmDraw(); } });
+  cv.addEventListener("wheel", function (e) { e.preventDefault(); var p = pt(e); cmZoom(Math.pow(1.0015, -e.deltaY), p[0], p[1]); }, { passive: false });
+}
+
+function cmDraw() {
+  var cv = $("cmCv"); if (!CM || !CM.cw) return;
+  var ctx = cv.getContext("2d"), dpr = cv.width / CM.cw, cs = getComputedStyle(document.documentElement);
+  function v(n) { return cs.getPropertyValue(n).trim(); }
+  var C = { panel: v("--panel"), rule: v("--rule"), ink: v("--ink"), muted: v("--muted"), empty: v("--cm-empty"), emptym: v("--cm-emptym"), hard: v("--cm-hard"), ctrl: v("--ctrl"), data: v("--data") };
+  var G = []; for (var gi = 0; gi < 7; gi++) G.push(v("--g" + gi));
+  var hideEmpty = $("cmDim").checked, s = CM.s, i, o;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = C.panel; ctx.fillRect(0, 0, CM.cw, CM.ch);
+  ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * CM.ox, dpr * CM.oy);
+  // die outline
+  ctx.strokeStyle = C.rule; ctx.lineWidth = 1 / s; ctx.strokeRect(-4, -2, CM.W + 8, CM.H + 6);
+  if ($("cmRegions").checked || CM.fk === "cr") {
+    ctx.setLineDash([6 / s, 4 / s]); ctx.strokeStyle = CM.fk === "cr" ? C.data : C.muted; ctx.lineWidth = (CM.fk === "cr" ? 2 : 1) / s;
+    for (i = 0; i < CM.R.length; i++) { o = CM.R[i]; ctx.strokeRect(o.x, o.y, o.w, o.h); }
+    ctx.setLineDash([]);
+  }
+  // sites, batched by colour
+  var bucket = {}, dimA = CM.focus >= 0;
+  function put(col, alpha, o) { var key = col + "|" + alpha; (bucket[key] = bucket[key] || []).push(o); }
+  for (i = 0; i < CM.O.length; i++) {
+    o = CM.O[i];
+    var u = o.key && CM.used[o.key];
+    if (u) put(G[u[1]], dimA && u[1] !== CM.focus ? 0.18 : 1, o);
+    else if (o.lab) put(C.hard, 1, o);
+    else if (!hideEmpty || CM.fk === o.k) put(o.k === "slicem" ? C.emptym : C.empty, 1, o);
+  }
+  for (var bk in bucket) {
+    var p = bk.split("|"), arr = bucket[bk];
+    ctx.globalAlpha = +p[1]; ctx.fillStyle = p[0]; ctx.beginPath();
+    for (i = 0; i < arr.length; i++) ctx.rect(arr[i].x, arr[i].y, arr[i].w, arr[i].h);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // outlines for hard blocks, BRAM, DSP
+  ctx.strokeStyle = C.rule; ctx.lineWidth = 1 / s; ctx.beginPath();
+  for (i = 0; i < CM.O.length; i++) { o = CM.O[i]; if (o.lab || o.k === "bram" || o.k === "dsp") ctx.rect(o.x, o.y, o.w, o.h); }
+  ctx.stroke();
+  // highlight one kind of tile (feature table)
+  if (CM.fk && CM.fk !== "cr") {
+    ctx.strokeStyle = C.data; ctx.lineWidth = 2 / s; ctx.beginPath();
+    for (i = 0; i < CM.O.length; i++) { o = CM.O[i]; if (o.k === CM.fk) ctx.rect(o.x - 1, o.y - 1, o.w + 2, o.h + 2); }
+    ctx.stroke();
+  }
+  // critical path
+  var md = CM.D.mods[CM.mod];
+  if ($("cmPath").checked && md.path.length) {
+    var pts = [];
+    md.path.forEach(function (q) { var t = CM.K[q[0]]; if (t) pts.push([t.x + t.w / 2, t.y + t.h / 2]); });
+    ctx.strokeStyle = C.ctrl; ctx.fillStyle = C.ctrl; ctx.lineWidth = 2 / s; ctx.lineJoin = "round"; ctx.beginPath();
+    pts.forEach(function (q, k) { if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
+    ctx.stroke();
+    pts.forEach(function (q) { ctx.beginPath(); ctx.arc(q[0], q[1], 3 / s, 0, 7); ctx.fill(); });
+  }
+  // hover + selection
+  [[CM.hov, C.muted, 1.5], [CM.sel, C.ink, 2.5]].forEach(function (h) {
+    if (!h[0]) return; o = h[0]; ctx.strokeStyle = h[1]; ctx.lineWidth = h[2] / s; ctx.strokeRect(o.x - 1, o.y - 1, o.w + 2, o.h + 2);
+  });
+  // labels in screen space
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.font = "600 10.5px " + v("--f-mono"); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  function sx(x) { return CM.ox + x * s; } function sy(y) { return CM.oy + y * s; }
+  for (i = 0; i < CM.O.length; i++) {
+    o = CM.O[i]; if (!o.lab) continue;
+    var wpx = o.w * s, hpx = o.h * s; if (hpx < 14) continue;
+    ctx.save(); ctx.translate(sx(o.x + o.w / 2), sy(o.y + o.h / 2));
+    if (wpx < 40) ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = C.muted; ctx.fillText(o.lab, 0, 0); ctx.restore();
+  }
+  if ($("cmRegions").checked) {
+    ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillStyle = C.muted;
+    for (i = 0; i < CM.R.length; i++) { o = CM.R[i]; ctx.fillText(o.n, sx(o.x) + 4, sy(o.y) + 3); }
+  }
+  if ($("cmPath").checked && md.path.length && s > 0.4) {
+    var a = CM.K[md.path[0][0]], z = CM.K[md.path[md.path.length - 1][0]];
+    ctx.fillStyle = C.ctrl; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    if (a) ctx.fillText("start", sx(a.x + a.w) + 4, sy(a.y) - 2);
+    if (z && z !== a) ctx.fillText("end", sx(z.x + z.w) + 4, sy(z.y) - 2);
+  }
+}
 
 // =====================================================================
 // Init
