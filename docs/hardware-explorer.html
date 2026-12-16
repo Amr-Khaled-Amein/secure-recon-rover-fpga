@@ -393,6 +393,30 @@ button.bitbtn { cursor: pointer; }
 .cm-feat td { font-family: var(--f-body); font-size: 13.5px; }
 .cm-feat td:first-child { font-family: var(--f-mono); font-size: 12.5px; white-space: nowrap; }
 @media (max-width: 560px) { .cm-legend small { white-space: normal; } }
+
+/* PCB plan: draggable block diagram */
+.pcb-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pcb-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }
+@media (max-width: 960px) { .pcb-wrap { grid-template-columns: minmax(0, 1fr); } }
+#pcbSvg { width: 100%; height: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; touch-action: none; user-select: none; }
+.pcb-b { cursor: grab; }
+.pcb-b rect { fill: var(--panel); stroke: var(--ink); stroke-width: 1.4; }
+.pcb-b.sel rect { stroke-width: 3; }
+.pcb-b rect.bg { fill: var(--panel) !important; stroke: none !important; }
+.pcb-b .t1 { font: 700 15px var(--f-display); fill: var(--ink); letter-spacing: .02em; }
+.pcb-b .t2 { font: 11.5px var(--f-mono); fill: var(--muted); }
+.pcb-b.k-pwr rect { stroke: var(--key); fill: var(--key-soft); }
+.pcb-b.k-logic rect { stroke: var(--data); fill: var(--data-soft); }
+.pcb-b.k-rf rect { stroke: var(--bad); fill: var(--bad-soft); }
+.pcb-b.k-motor rect { stroke: var(--ctrl); fill: var(--ctrl-soft); }
+.pcb-b.k-new rect { stroke: var(--ok); fill: var(--ok-soft); stroke-dasharray: 5 4; }
+.pcb-w { fill: none; stroke-width: 2; stroke: var(--muted); }
+.pcb-w.k-pwr { stroke: var(--key); } .pcb-w.k-sig { stroke: var(--data); } .pcb-w.k-ctrl { stroke: var(--ctrl); }
+.pcb-wl { font: 10px var(--f-mono); fill: var(--ink); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; text-anchor: middle; }
+.pcb-card input, .pcb-card textarea, .pcb-card select { width: 100%; font: 13px var(--f-body); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; padding: 6px 8px; }
+.pcb-card textarea { min-height: 150px; resize: vertical; }
+.pcb-card label { font-size: 12px; color: var(--muted); display: grid; gap: 3px; }
+.pcb-card ul { margin: 0; padding-left: 18px; font-size: 13px; }
 </style>
 
 <div class="topbar">
@@ -410,6 +434,7 @@ button.bitbtn { cursor: pointer; }
       <a href="#chip">Chip map</a>
       <a href="#single">Single board</a>
       <a href="#packet2">1,320 B packet</a>
+      <a href="#pcb">Rover PCB</a>
     </nav>
   </div>
 </div>
@@ -2032,6 +2057,145 @@ button.bitbtn { cursor: pointer; }
     <div class="note-card"><h3>On the network · 1,348 B</h3><p>1,320 + 8 (UDP) + 20 (IP) is under the 1,500-byte Wi-Fi MTU, so each packet is one unfragmented datagram. The ESP32 never merges or splits packets.</p></div>
     <div class="note-card"><h3>4-bit fallback · 680 B</h3><p>With 4-bit pixels, two pixels share a byte: 4 lines = 640 B, packet = 680 B. One fixed size per mode, so the constant-rate rule still holds.</p></div>
   </div>
+</section>
+</div>
+
+<!-- ======================================================================= -->
+<div class="view" id="view-pcb" hidden>
+<header>
+  <div class="eyebrow">Rover carrier board · preliminary proposal · not reviewed</div>
+  <h1>Rover PCB</h1>
+  <p>One carrier board for the rover. The Cmod A7 plugs into headers so it can be pulled out and reprogrammed. The ESP32-S3 is soldered on as a bare chip with its own USB-C port for flashing. A 3S LiPo feeds the logic through bucks and drives the wheel motors through two H-bridge drivers.</p>
+  <dl class="spec">
+    <div><dt>Input</dt><dd>3S <small>9.0–12.6 V</small></dd></div>
+    <div><dt>Rails</dt><dd>3 <small>5 V · 3.3 V · servo</small></dd></div>
+    <div><dt>FPGA I/O</dt><dd>~29 <small>of 44</small></dd></div>
+    <div><dt>Link</dt><dd>SPI <small>quad routed</small></dd></div>
+    <div><dt>Motor drivers</dt><dd>2 <small>one per side</small></dd></div>
+    <div><dt>Layers</dt><dd>4 <small>recommended</small></dd></div>
+  </dl>
+</header>
+
+<section>
+  <div class="sec-head">
+    <h2>Board plan (editable)</h2>
+    <p class="muted">Drag blocks to move them (arrow keys move the selected one). Click a block to edit its name, kind and notes. "Connect" draws a wire to the next block you click. Changes are saved in this browser only. To share them, use Export and send or commit the JSON file; the other person uses Import.</p>
+  </div>
+  <div class="pcb-bar">
+    <button class="btn" id="pcbAdd">Add block</button>
+    <button class="btn" id="pcbExport">Export JSON</button>
+    <button class="btn" id="pcbImportBtn">Import JSON</button>
+    <input type="file" id="pcbImport" accept=".json,application/json" hidden>
+    <button class="btn" id="pcbReset">Reset to proposal</button>
+    <span class="muted" id="pcbHint" aria-live="polite"></span>
+  </div>
+  <div class="legend">
+    <span class="badge warn">power</span> <span class="badge" style="color:var(--data)">logic / trusted</span> <span class="badge bad">untrusted (radio)</span> <span class="badge" style="color:var(--ctrl)">motor</span> <span class="badge ok">your addition</span>
+  </div>
+  <div class="pcb-wrap">
+    <svg id="pcbSvg" viewBox="0 0 1160 640" role="img" aria-label="Rover PCB block diagram, editable"></svg>
+    <div class="card pcb-card" id="pcbCard"></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2>SPI or quad SPI?</h2>
+    <p class="muted">Route all four data lines, start with plain SPI. Quad costs two extra traces now and saves a board respin later.</p>
+  </div>
+  <div class="tbl-wrap">
+  <table class="map">
+    <thead><tr><th>Mode</th><th>Raw rate</th><th>Enough for</th><th>Cost</th></tr></thead>
+    <tbody>
+      <tr><td>SPI, 20 MHz</td><td>20 Mbps</td><td>Main design (~5 Mbps at 8 fps). Single-board design up to ~15 fps.</td><td>4 wires. Existing plan; ESP-IDF <span class="mono">spi_slave</span> driver.</td></tr>
+      <tr><td>SPI, 33.3 MHz</td><td>33 Mbps</td><td>Single-board 30 fps (~19 Mbps), with little margin after transaction gaps.</td><td>Short traces on the PCB make this realistic (jumper wires don't).</td></tr>
+      <tr><td>Quad SPI, 20 MHz</td><td>80 Mbps</td><td>30 fps with 4× margin, at a gentle clock.</td><td>6 wires; ESP-IDF half-duplex slave driver (<span class="mono">spi_slave_hd</span>); a quad version of the FPGA <span class="mono">spi_master</span>.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Use the ESP32-S3's IO-MUX pins for SPI2 so the slave can run above ~40 MHz if ever needed: GPIO12 SCLK, GPIO10 CS, GPIO11 IO0, GPIO13 IO1, GPIO14 IO2, GPIO9 IO3 (check against the datasheet's IO-MUX table). Put 33 Ω series resistors at each driver end.</p>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2>Cmod A7 pin budget</h2>
+  </div>
+  <div class="tbl-wrap">
+  <table class="map">
+    <thead><tr><th>Group</th><th>Signals</th><th>Pins</th></tr></thead>
+    <tbody>
+      <tr><td>Camera</td><td>D0–D7, PCLK (clock-capable pin), HREF, VSYNC, XCLK, SIOC, SIOD</td><td>14</td></tr>
+      <tr><td>ESP32 link</td><td>SCLK, CS, IO0–IO3, READY, HAS_DATA</td><td>8</td></tr>
+      <tr><td>Motor drivers</td><td>IN1/IN2 per driver, shared nSLEEP</td><td>5</td></tr>
+      <tr><td>Servos</td><td>PWM × 2</td><td>2</td></tr>
+      <tr><td>Battery sense</td><td>analog pin (XADC), not a digital I/O</td><td>0</td></tr>
+      <tr><td><b>Total</b></td><td>15 spare for encoders, LEDs, an ESP reset line</td><td><b>29 / 44</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2>Power budget (rough)</h2>
+    <p class="muted">Peak values; check them against the parts you pick.</p>
+  </div>
+  <div class="tbl-wrap">
+  <table class="map">
+    <thead><tr><th>Load</th><th>Rail</th><th>Peak</th></tr></thead>
+    <tbody>
+      <tr><td>Cmod A7 (FPGA + SRAM + its regulators)</td><td>5 V → VU pin</td><td>~0.5 A</td></tr>
+      <tr><td>ESP32-S3, Wi-Fi TX (always on: constant-rate traffic)</td><td>3.3 V</td><td>~0.35–0.5 A</td></tr>
+      <tr><td>OV7670</td><td>3.3 V</td><td>~0.06 A</td></tr>
+      <tr><td>2 × SG90 servos (stall)</td><td>servo 5–6 V</td><td>~1.4 A</td></tr>
+      <tr><td>Wheel motors (stall, per side, 2 motors in parallel for 4WD)</td><td>VBAT</td><td>depends on motor: often 2–5 A</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2>Suggested additions</h2>
+  </div>
+  <div class="tbl-wrap">
+  <table class="map">
+    <thead><tr><th>Add</th><th>Why</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>Pull-downs on motor driver inputs and nSLEEP</td><td>7-series I/Os have weak pull-ups while the FPGA configures. Without pull-downs the wheels can spin at power-up.</td><td><span class="badge bad">must</span></td></tr>
+      <tr><td>Fuse, reverse-polarity MOSFET, TVS, main switch</td><td>A swapped or shorted LiPo can start a fire.</td><td><span class="badge bad">must</span></td></tr>
+      <tr><td>Battery voltage sense into XADC</td><td>A 3S LiPo is damaged below ~3.0 V per cell. The FPGA can stop the motors at ~9.9 V.</td><td><span class="badge bad">must</span></td></tr>
+      <tr><td>Separate servo rail</td><td>Servo stall current on the logic rail browns out the FPGA.</td><td><span class="badge bad">must</span></td></tr>
+      <tr><td>USB-C basics: 5.1 kΩ CC resistors, ESD array, VBUS diode-OR</td><td>Without CC resistors many USB-C chargers and cables give no power. Diode-OR lets you flash the ESP without the battery.</td><td><span class="badge bad">must</span></td></tr>
+      <tr><td>Test points, 2×5 logic-analyzer header, rail LEDs</td><td>Bring-up is much faster when you can probe SPI and rails without soldering.</td><td><span class="badge warn">should</span></td></tr>
+      <tr><td>ESP EN line from the FPGA</td><td>Lets the FPGA reset a hung ESP32 by itself. Costs one pin.</td><td><span class="badge warn">should</span></td></tr>
+      <tr><td>Wheel encoder headers, driver current sense</td><td>Stall detection and straight driving. Not in the threat model, so optional.</td><td><span class="badge plain">optional</span></td></tr>
+      <tr><td>Mounting holes, camera bracket position</td><td>The camera cable length and the Cmod height decide the board outline.</td><td><span class="badge plain">optional</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head">
+    <h2>Problems you will face</h2>
+  </div>
+  <div class="tbl-wrap">
+  <table class="map">
+    <thead><tr><th>Problem</th><th>What to do</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>Bare ESP32-S3 chip: 2.4 GHz RF matching network, 40 MHz crystal, antenna tuning, a QFN56 with 0.4 mm pitch and an exposed pad (needs reflow, not a soldering iron). Not radio-certified.</td><td>Use the ESP32-S3-WROOM-1U <i>module</i> footprint instead: same chip, still soldered to your board (no dev kit), but the RF part is done and certified. If you keep the bare chip, copy Espressif's reference layout exactly and plan for a second spin.</td><td><span class="badge bad">biggest risk</span></td></tr>
+      <tr><td>Motor noise resets the FPGA or corrupts SPI and camera data</td><td>Motor current returns straight to the battery, not through the logic ground area; star ground at the input; bulk + ceramic caps at each driver; 100 nF across each motor's terminals; keep drivers on the far edge from the ESP and camera.</td><td><span class="badge bad">high</span></td></tr>
+      <tr><td>Motor voltage: a 3S pack gives up to 12.6 V. Common TT gearmotors are 3–6 V. TB6612 is rated 13.5 V max, too close.</td><td>Pick ~12 V motors and a driver rated well above (e.g. DRV8874, 37 V).</td><td><span class="badge bad">high</span></td></tr>
+      <tr><td>Signal integrity at 24–33 MHz (XCLK, SPI SCLK, PCLK)</td><td>4-layer board with a solid ground plane, short direct traces, series resistors at the source.</td><td><span class="badge warn">medium</span></td></tr>
+      <tr><td>Cmod A7 header footprint</td><td>Get the DIP-48 row spacing and pin 1 from Digilent's drawing; check pin 24 (VU, 3.3–5.5 V in) and pin 25 (GND). Its I/O is 3.3 V only.</td><td><span class="badge warn">medium</span></td></tr>
+      <tr><td>Camera PCLK must reach a clock-capable pin</td><td>Pick the Cmod pin from its schematic before routing.</td><td><span class="badge warn">medium</span></td></tr>
+      <tr><td>ESP32-S3 strapping pins (GPIO0, 3, 45, 46)</td><td>Don't use them for the SPI link; set their pull-ups and pull-downs as the datasheet says.</td><td><span class="badge warn">medium</span></td></tr>
+      <tr><td>Heat and battery drain: the radio transmits at a constant rate all the time</td><td>Copper pour under the bucks and drivers; budget ~0.5 W for the ESP alone.</td><td><span class="badge plain">low</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Security is unchanged: the ESP32 and its USB port are untrusted and only see ciphertext, so reflashing it on a captured rover gains nothing. No PCB trace, header or test point carries K or K_s (brief §5.3).</p>
 </section>
 </div>
 
@@ -4914,7 +5078,7 @@ function $(id) { return document.getElementById(id); }
 // =====================================================================
 // Router
 var CURRENT = "overview";
-var VIEWS = ["overview", "aes-core", "ghash", "aes-gcm", "motion", "puf", "trng", "session", "chip", "single", "packet2"];
+var VIEWS = ["overview", "aes-core", "ghash", "aes-gcm", "motion", "puf", "trng", "session", "chip", "single", "packet2", "pcb"];
 function route() {
   var h = (location.hash || "").replace("#", "");
   if (VIEWS.indexOf(h) < 0) h = "overview";
@@ -5913,7 +6077,189 @@ function cmDraw() {
 }
 
 // =====================================================================
+// Rover PCB plan: editable block diagram. Saved in localStorage; Export/Import JSON to share.
+var PCB_KEY = "rover-pcb-plan-v1", PCB_W = 1160, PCB_H = 640;
+var PCB_DEF = {
+  blocks: [
+    { id: "batt", x: 20, y: 30, w: 260, h: 60, k: "pwr", t: "3S LiPo input", s: "XT60 · switch · fuse · rev-pol FET · TVS",
+      n: "3S LiPo: 9.0 V empty, 11.1 V nominal, 12.6 V full. Chain: XT60 → main switch → fuse (sized for both motors at stall) → reverse-polarity P-MOSFET → TVS (~15 V standoff) → VBAT." },
+    { id: "buck5", x: 20, y: 150, w: 220, h: 60, k: "pwr", t: "Logic buck 5 V, ~2 A", s: "VBAT → 5 V",
+      n: "Feeds the Cmod's VU pin (pin 24, 3.3–5.5 V in) and the 3.3 V stage. Place it away from the motor drivers." },
+    { id: "buck33", x: 20, y: 270, w: 220, h: 60, k: "pwr", t: "Buck 3.3 V, ≥1 A", s: "5 V → 3.3 V · ESP + camera",
+      n: "A buck, not an LDO: an LDO from 5 V would burn ~0.9 W at ESP TX peaks. Camera supply through an LC filter. Don't load the Cmod's own 3V3 pin with these; it has little spare current." },
+    { id: "buckSv", x: 20, y: 390, w: 220, h: 60, k: "pwr", t: "Servo buck 5–6 V, 3 A", s: "VBAT → servo rail",
+      n: "Separate rail for the two SG90s (stall ~0.7 A each). Servos on the logic rail cause brownouts and FPGA resets." },
+    { id: "vsense", x: 20, y: 530, w: 220, h: 60, k: "pwr", t: "Battery sense", s: "divider + RC → XADC",
+      n: "Divider + RC filter from VBAT to a Cmod analog pin (XADC, pins 15/16). The FPGA stops the motors below ~9.9 V (3.3 V per cell). Battery level is not sent as a new packet type: that would change the traffic shape (brief §5.9)." },
+    { id: "cam", x: 420, y: 30, w: 250, h: 60, k: "logic", t: "OV7670 header 2×9", s: "no FIFO · SCCB pull-ups 4.7 kΩ",
+      n: "Female 2×9 header. 4.7 kΩ pull-ups on SIOC/SIOD to 3.3 V. PCLK must land on a Cmod clock-capable pin. XCLK 24 MHz from the FPGA's ODDR: 33 Ω series resistor, short trace." },
+    { id: "cmod", x: 420, y: 200, w: 250, h: 140, k: "logic", t: "Cmod A7-35T on headers", s: "2 × 1×24 female · DIP-48",
+      n: "Plugs into two 1×24 female headers (0.1 in pitch; check the row spacing on Digilent's drawing). Removable for programming; its own micro-USB stays reachable for JTAG. All I/O is 3.3 V, not 5 V tolerant. ~29 of 44 I/O used." },
+    { id: "usbc", x: 860, y: 30, w: 260, h: 60, k: "rf", t: "USB-C (flash ESP)", s: "native USB · CC 5.1 kΩ · ESD",
+      n: "Wired to the ESP32-S3's built-in USB Serial/JTAG (GPIO19 D−, GPIO20 D+), so no USB-UART chip. 5.1 kΩ on CC1 and CC2, ESD array on D+/D−, VBUS diode-ORed into the 3.3 V buck so you can flash without the battery." },
+    { id: "esp", x: 860, y: 200, w: 285, h: 90, k: "rf", t: "ESP32-S3FN8 (bare chip)", s: "40 MHz xtal · π-match · U.FL antenna",
+      n: "8 MB flash in the package, so no external flash. Needs a 40 MHz crystal, an RF π-match to a U.FL connector (external antenna), decoupling as in Espressif's hardware design guidelines, BOOT (GPIO0) and EN buttons. Untrusted: only sees ciphertext. Consider the WROOM-1U module footprint instead (see problems)." },
+    { id: "dbg", x: 860, y: 380, w: 260, h: 60, k: "logic", t: "Debug / test points", s: "rails · SPI header · ESP UART0",
+      n: "Test points on VBAT, 5 V, 3.3 V and the servo rail. A 2×5 header with SPI + READY + HAS_DATA for a logic analyzer. ESP UART0 TX/RX pads. No pin carries K or K_s (brief §5.3)." },
+    { id: "servo", x: 860, y: 530, w: 260, h: 60, k: "motor", t: "Servo headers ×2", s: "pan · tilt (SG90)",
+      n: "Two 3-pin headers: signal, +5–6 V, GND. A 3.3 V PWM signal from the FPGA works with SG90s." },
+    { id: "drvL", x: 300, y: 420, w: 200, h: 60, k: "motor", t: "Motor driver L", s: "H-bridge, e.g. DRV8874",
+      n: "One H-bridge per side (e.g. DRV8874: 37 V, 2.1 A, current-sense output). PWM from the FPGA. Shared nSLEEP with a 10 kΩ pull-down so the motors stay off while the FPGA configures. ≥100 µF bulk + 100 nF at VM." },
+    { id: "drvR", x: 560, y: 420, w: 200, h: 60, k: "motor", t: "Motor driver R", s: "H-bridge, e.g. DRV8874",
+      n: "Same as the left driver. For 4WD the two motors on one side run in parallel from this driver; check their stall current against its limit." },
+    { id: "motL", x: 300, y: 550, w: 200, h: 50, k: "motor", t: "Motor terminals L", s: "screw / JST-VH",
+      n: "100 nF ceramic across each motor's terminals to cut brush noise. Motors must be rated for ~12 V." },
+    { id: "motR", x: 560, y: 550, w: 200, h: 50, k: "motor", t: "Motor terminals R", s: "screw / JST-VH",
+      n: "Same as the left side." }
+  ],
+  wires: [
+    ["batt", "buck5", "VBAT", "pwr"], ["buck5", "buck33", "5 V", "pwr"], ["buck5", "cmod", "5 V → VU", "pwr"],
+    ["buck33", "esp", "3.3 V", "pwr"], ["buck33", "cam", "3.3 V", "pwr"], ["batt", "buckSv", "VBAT", "pwr"],
+    ["buckSv", "servo", "servo rail", "pwr"], ["batt", "vsense", "VBAT", "pwr"], ["vsense", "cmod", "XADC", "sig"],
+    ["batt", "drvL", "VBAT (motor)", "pwr"], ["drvL", "drvR", "VBAT", "pwr"], ["usbc", "buck33", "VBUS (diode-OR)", "pwr"],
+    ["cam", "cmod", "DVP 8 b + sync, XCLK, SCCB", "sig"], ["cmod", "esp", "SPI ×4 + READY, HAS_DATA", "sig"],
+    ["usbc", "esp", "USB D+/D−", "sig"], ["cmod", "drvL", "PWM ×2, nSLEEP", "ctrl"], ["cmod", "drvR", "PWM ×2, nSLEEP", "ctrl"],
+    ["drvL", "motL", "OUT1/2", "pwr"], ["drvR", "motR", "OUT1/2", "pwr"], ["cmod", "servo", "PWM ×2", "ctrl"],
+    ["cmod", "dbg", "test pins", "sig"], ["esp", "dbg", "UART0, BOOT, EN", "sig"]
+  ]
+};
+var PCB = null, PCB_SEL = null, PCB_LINK = null, PCB_DRAG = null;
+var PCB_KINDS = { pwr: "power", logic: "logic / trusted", rf: "untrusted (radio)", motor: "motor", "new": "addition" };
+function pcbCopy(o) { return JSON.parse(JSON.stringify(o)); }
+function pcbValid(p) {
+  if (!p || !Array.isArray(p.blocks) || !Array.isArray(p.wires)) return false;
+  for (var i = 0; i < p.blocks.length; i++) {
+    var b = p.blocks[i];
+    if (!b || typeof b.id !== "string" || !isFinite(b.x) || !isFinite(b.y) || !isFinite(b.w) || !isFinite(b.h) || !PCB_KINDS[b.k]) return false;
+    b.t = String(b.t || ""); b.s = String(b.s || ""); b.n = String(b.n || "");
+  }
+  for (i = 0; i < p.wires.length; i++) if (!Array.isArray(p.wires[i]) || p.wires[i].length !== 4) return false;
+  return true;
+}
+function pcbLoad() {
+  try { PCB = JSON.parse(localStorage.getItem(PCB_KEY)); } catch (e) { PCB = null; }
+  if (!pcbValid(PCB)) PCB = pcbCopy(PCB_DEF);
+}
+function pcbSave() { try { localStorage.setItem(PCB_KEY, JSON.stringify(PCB)); } catch (e) { $("pcbHint").textContent = "Can't save in this browser: use Export."; } }
+function pcbBlk(id) { for (var i = 0; i < PCB.blocks.length; i++) if (PCB.blocks[i].id === id) return PCB.blocks[i]; return null; }
+function pcbRender() {
+  var s = "", i, w, a, z, b;
+  for (i = 0; i < PCB.wires.length; i++) {
+    w = PCB.wires[i]; a = pcbBlk(w[0]); z = pcbBlk(w[1]); if (!a || !z) continue;
+    // right-angle route: side to side with a vertical jog, or top/bottom to top/bottom when the blocks overlap in x
+    var d, lx, ly, x1, y1, x2, y2, m;
+    if (a.x + a.w <= z.x || z.x + z.w <= a.x) {
+      var r = a.x + a.w <= z.x; x1 = r ? a.x + a.w : a.x; x2 = r ? z.x : z.x + z.w; y1 = a.y + a.h / 2; y2 = z.y + z.h / 2; m = (x1 + x2) / 2;
+      d = "M" + x1 + " " + y1 + "H" + m + "V" + y2 + "H" + x2; lx = m; ly = (y1 + y2) / 2;
+    } else {
+      var dn = a.y + a.h <= z.y; y1 = dn ? a.y + a.h : a.y; y2 = dn ? z.y : z.y + z.h; x1 = a.x + a.w / 2; x2 = z.x + z.w / 2; m = (y1 + y2) / 2;
+      d = "M" + x1 + " " + y1 + "V" + m + "H" + x2 + "V" + y2; lx = (x1 + x2) / 2; ly = m;
+    }
+    s += '<path class="pcb-w k-' + esc(w[3]) + '" d="' + d + '"/><text class="pcb-wl" x="' + lx + '" y="' + (ly - 4) + '">' + esc(w[2]) + '</text>';
+  }
+  for (i = 0; i < PCB.blocks.length; i++) {
+    b = PCB.blocks[i];
+    s += '<g class="pcb-b k-' + b.k + (b.id === PCB_SEL ? " sel" : "") + '" data-b="' + esc(b.id) + '" tabindex="0" role="button" aria-label="' + esc(b.t) + '" transform="translate(' + b.x + "," + b.y + ')">' +
+         '<rect class="bg" width="' + b.w + '" height="' + b.h + '" rx="4"/><rect width="' + b.w + '" height="' + b.h + '" rx="4"/><text class="t1" x="10" y="24">' + esc(b.t) + '</text>' +
+         '<text class="t2" x="10" y="44">' + esc(b.s) + "</text></g>";
+  }
+  $("pcbSvg").innerHTML = s;
+}
+function pcbCardRender() {
+  var c = $("pcbCard"), b = pcbBlk(PCB_SEL);
+  if (!b) { c.innerHTML = '<div class="kind">Board plan</div><p>Click a block to see and edit its notes.</p><p class="muted">' + PCB.blocks.length + " blocks, " + PCB.wires.length + " wires.</p>"; return; }
+  var opts = "", k, wl = "", i, w;
+  for (k in PCB_KINDS) opts += '<option value="' + k + '"' + (k === b.k ? " selected" : "") + ">" + PCB_KINDS[k] + "</option>";
+  for (i = 0; i < PCB.wires.length; i++) {
+    w = PCB.wires[i]; if (w[0] !== b.id && w[1] !== b.id) continue;
+    var o = pcbBlk(w[0] === b.id ? w[1] : w[0]);
+    wl += "<li>" + esc(w[2] || "(no label)") + " ↔ " + esc(o ? o.t : "?") + ' <button class="btn" style="padding:2px 6px" data-delw="' + i + '" aria-label="Delete wire">×</button></li>';
+  }
+  c.innerHTML = '<label>Name<input id="pcbT" value="' + esc(b.t) + '"></label>' +
+    '<label>Subtitle<input id="pcbS" value="' + esc(b.s) + '"></label>' +
+    '<label>Kind<select id="pcbK">' + opts + "</select></label>" +
+    '<label>Notes<textarea id="pcbN">' + esc(b.n) + "</textarea></label>" +
+    '<div class="kind">Wires</div><ul>' + (wl || '<li class="muted">none</li>') + "</ul>" +
+    '<div class="pcb-bar"><button class="btn" id="pcbLink">Connect…</button><button class="btn" id="pcbDel">Delete block</button></div>';
+}
+function pcbSelect(id) { PCB_SEL = id; pcbRender(); pcbCardRender(); }
+function pcbPt(e) { var sv = $("pcbSvg"), p = sv.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(sv.getScreenCTM().inverse()); }
+function pcbMove(b, x, y) {
+  b.x = Math.max(0, Math.min(PCB_W - b.w, Math.round(x / 10) * 10));
+  b.y = Math.max(0, Math.min(PCB_H - b.h, Math.round(y / 10) * 10));
+}
+function pcbInit() {
+  pcbLoad(); pcbRender(); pcbCardRender();
+  var sv = $("pcbSvg");
+  sv.addEventListener("pointerdown", function (e) {
+    var g = e.target.closest(".pcb-b");
+    if (!g) { if (!PCB_LINK) pcbSelect(null); return; }
+    var b = pcbBlk(g.getAttribute("data-b"));
+    if (PCB_LINK) {
+      if (PCB_LINK !== b.id) { var lab = prompt("Label for the new wire (e.g. 3.3 V, SPI):", ""); if (lab !== null) { PCB.wires.push([PCB_LINK, b.id, lab, "sig"]); pcbSave(); } }
+      PCB_LINK = null; $("pcbHint").textContent = ""; pcbSelect(b.id); return;
+    }
+    var p = pcbPt(e); PCB_DRAG = { b: b, dx: p.x - b.x, dy: p.y - b.y };
+    sv.setPointerCapture(e.pointerId); e.preventDefault();
+    if (PCB_SEL !== b.id) pcbSelect(b.id);
+  });
+  sv.addEventListener("pointermove", function (e) { if (!PCB_DRAG) return; var p = pcbPt(e); pcbMove(PCB_DRAG.b, p.x - PCB_DRAG.dx, p.y - PCB_DRAG.dy); pcbRender(); });
+  sv.addEventListener("pointerup", function () { if (PCB_DRAG) { PCB_DRAG = null; pcbSave(); } });
+  sv.addEventListener("keydown", function (e) {
+    var g = e.target.closest(".pcb-b"); if (!g) return;
+    var b = pcbBlk(g.getAttribute("data-b")), d = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key];
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pcbSelect(b.id); }
+    else if (d) { e.preventDefault(); pcbMove(b, b.x + d[0], b.y + d[1]); PCB_SEL = b.id; pcbRender(); pcbSave(); }
+    else return;
+    var ng = sv.querySelector('[data-b="' + CSS.escape(b.id) + '"]'); if (ng) ng.focus();
+  });
+  $("pcbCard").addEventListener("input", function (e) {
+    var b = pcbBlk(PCB_SEL); if (!b) return;
+    var f = { pcbT: "t", pcbS: "s", pcbN: "n", pcbK: "k" }[e.target.id]; if (!f) return;
+    b[f] = e.target.value;
+    if (f === "t" || f === "s") b.w = Math.max(b.w, Math.min(400, Math.ceil(Math.max(b.t.length * 8.5, b.s.length * 6.6) + 20)));
+    pcbRender(); pcbSave();
+  });
+  $("pcbCard").addEventListener("click", function (e) {
+    var dw = e.target.closest("[data-delw]");
+    if (dw) { PCB.wires.splice(+dw.getAttribute("data-delw"), 1); pcbSave(); pcbSelect(PCB_SEL); return; }
+    if (e.target.id === "pcbLink") { PCB_LINK = PCB_SEL; $("pcbHint").textContent = "Click the block to connect to…"; }
+    if (e.target.id === "pcbDel" && confirm("Delete this block and its wires?")) {
+      var id = PCB_SEL;
+      PCB.blocks = PCB.blocks.filter(function (b) { return b.id !== id; });
+      PCB.wires = PCB.wires.filter(function (w) { return w[0] !== id && w[1] !== id; });
+      pcbSave(); pcbSelect(null);
+    }
+  });
+  $("pcbAdd").addEventListener("click", function () {
+    var b = { id: "b" + Date.now(), x: 290, y: 120, w: 180, h: 60, k: "new", t: "New block", s: "proposed", n: "" };
+    PCB.blocks.push(b); pcbSave(); pcbSelect(b.id); $("pcbT").focus(); $("pcbT").select();
+  });
+  $("pcbExport").addEventListener("click", function () {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(PCB, null, 2)], { type: "application/json" }));
+    a.download = "rover-pcb-plan.json"; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  $("pcbImportBtn").addEventListener("click", function () { $("pcbImport").click(); });
+  $("pcbImport").addEventListener("change", function (e) {
+    var f = e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var p = null; try { p = JSON.parse(r.result); } catch (err) { p = null; }
+      if (!pcbValid(p)) { $("pcbHint").textContent = "Not a valid board plan file."; return; }
+      PCB = p; pcbSave(); pcbSelect(null); $("pcbHint").textContent = "Imported " + f.name + ".";
+    };
+    r.readAsText(f); e.target.value = "";
+  });
+  $("pcbReset").addEventListener("click", function () {
+    if (!confirm("Throw away your changes and go back to the proposal?")) return;
+    PCB = pcbCopy(PCB_DEF); pcbSave(); pcbSelect(null);
+  });
+}
+
+// =====================================================================
 // Init
+pcbInit();
 for (var dv in DEF_SEL) showInfo(dv, DEF_SEL[dv]);
 ghBuild(); ghGo(0);
 gcmPreset("tc4");
