@@ -12,43 +12,45 @@
 /* Layout: a datasheet in tabs. A sticky tab bar, then one view per hardware block:
    spec strip, clickable schematic tied to the Verilog, and a small working demo. */
 :root {
-  --paper: #edf1f0;
-  --panel: #f9fbfa;
-  --band: #e2e9e8;
-  --ink: #14212a;
-  --muted: #55646c;
-  --rule: #c9d4d3;
-  --idle: #9eabae;
-  --data: #1b5cc0;
-  --key: #9a5e08;
-  --ctrl: #ad2a63;
-  --ok: #1c7245;
-  --bad: #b3261e;
-  --data-soft: rgba(27, 92, 192, .12);
-  --key-soft: rgba(154, 94, 8, .14);
-  --ctrl-soft: rgba(173, 42, 99, .12);
-  --ok-soft: rgba(28, 114, 69, .12);
-  --bad-soft: rgba(179, 38, 30, .10);
+  --paper: #f3f5f2;
+  --panel: #ffffff;
+  --band: #e8ece7;
+  --ink: #0b0f0c;
+  --muted: #526058;
+  --rule: #cfd6cf;
+  --idle: #a4ada6;
+  --data: #13803f;
+  --key: #5b6a60;
+  --ctrl: #0e7a72;
+  --ok: #1d7a3c;
+  --bad: #c0281e;
+  --accent: #e8914a;
+  --data-soft: rgba(19, 128, 63, .11);
+  --key-soft: rgba(91, 106, 96, .13);
+  --ctrl-soft: rgba(14, 122, 114, .11);
+  --ok-soft: rgba(29, 122, 60, .11);
+  --bad-soft: rgba(192, 40, 30, .09);
+  --accent-soft: rgba(232, 145, 74, .18);
   --f-display: "Saira Condensed", "Arial Narrow", sans-serif;
   --f-body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, Consolas, "Courier New", monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper: #0e1417; --panel: #151d22; --band: #11191d; --ink: #dae4e7; --muted: #8b9aa1;
-    --rule: #2b373e; --idle: #3f4d54; --data: #6fa7ff; --key: #e2a94e; --ctrl: #f0729f;
-    --ok: #4fc68c; --bad: #ff7b6e;
-    --data-soft: rgba(111, 167, 255, .16); --key-soft: rgba(226, 169, 78, .16); --ctrl-soft: rgba(240, 114, 159, .15);
-    --ok-soft: rgba(79, 198, 140, .14); --bad-soft: rgba(255, 123, 110, .13);
+    --paper: #050605; --panel: #0d100e; --band: #090b0a; --ink: #e4ebe6; --muted: #8a968e;
+    --rule: #232a25; --idle: #38413b; --data: #3ddc84; --key: #c3cec6; --ctrl: #5cc9bd;
+    --ok: #6fe3a0; --bad: #ff6b5e; --accent: #ffb880;
+    --data-soft: rgba(61, 220, 132, .13); --key-soft: rgba(195, 206, 198, .10); --ctrl-soft: rgba(92, 201, 189, .12);
+    --ok-soft: rgba(111, 227, 160, .12); --bad-soft: rgba(255, 107, 94, .12); --accent-soft: rgba(255, 184, 128, .16);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --paper: #0e1417; --panel: #151d22; --band: #11191d; --ink: #dae4e7; --muted: #8b9aa1;
-  --rule: #2b373e; --idle: #3f4d54; --data: #6fa7ff; --key: #e2a94e; --ctrl: #f0729f;
-  --ok: #4fc68c; --bad: #ff7b6e;
-  --data-soft: rgba(111, 167, 255, .16); --key-soft: rgba(226, 169, 78, .16); --ctrl-soft: rgba(240, 114, 159, .15);
-  --ok-soft: rgba(79, 198, 140, .14); --bad-soft: rgba(255, 123, 110, .13);
+  --paper: #050605; --panel: #0d100e; --band: #090b0a; --ink: #e4ebe6; --muted: #8a968e;
+  --rule: #232a25; --idle: #38413b; --data: #3ddc84; --key: #c3cec6; --ctrl: #5cc9bd;
+  --ok: #6fe3a0; --bad: #ff6b5e; --accent: #ffb880;
+  --data-soft: rgba(61, 220, 132, .13); --key-soft: rgba(195, 206, 198, .10); --ctrl-soft: rgba(92, 201, 189, .12);
+  --ok-soft: rgba(111, 227, 160, .12); --bad-soft: rgba(255, 107, 94, .12); --accent-soft: rgba(255, 184, 128, .16);
   color-scheme: dark;
 }
 
@@ -125,7 +127,7 @@ nav.tabs a:focus-visible { outline: 2px solid var(--data); outline-offset: 2px; 
 .msg { font-size: 13px; min-height: 1.4em; }
 .msg.bad { color: var(--bad); }
 .badge { font-family: var(--f-mono); font-size: 12px; padding: 2px 8px; border-radius: 3px; border: 1px solid currentColor; white-space: nowrap; }
-.badge.ok { color: var(--ok); } .badge.bad { color: var(--bad); } .badge.warn { color: var(--key); } .badge.plain { color: var(--muted); }
+.badge.ok { color: var(--ok); } .badge.bad { color: var(--bad); } .badge.warn { color: var(--accent); } .badge.plain { color: var(--muted); }
 
 /* schematics */
 .scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 4px; background: var(--panel); }
@@ -320,9 +322,18 @@ button.bitbtn { cursor: pointer; }
 .phase .n { font-family: var(--f-display); font-size: 22px; font-weight: 700; }
 .phase p { font-size: 14px; }
 .cards3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-.note-card { border-left: 3px solid var(--key); padding: 4px 0 4px 12px; display: grid; gap: 4px; }
+.note-card { border-left: 3px solid var(--rule); padding: 4px 0 4px 12px; display: grid; gap: 4px; align-content: start; }
+.badge:empty { display: none; }
 .note-card h3 { font-size: 17px; }
 .note-card p { font-size: 14px; }
+.note-card.attn { border-left-color: var(--accent); background: linear-gradient(90deg, var(--accent-soft), transparent 70%); padding-right: 8px; border-radius: 0 3px 3px 0; }
+.note-card.attn h3::after { content: "open"; margin-left: 8px; font: 600 10.5px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); border: 1px solid currentColor; border-radius: 3px; padding: 2px 5px; vertical-align: 3px; }
+h2.attn::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 10px; border-radius: 50%; background: var(--accent); vertical-align: 5px; box-shadow: 0 0 0 4px var(--accent-soft); }
+.spec dd small.attn { color: var(--accent); }
+.spec > div.attn { box-shadow: inset 0 3px 0 var(--accent); }
+.spec > div.attn dd, .spec > div.attn dt { color: var(--accent); }
+.btn.primary.attn { background: var(--accent); border-color: var(--accent); color: #17110b; }
+.btn.primary.attn:hover { filter: brightness(1.08); }
 
 /* sequence diagram */
 .seq .life { stroke: var(--rule); stroke-width: 1.5; stroke-dasharray: 5 5; }
@@ -366,11 +377,11 @@ button.bitbtn { cursor: pointer; }
 .pkt-key i { display: inline-block; width: 14px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 
 /* chip map */
-:root { --g0: #1b5cc0; --g1: #c2560c; --g2: #0f8a6a; --g3: #ad2a63; --g4: #7550c4; --g5: #8c7300; --g6: #4a6b7a; --cm-empty: #d5dedd; --cm-emptym: #c6d1d0; --cm-hard: #dfe6e5; }
+:root { --g0: #13803f; --g1: #7a8f1f; --g2: #0e7a72; --g3: #5b6a60; --g4: #5f8f12; --g5: #2f5a3f; --g6: #98a39b; --cm-empty: #dde2dc; --cm-emptym: #ced5cd; --cm-hard: #e7ebe5; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --g0: #6fa7ff; --g1: #f39a5a; --g2: #4fcfa8; --g3: #f0729f; --g4: #b39bff; --g5: #e0c454; --g6: #93b3c2; --cm-empty: #222d33; --cm-emptym: #2a363d; --cm-hard: #1a2328; }
+  :root:not([data-theme="light"]) { --g0: #3ddc84; --g1: #d8f3a0; --g2: #5cc9bd; --g3: #c3cec6; --g4: #a3e635; --g5: #6f9e80; --g6: #4f5a53; --cm-empty: #141815; --cm-emptym: #1a1f1b; --cm-hard: #0e110f; }
 }
-:root[data-theme="dark"] { --g0: #6fa7ff; --g1: #f39a5a; --g2: #4fcfa8; --g3: #f0729f; --g4: #b39bff; --g5: #e0c454; --g6: #93b3c2; --cm-empty: #222d33; --cm-emptym: #2a363d; --cm-hard: #1a2328; }
+:root[data-theme="dark"] { --g0: #3ddc84; --g1: #d8f3a0; --g2: #5cc9bd; --g3: #c3cec6; --g4: #a3e635; --g5: #6f9e80; --g6: #4f5a53; --cm-empty: #141815; --cm-emptym: #1a1f1b; --cm-hard: #0e110f; }
 .cm-mods { display: flex; flex-wrap: wrap; gap: 6px; }
 .cm-mods .btn { font-family: var(--f-mono); font-size: 12.5px; }
 .cm-tools { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
@@ -417,6 +428,122 @@ button.bitbtn { cursor: pointer; }
 .pcb-card textarea { min-height: 150px; resize: vertical; }
 .pcb-card label { font-size: 12px; color: var(--muted); display: grid; gap: 3px; }
 .pcb-card ul { margin: 0; padding-left: 18px; font-size: 13px; }
+
+/* animated block: plaintext -> ciphertext (aes128_core tab) */
+.mo { display: grid; gap: 14px; padding: 18px; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; }
+.mo-stage { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 18px; align-items: center; }
+.mo-side { display: grid; gap: 6px; align-content: center; }
+.mo-out { justify-items: end; text-align: right; }
+.mo-center { display: grid; gap: 10px; justify-items: center; }
+.mo-op { font: 700 26px/1 var(--f-display); letter-spacing: .04em; text-transform: uppercase; text-align: center; }
+.mo-op small { display: block; font: 600 11px/1.6 var(--f-mono); color: var(--muted); letter-spacing: .08em; }
+.mo-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.mo-grid { --s: 58px; position: relative; flex: 0 0 auto; width: calc(4.3 * var(--s)); height: calc(4.3 * var(--s)); }
+.mo-grid.sm { --s: 30px; }
+.mo-t { position: absolute; left: 0; top: 0; z-index: 1; width: var(--s); height: var(--s); display: grid; place-items: center;
+  font: 600 20px var(--f-mono); color: var(--ink); background-color: var(--paper); border: 1px solid var(--rule); border-radius: 4px;
+  transition: transform var(--mt, .6s) cubic-bezier(.55, 0, .25, 1), background-color .35s, border-color .2s, box-shadow .2s, opacity .2s; }
+.mo-grid.sm .mo-t { font-size: 11px; border-radius: 2px; border-color: var(--key); }
+.mo-grid.snap .mo-t { transition: none; }
+.mo-t.wrap { opacity: .3; z-index: 0; }
+.mo-t.f-sub { border-color: var(--data); box-shadow: 0 0 0 3px var(--data-soft); }
+.mo-t.f-mix { border-color: var(--ctrl); box-shadow: 0 0 0 3px var(--ctrl-soft); }
+.mo-t.f-ark { border-color: var(--key); box-shadow: 0 0 0 3px var(--key-soft); }
+.mo-key { display: grid; gap: 6px; justify-items: center; opacity: .18; transition: opacity .3s; }
+.mo-key.on { opacity: 1; }
+.mo-xor { font: 700 24px/1 var(--f-display); color: var(--key); }
+.mo-hex { font: 600 13px/1.5 var(--f-mono); color: var(--muted); overflow-wrap: anywhere; }
+.mo-hex.big { font-size: 15px; color: var(--ink); text-align: center; }
+.mo-hex .ch { color: var(--data); }
+.mo-hex.done { color: var(--ok); }
+.mo-what { font-size: 14px; text-align: center; max-width: 62ch; min-height: 4.7em; }
+.mo-track { display: flex; gap: 2px; align-items: center; height: 20px; }
+.mo-seg { flex: 1 1 0; min-width: 4px; height: 8px; padding: 0; border: 0; border-radius: 2px; opacity: .28; cursor: pointer; }
+.mo-seg.rs { margin-left: 5px; }
+.mo-seg.past { opacity: .75; }
+.mo-seg.cur { height: 18px; opacity: 1; }
+.mo-seg:focus-visible { outline: 2px solid var(--data); outline-offset: 2px; }
+.k-pt { background: var(--ink); } .k-sub { background: var(--data); } .k-shift { background: var(--muted); } .k-mix { background: var(--ctrl); } .k-ark { background: var(--key); }
+.mo-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.mo-ctl select { font: 13px var(--f-body); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; padding: 7px 8px; }
+@media (max-width: 760px) {
+  .mo-stage { grid-template-columns: minmax(0, 1fr); }
+  .mo-out { justify-items: start; text-align: left; }
+  .mo-grid { --s: 46px; } .mo-t { font-size: 16px; }
+  .mo-row { flex-wrap: wrap; }
+}
+
+
+/* light-orange accent, used sparingly */
+nav.tabs a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
+.spec { border-top-color: var(--data); }
+
+/* overview header: faint grid and a green glow */
+#view-overview > header { position: relative; isolation: isolate; }
+#view-overview > header::before {
+  content: ""; position: absolute; inset: -28px -16px 0; z-index: -1; pointer-events: none; opacity: .7;
+  background:
+    radial-gradient(520px 240px at 82% 30%, var(--data-soft), transparent 70%),
+    linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 28px 28px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 95%); mask-image: linear-gradient(to bottom, #000 30%, transparent 95%);
+}
+#view-overview > header h1::after { content: ""; display: block; width: 72px; height: 4px; margin-top: 12px; border-radius: 2px; background: var(--data); }
+
+/* camera vs. air */
+.eve { display: grid; grid-template-columns: minmax(0, 360px) auto minmax(0, 360px); justify-content: center; gap: 18px 28px; align-items: center; }
+.eve figure { margin: 0; display: grid; gap: 6px; }
+.eve canvas { display: block; width: 100%; aspect-ratio: 4 / 3; image-rendering: pixelated; background: #000; border: 1px solid var(--rule); border-radius: 4px; }
+.eve figcaption, .eve-lbl { font: 600 11px/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.eve-mid { display: grid; gap: 4px; justify-items: center; font: 700 18px/1 var(--f-display); letter-spacing: .04em; color: var(--accent); }
+.eve-mid span { font: 600 11px var(--f-mono); color: var(--muted); letter-spacing: .04em; }
+.eve-strip { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 6px 12px; align-items: center; }
+.eve-strip canvas { display: block; width: 100%; height: 30px; background: var(--panel); border: 1px solid var(--rule); border-radius: 3px; }
+.eve-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); }
+.eve-key i { display: inline-block; width: 10px; height: 12px; border-radius: 1px; margin-right: 6px; vertical-align: -1px; }
+@media (max-width: 760px) { .eve { grid-template-columns: minmax(0, 1fr); } .eve-strip { grid-template-columns: minmax(0, 1fr); } }
+
+/* budget gauges */
+.gauges { display: flex; flex-wrap: wrap; gap: 18px 34px; margin-bottom: 6px; }
+.gauge { margin: 0; display: grid; grid-template-columns: 96px auto; gap: 14px; align-items: center; }
+.gauge svg { width: 96px; height: 96px; transform: rotate(-90deg); }
+.gauge circle { fill: none; stroke-width: 9; }
+.gauge .g-t { stroke: var(--band); }
+.gauge .g-v { stroke: var(--data); stroke-linecap: round; stroke-dasharray: 251.33px; stroke-dashoffset: calc((100 - var(--p)) * 2.5133px); animation: ring-in 1.3s cubic-bezier(.3, 0, .2, 1) both; }
+.gauge .g-v.ok { stroke: var(--ok); }
+@keyframes ring-in { from { stroke-dashoffset: 251.33px; } }
+.gauge figcaption { display: grid; gap: 2px; }
+.gauge figcaption b { font: 500 30px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.gauge figcaption span { font-size: 13px; color: var(--muted); }
+
+/* phase track */
+.ptrack { list-style: none; margin: 0 0 6px; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.ptrack li { position: relative; display: grid; justify-items: center; gap: 8px; text-align: center; font-size: 12.5px; color: var(--muted); }
+.ptrack li::before { content: ""; position: absolute; top: 17px; right: 50%; width: 100%; height: 3px; background: var(--rule); }
+.ptrack li:first-child::before { display: none; }
+.ptrack li.next::before { background: linear-gradient(90deg, var(--data), var(--rule)); }
+.ptrack b { position: relative; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--rule); background: var(--panel); font: 700 15px var(--f-mono); color: var(--muted); }
+.ptrack li.done b { background: var(--data); border-color: var(--data); color: var(--paper); }
+.ptrack li.done, .ptrack li.next { color: var(--ink); }
+.ptrack li.next b { border-color: var(--accent); color: var(--ink); animation: pulse 2.2s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px var(--accent-soft); } }
+@media (max-width: 760px) { .ptrack span { font-size: 10.5px; } }
+@media (prefers-reduced-motion: reduce) { .gauge .g-v, .ptrack li.next b { animation: none; } }
+
+/* small touches: theme switch, tab fade, bars that grow, packets on the map */
+.theme-btn { flex: 0 0 auto; padding: 7px 10px; font-size: 12px; }
+.view:not([hidden]) { animation: view-in .28s ease-out; }
+@keyframes view-in { from { opacity: 0; transform: translateY(6px); } }
+.bar span { transform-origin: left; animation: bar-grow .9s cubic-bezier(.3, 0, .2, 1) both; }
+.bar span:nth-child(2) { animation-delay: .08s; } .bar span:nth-child(3) { animation-delay: .16s; }
+.bar span:nth-child(4) { animation-delay: .24s; } .bar span:nth-child(5) { animation-delay: .32s; }
+@keyframes bar-grow { from { transform: scaleX(0); } }
+.pk-d { fill: var(--data); } .pk-c { fill: var(--ctrl); }
+@media (prefers-reduced-motion: reduce) {
+  .mo-t, .mo-key { transition: none; }
+  .view:not([hidden]), .bar span { animation: none; }
+  .pk { display: none; }
+}
 </style>
 
 <div class="topbar">
@@ -436,6 +563,7 @@ button.bitbtn { cursor: pointer; }
       <a href="#packet2">1,320 B packet</a>
       <a href="#pcb">Rover PCB</a>
     </nav>
+    <button class="btn theme-btn" id="themeBtn" type="button" title="Colour theme">☾ Dark</button>
   </div>
 </div>
 
@@ -453,7 +581,7 @@ button.bitbtn { cursor: pointer; }
     <div><dt>Testbenches</dt><dd>14 <small>all pass</small></dd></div>
     <div><dt>Rover LUTs</dt><dd>~39% <small>so far</small></dd></div>
     <div><dt>Rover BRAM</dt><dd>19 <small>of 50</small></dd></div>
-    <div><dt>Boards</dt><dd>0 <small>not bought</small></dd></div>
+    <div><dt>Boards</dt><dd>0 <small class="attn">not bought</small></dd></div>
   </dl>
 </header>
 
@@ -503,6 +631,13 @@ button.bitbtn { cursor: pointer; }
 
   <!-- untrusted -->
   <path class="fl fl-i" d="M620,124 L612,134 L628,144 L612,154 L628,164 L620,176"/>
+  <g class="pk" aria-hidden="true">
+    <rect class="pk-d" x="-3" y="-3" width="6" height="6"><animateMotion dur="1.2s" begin="0s" repeatCount="indefinite" path="M620,124 L612,134 L628,144 L612,154 L628,164 L620,176"/></rect>
+    <rect class="pk-d" x="-3" y="-3" width="6" height="6"><animateMotion dur="1.2s" begin="0.3s" repeatCount="indefinite" path="M620,124 L612,134 L628,144 L612,154 L628,164 L620,176"/></rect>
+    <rect class="pk-d" x="-3" y="-3" width="6" height="6"><animateMotion dur="1.2s" begin="0.6s" repeatCount="indefinite" path="M620,124 L612,134 L628,144 L612,154 L628,164 L620,176"/></rect>
+    <rect class="pk-d" x="-3" y="-3" width="6" height="6"><animateMotion dur="1.2s" begin="0.9s" repeatCount="indefinite" path="M620,124 L612,134 L628,144 L612,154 L628,164 L620,176"/></rect>
+    <rect class="pk-c" x="-2" y="-2" width="4" height="4"><animateMotion dur="1.2s" begin="0.15s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path="M620,124 L612,134 L628,144 L612,154 L628,164 L620,176"/></rect>
+  </g>
   <text class="t-sub" x="634" y="154">Wi-Fi</text>
   <path class="fl fl-d" d="M660,196 H690" marker-end="url(#ahd)" marker-start="url(#ahd)"/>
   <text class="t-sub" x="620" y="262" text-anchor="middle">sees only</text>
@@ -565,6 +700,32 @@ button.bitbtn { cursor: pointer; }
   <g class="ob built" data-go="trng" tabindex="0" role="link" aria-label="ro_trng on the base"><rect x="1050" y="356" width="80" height="44" rx="3"/><text class="t-name" x="1090" y="375" text-anchor="middle">TRNG</text><text class="t-sub" x="1090" y="390" text-anchor="middle">ro_trng</text></g>
   <text class="t-sub" x="1216" y="436" text-anchor="end">Both boards use the same chip, xc7a35tcpg236-1, so shared cores are written once (rtl/common).</text>
 </svg>
+  </div>
+</section>
+
+<section id="ovEve">
+  <div class="sec-head">
+    <h2>What the camera sees, and what the air carries</h2>
+    <p class="muted">Left: a made-up 80 × 60 grayscale scene. Right: the same bytes after AES-128 in counter mode, the cipher inside aes_gcm, run live by this page with a 96-bit IV built as in the project brief §5.2 (direction ‖ session_id ‖ counter). Each frame uses a new counter, so even a still scene turns into fresh noise. Below, the rover sends one same-size packet per slot whether it carries video or padding.</p>
+  </div>
+  <div class="eve">
+    <figure><canvas id="eveCam" width="80" height="60"></canvas><figcaption>Camera · plaintext</figcaption></figure>
+    <div class="eve-mid">AES-GCM →<span id="eveCtr">counter 0</span></div>
+    <figure><canvas id="eveAir" width="80" height="60"></canvas><figcaption>On the Wi-Fi · ciphertext</figcaption></figure>
+  </div>
+  <div class="eve-strip">
+    <div class="eve-lbl">Inside the rover</div><canvas id="eveIn" width="900" height="30"></canvas>
+    <div class="eve-lbl">What the air shows</div><canvas id="eveOut" width="900" height="30"></canvas>
+  </div>
+  <div class="mo-ctl">
+    <button class="btn" id="eveMove" type="button" aria-pressed="true">Motion: on</button>
+    <button class="btn" id="evePause" type="button">Pause</button>
+    <div class="eve-key">
+      <span><i style="background:var(--data)"></i>video chunk</span>
+      <span><i style="background:var(--idle)"></i>padding</span>
+      <span><i style="background:var(--accent)"></i>motion flag (encrypted)</span>
+      <span><i style="background:var(--muted)"></i>packet as seen on air: 680 B, fixed rate</span>
+    </div>
   </div>
 </section>
 
@@ -636,6 +797,11 @@ button.bitbtn { cursor: pointer; }
     <h2>Rover FPGA budget</h2>
     <p class="muted">Real Vivado numbers for the Phase 0 cores, as they would sit in rover_top with one shared AES-GCM engine (docs/utilization.md). Device: 20,800 LUTs, 50 BRAM36.</p>
   </div>
+  <div class="gauges">
+    <figure class="gauge"><svg viewBox="0 0 100 100" style="--p:39" aria-hidden="true"><circle class="g-t" cx="50" cy="50" r="40"/><circle class="g-v" cx="50" cy="50" r="40"/></svg><figcaption><b>39%</b><span>LUTs used so far<br>~8,150 of 20,800</span></figcaption></figure>
+    <figure class="gauge"><svg viewBox="0 0 100 100" style="--p:38" aria-hidden="true"><circle class="g-t" cx="50" cy="50" r="40"/><circle class="g-v" cx="50" cy="50" r="40"/></svg><figcaption><b>38%</b><span>Block RAM<br>19 of 50 BRAM36</span></figcaption></figure>
+    <figure class="gauge"><svg viewBox="0 0 100 100" style="--p:100" aria-hidden="true"><circle class="g-t" cx="50" cy="50" r="40"/><circle class="g-v ok" cx="50" cy="50" r="40"/></svg><figcaption><b>14 / 14</b><span>testbenches pass<br>Phase 0, in simulation</span></figcaption></figure>
+  </div>
   <div class="budget">
     <div class="lbl">LUTs · ~8,150 used of 20,800 (39%), plus ~1,000–1,600 still to come</div>
     <div class="bar" role="img" aria-label="LUT budget: aes_gcm 2363, PUF 3800, TRNG and session 1800, motion 192, planned about 1300, of 20800">
@@ -658,6 +824,15 @@ button.bitbtn { cursor: pointer; }
     <h2>Build phases</h2>
     <p class="muted">A phase starts only after the previous phase's acceptance test passes.</p>
   </div>
+  <ol class="ptrack" aria-label="Phase progress: phase 0 done, phase 1 next">
+    <li class="done"><b>0</b><span>Simulation</span></li>
+    <li class="next"><b>1</b><span>Camera → VGA</span></li>
+    <li><b>2</b><span>Inline AES-GCM</span></li>
+    <li><b>3</b><span>Wi-Fi link</span></li>
+    <li><b>4</b><span>PUF + TRNG</span></li>
+    <li><b>5</b><span>Driving</span></li>
+    <li><b>6</b><span>Security tests</span></li>
+  </ol>
   <div class="phases">
     <div class="phase"><div class="n">0</div><p>Crypto cores, motion detection, PUF chain, TRNG and session setup, all in simulation with self-checking testbenches and synthesized for the real chip.</p><span class="badge ok">passed</span></div>
     <div class="phase"><div class="n">1</div><p>Camera → VGA on the Basys 3: live grayscale image on a monitor.</p><span class="badge plain">needs boards</span></div>
@@ -671,13 +846,13 @@ button.bitbtn { cursor: pointer; }
 
 <section>
   <div class="sec-head">
-    <h2>Open points from Phase 0</h2>
+    <h2 class="attn">Open points from Phase 0</h2>
   </div>
   <div class="cards3">
-    <div class="note-card"><h3>PUF key size</h3><p>With the repetition code alone, no RO count that fits this FPGA gives a 128-bit key. The feasible path is a BCH outer code without Von Neumann debiasing, using exact bias accounting (500–1,500 ROs). Needs the supervisor's agreement. <a href="#puf">Details</a></p></div>
-    <div class="note-card"><h3>Session block too big</h3><p>session_kdf + hello_fsm use 1,743 LUTs against a 200–400 budget, mostly wide registers kept twice. Fix planned for Phase 3 when the top levels share one GCM engine.</p></div>
+    <div class="note-card attn"><h3>PUF key size</h3><p>With the repetition code alone, no RO count that fits this FPGA gives a 128-bit key. The feasible path is a BCH outer code without Von Neumann debiasing, using exact bias accounting (500–1,500 ROs). Needs the supervisor's agreement. <a href="#puf">Details</a></p></div>
+    <div class="note-card attn"><h3>Session block too big</h3><p>session_kdf + hello_fsm use 1,743 LUTs against a 200–400 budget, mostly wide registers kept twice. Fix planned for Phase 3 when the top levels share one GCM engine.</p></div>
     <div class="note-card"><h3>Bitstream security: decided</h3><p>Option B on all main boards: the own-bitstream attack is documented as a known limitation. If the supervisor agrees and a spare Cmod is available, Option A (eFUSE key + CFG_AES_Only, permanent) is burned on that spare board only, at the end of Phase 6, as a demonstration.</p></div>
-    <div class="note-card"><h3>Lint and hardware</h3><p>Verilator is not installed yet, so the lint rule is still open. No boards bought: Basys 3, Cmod A7-35T, OV7670 without FIFO, 2× ESP32-S3-WROOM-1U.</p></div>
+    <div class="note-card attn"><h3>Lint and hardware</h3><p>Verilator is not installed yet, so the lint rule is still open. No boards bought: Basys 3, Cmod A7-35T, OV7670 without FIFO, 2× ESP32-S3-WROOM-1U.</p></div>
     <div class="note-card"><h3>Single board design: proposed</h3><p>One FPGA on the rover, one ESP32-S3, a laptop as the base, up to 30 fps over a short range. Needs the supervisor's agreement; until then this page shows the main design. <a href="#single">Details</a></p></div>
   </div>
 </section>
@@ -698,6 +873,44 @@ button.bitbtn { cursor: pointer; }
     <div><dt>S-boxes</dt><dd>20 <small>16 + 4</small></dd></div>
   </dl>
 </header>
+<section id="morph">
+  <div class="sec-head">
+    <h2>Watch one block become ciphertext</h2>
+    <p class="muted">The 16 bytes of block_in sit in the 4 × 4 state grid, filled column by column. Each step below is one AES operation; after ten rounds the bytes are ciphertext. Tile colour follows the byte value, so you can watch the order of the plaintext dissolve. In the hardware the four steps of a round all happen in one clock cycle (see the circuit below). Uses the key and block_in fields below.</p>
+  </div>
+  <div class="mo">
+    <div class="mo-stage">
+      <div class="mo-side">
+        <div class="lbl">block_in</div><div class="mo-hex" id="moIn"></div>
+        <div class="lbl" style="margin-top:6px">key</div><div class="mo-hex" id="moKeyIn"></div>
+      </div>
+      <div class="mo-center">
+        <div class="mo-op" id="moOp"></div>
+        <div class="mo-row">
+          <div class="mo-grid" id="moGrid" aria-hidden="true"></div>
+          <div class="mo-key" id="moKeyW" aria-hidden="true"><div class="mo-xor">⊕</div><div class="mo-grid sm" id="moKey"></div><div class="lbl" id="moKeyLbl">round key</div></div>
+        </div>
+        <div class="mo-hex big" id="moHex"></div>
+        <p class="mo-what" id="moWhat"></p>
+      </div>
+      <div class="mo-side mo-out">
+        <div class="lbl">block_out</div><div class="mo-hex" id="moOut"></div><div id="moBadge"></div>
+      </div>
+    </div>
+    <div class="mo-track" id="moTrack" role="group" aria-label="AES steps"></div>
+    <div class="mo-ctl">
+      <button class="btn" id="moRestart" type="button">Restart</button>
+      <button class="btn" id="moBack" type="button">◀ Back</button>
+      <button class="btn" id="moStep" type="button">Step ▶</button>
+      <button class="btn primary attn" id="moPlay" type="button">Play</button>
+      <label class="lbl" for="moSpeed">Speed</label>
+      <select id="moSpeed"><option value="2300">Slow</option><option value="1400" selected>Normal</option><option value="650">Fast</option></select>
+      <div class="bar-key" style="margin-left:auto">
+        <span><i class="k-sub"></i>SubBytes</span><span><i class="k-shift"></i>ShiftRows</span><span><i class="k-mix"></i>MixColumns</span><span><i class="k-ark"></i>AddRoundKey</span>
+      </div>
+    </div>
+  </div>
+</section>
 <section id="datapath">
   <div class="sec-head">
     <h2>The circuit, one clock cycle at a time</h2>
@@ -952,7 +1165,7 @@ button.bitbtn { cursor: pointer; }
     <div class="card" id="detail" aria-live="polite"></div>
     <div class="card">
       <h3>Signal values this cycle</h3>
-      <p class="muted" style="font-size:13px">Registers hold these values during this cycle. Wires show what the logic computes from them; that becomes the register value at the next clock edge. Blue = changed at the last edge.</p>
+      <p class="muted" style="font-size:13px">Registers hold these values during this cycle. Wires show what the logic computes from them; that becomes the register value at the next clock edge. Green = changed at the last edge.</p>
       <table class="vals" id="vals"></table>
     </div>
   </div>
@@ -1109,13 +1322,13 @@ button.bitbtn { cursor: pointer; }
       <button class="btn" type="button" id="ghReset">Reset</button>
       <button class="btn" type="button" id="ghM16">−16</button>
       <button class="btn" type="button" id="ghM1">◀ 1</button>
-      <button class="btn primary" type="button" id="ghP1">1 ▶</button>
+      <button class="btn primary attn" type="button" id="ghP1">1 ▶</button>
       <button class="btn" type="button" id="ghP16">+16</button>
       <button class="btn" type="button" id="ghEnd">To done</button>
       <span class="where" id="ghWhere"></span>
     </div>
     <div>
-      <div class="lbl" style="margin-bottom:6px">a = Y ⊕ X, one square per bit (filled = 1). Pink outline = the bit used at the next clock.</div>
+      <div class="lbl" style="margin-bottom:6px">a = Y ⊕ X, one square per bit (filled = 1). Teal outline = the bit used at the next clock.</div>
       <div class="bits" id="ghBits"></div>
     </div>
     <dl class="kv" id="ghKv"></dl>
@@ -1215,7 +1428,7 @@ button.bitbtn { cursor: pointer; }
     <div class="msg" id="gMsg"></div>
     <div class="row">
       <button class="btn" type="button" id="gBack">◀ Back</button>
-      <button class="btn primary" type="button" id="gStep">Step ▶</button>
+      <button class="btn primary attn" type="button" id="gStep">Step ▶</button>
       <button class="btn" type="button" id="gAll">Show all</button>
       <span class="where" id="gWhere"></span>
     </div>
@@ -1350,7 +1563,7 @@ button.bitbtn { cursor: pointer; }
   </div>
   <div class="demo">
     <div class="row">
-      <button class="btn primary" type="button" id="mdStep">Next frame ▶</button>
+      <button class="btn primary attn" type="button" id="mdStep">Next frame ▶</button>
       <button class="btn" type="button" id="mdPlay">Play</button>
       <button class="btn" type="button" id="mdReset">Reset</button>
       <label class="check"><input type="checkbox" id="mdMove" checked> object moving</label>
@@ -1468,10 +1681,10 @@ button.bitbtn { cursor: pointer; }
 </section>
 
 <section>
-  <div class="sec-head"><h2>Sizing finding</h2></div>
+  <div class="sec-head"><h2 class="attn">Sizing finding</h2></div>
   <div class="cards3">
-    <div class="note-card"><h3>Current build is a demo</h3><p>Defaults: 1,280 ROs, VN debiasing, rep(5) × 24 blocks. That gives 24 bits of entropy, not 128. The pipeline works: same chip gave the same K over 6 power-ups; another chip gave a different K (49.5% raw bit difference).</p></div>
-    <div class="note-card"><h3>Repetition alone can't reach 128 bits</h3><p>No RO count that fits this FPGA gives a 128-bit key with the repetition code. VN debiasing multiplies the RO count by about 4.5.</p></div>
+    <div class="note-card attn"><h3>Current build is a demo</h3><p>Defaults: 1,280 ROs, VN debiasing, rep(5) × 24 blocks. That gives 24 bits of entropy, not 128. The pipeline works: same chip gave the same K over 6 power-ups; another chip gave a different K (49.5% raw bit difference).</p></div>
+    <div class="note-card attn"><h3>Repetition alone can't reach 128 bits</h3><p>No RO count that fits this FPGA gives a 128-bit key with the repetition code. VN debiasing multiplies the RO count by about 4.5.</p></div>
     <div class="note-card"><h3>Recommended path</h3><p>Add a BCH outer code, skip VN when the measured bias is within 0.45–0.55, and count the bias exactly in the entropy: 500–1,500 ROs. Needs the supervisor's agreement (docs/puf_entropy.md).</p></div>
   </div>
 </section>
@@ -1530,7 +1743,7 @@ button.bitbtn { cursor: pointer; }
     <div class="inputs">
       <div class="field narrow"><label for="tSrc">Source</label><select id="tSrc"><option value="good">Healthy oscillators</option><option value="bias">Biased</option><option value="stuck">Stuck at 1 after 3,000 samples</option><option value="alt">Alternating 0101…</option></select></div>
       <div class="field narrow" id="tBiasF"><label for="tBias">P(1) = <span id="tBiasV"></span></label><input type="range" id="tBias" min="50" max="100" value="80"></div>
-      <button class="btn primary" type="button" id="tRun1">Feed 1,000 samples</button>
+      <button class="btn primary attn" type="button" id="tRun1">Feed 1,000 samples</button>
       <button class="btn" type="button" id="tRun10">Feed 10,000</button>
       <button class="btn" type="button" id="tReset">Reset</button>
     </div>
@@ -1553,7 +1766,7 @@ button.bitbtn { cursor: pointer; }
     <div><dt>hello_fsm</dt><dd>981 <small>LUTs</small></dd></div>
     <div><dt>session_kdf</dt><dd>762 <small>LUTs</small></dd></div>
     <div><dt>Flip-flops</dt><dd>2,987</dd></div>
-    <div><dt>Budget</dt><dd>200–400 <small>LUTs, over</small></dd></div>
+    <div class="attn"><dt>Budget</dt><dd>200–400 <small>LUTs, over</small></dd></div>
     <div><dt>Nonces</dt><dd>2 × 64 <small>bits</small></dd></div>
     <div><dt>Retry</dt><dd>0.5 <small>s no reply</small></dd></div>
   </dl>
@@ -1680,7 +1893,7 @@ button.bitbtn { cursor: pointer; }
   </div>
   <div class="cm-mods" id="cmMods" role="group" aria-label="Core to show"></div>
   <div class="cm-tools">
-    <label class="check"><input type="checkbox" id="cmPath" checked> Critical path</label>
+    <label class="check"><input type="checkbox" id="cmPath" checked> <span style="display:inline-block;width:16px;height:3px;background:var(--accent);vertical-align:3px;margin-right:2px"></span>Critical path</label>
     <label class="check"><input type="checkbox" id="cmRegions" checked> Clock regions</label>
     <label class="check"><input type="checkbox" id="cmDim"> Hide empty sites</label>
     <div class="zoom">
@@ -1798,6 +2011,13 @@ button.bitbtn { cursor: pointer; }
 
   <!-- untrusted -->
   <path class="fl fl-i" d="M620,124 L612,134 L628,144 L612,154 L628,164 L620,176"/>
+  <g class="pk" aria-hidden="true">
+    <rect class="pk-d" x="-3" y="-3" width="6" height="6"><animateMotion dur="1.2s" begin="0s" repeatCount="indefinite" path="M620,124 L612,134 L628,144 L612,154 L628,164 L620,176"/></rect>
+    <rect class="pk-d" x="-3" y="-3" width="6" height="6"><animateMotion dur="1.2s" begin="0.3s" repeatCount="indefinite" path="M620,124 L612,134 L628,144 L612,154 L628,164 L620,176"/></rect>
+    <rect class="pk-d" x="-3" y="-3" width="6" height="6"><animateMotion dur="1.2s" begin="0.6s" repeatCount="indefinite" path="M620,124 L612,134 L628,144 L612,154 L628,164 L620,176"/></rect>
+    <rect class="pk-d" x="-3" y="-3" width="6" height="6"><animateMotion dur="1.2s" begin="0.9s" repeatCount="indefinite" path="M620,124 L612,134 L628,144 L612,154 L628,164 L620,176"/></rect>
+    <rect class="pk-c" x="-2" y="-2" width="4" height="4"><animateMotion dur="1.2s" begin="0.15s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path="M620,124 L612,134 L628,144 L612,154 L628,164 L620,176"/></rect>
+  </g>
   <text class="t-sub" x="634" y="154">Wi-Fi</text>
   <path class="fl fl-d" d="M660,196 H690" marker-end="url(#ahd)" marker-start="url(#ahd)"/>
   <text class="t-sub" x="620" y="262" text-anchor="middle">sees only</text>
@@ -1871,12 +2091,12 @@ button.bitbtn { cursor: pointer; }
     <thead><tr><th>Part</th><th>In the single board design</th><th></th></tr></thead>
     <tbody>
       <tr><td>aes128_core, ghash, aes_gcm, session_kdf, hello_fsm, ro_trng, trng_health, PUF chain, motion_detect</td><td>Used on the rover exactly as built in Phase 0.</td><td><span class="badge ok">kept</span></td></tr>
-      <tr><td>Packetizer, SPI master</td><td>4 image lines per packet (1,320 B) instead of 2; SPI at 33.3 MHz (100 MHz ÷ 3) for 30 fps.</td><td><span class="badge warn">parameters</span></td></tr>
+      <tr><td>Packetizer, SPI master</td><td>4 image lines per packet (1,320 B) instead of 2; SPI at 33.3 MHz (100 MHz ÷ 3) for 30 fps.</td><td><span class="badge plain">parameters</span></td></tr>
       <tr><td>Basys 3, base ESP32-S3, VGA monitor</td><td>Not needed. The laptop's Wi-Fi joins the rover's SoftAP directly.</td><td><span class="badge plain">removed</span></td></tr>
       <tr><td>vga_ctrl, frame_buffer, chunk_buffer, cmd_encoder, base_top, basys3.xdc</td><td>Not written. Their jobs move into the Python base app.</td><td><span class="badge plain">removed</span></td></tr>
       <tr><td>Base TRNG and health tests</td><td>N_base comes from <span class="mono">os.urandom</span>.</td><td><span class="badge plain">removed</span></td></tr>
-      <tr><td>/base_app (Python)</td><td>UDP receive thread, HELLO / HELLO_REQ, replay check, verify-then-display, 50 ms command timer. Built on <span class="mono">model/gcm_model.py</span>.</td><td><span class="badge warn">new</span></td></tr>
-      <tr><td>Enrollment</td><td>The enrollment bitstream sends K over the Cmod's USB-UART to the laptop.</td><td><span class="badge warn">simpler</span></td></tr>
+      <tr><td>/base_app (Python)</td><td>UDP receive thread, HELLO / HELLO_REQ, replay check, verify-then-display, 50 ms command timer. Built on <span class="mono">model/gcm_model.py</span>.</td><td><span class="badge plain">new</span></td></tr>
+      <tr><td>Enrollment</td><td>The enrollment bitstream sends K over the Cmod's USB-UART to the laptop.</td><td><span class="badge plain">simpler</span></td></tr>
     </tbody>
   </table>
   </div>
@@ -1884,7 +2104,7 @@ button.bitbtn { cursor: pointer; }
 
 <section>
   <div class="sec-head">
-    <h2>Can it do 30 fps?</h2>
+    <h2 class="attn">Can it do 30 fps?</h2>
     <p class="muted">320×240 at 8 bits = 60 packets per frame. At 30 fps that is 1,800 packets of 1,320 B per second, about 19 Mbps, all the time (constant rate, brief §5.9).</p>
   </div>
   <div class="tbl-wrap">
@@ -1912,7 +2132,7 @@ button.bitbtn { cursor: pointer; }
   <table class="map">
     <thead><tr><th>Someone who gets into the laptop can…</th><th>Mitigation</th><th></th></tr></thead>
     <tbody>
-      <tr><td>Steal K from disk, RAM, swap or backups</td><td>Dedicated, offline laptop; full-disk encryption; K encrypted at rest and loaded only while the app runs; swap and hibernation off.</td><td><span class="badge warn">reduce</span></td></tr>
+      <tr><td>Steal K from disk, RAM, swap or backups</td><td>Dedicated, offline laptop; full-disk encryption; K encrypted at rest and loaded only while the app runs; swap and hibernation off.</td><td><span class="badge plain">reduce</span></td></tr>
       <tr><td>Decrypt every recorded session (HELLO nonces are sent in the clear, so K is enough)</td><td>Same as above. Also true with the Basys 3 base, but K is much easier to steal from a laptop.</td><td><span class="badge plain">limitation</span></td></tr>
       <tr><td>Drive the rover with valid commands</td><td>Same as above.</td><td><span class="badge plain">limitation</span></td></tr>
       <tr><td>Watch the video</td><td>Don't save decrypted video unless asked for.</td><td><span class="badge plain">limitation</span></td></tr>
@@ -1968,7 +2188,7 @@ button.bitbtn { cursor: pointer; }
     <div><dt>Packet</dt><dd>1,320 <small>bytes</small></dd></div>
     <div><dt>Image</dt><dd>4 <small>lines / packet</small></dd></div>
     <div><dt>Per frame</dt><dd>60 <small>packets</small></dd></div>
-    <div><dt>At 30 fps</dt><dd>1,800 <small>packets/s</small></dd></div>
+    <div class="attn"><dt>At 30 fps</dt><dd>1,800 <small>packets/s</small></dd></div>
     <div><dt>GHASH</dt><dd>84 <small>blocks</small></dd></div>
     <div><dt>Command</dt><dd>44 <small>bytes</small></dd></div>
   </dl>
@@ -2090,7 +2310,7 @@ button.bitbtn { cursor: pointer; }
     <span class="muted" id="pcbHint" aria-live="polite"></span>
   </div>
   <div class="legend">
-    <span class="badge warn">power</span> <span class="badge" style="color:var(--data)">logic / trusted</span> <span class="badge bad">untrusted (radio)</span> <span class="badge" style="color:var(--ctrl)">motor</span> <span class="badge ok">your addition</span>
+    <span class="badge" style="color:var(--key)">power</span> <span class="badge" style="color:var(--data)">logic / trusted</span> <span class="badge bad">untrusted (radio)</span> <span class="badge" style="color:var(--ctrl)">motor</span> <span class="badge ok">your addition</span>
   </div>
   <div class="pcb-wrap">
     <svg id="pcbSvg" viewBox="0 0 1160 640" role="img" aria-label="Rover PCB block diagram, editable"></svg>
@@ -2178,7 +2398,7 @@ button.bitbtn { cursor: pointer; }
 
 <section>
   <div class="sec-head">
-    <h2>Problems you will face</h2>
+    <h2 class="attn">Problems you will face</h2>
   </div>
   <div class="tbl-wrap">
   <table class="map">
@@ -4930,6 +5150,7 @@ function rebuild() {
     msg.innerHTML = "Ciphertext after 11 cycles: <span class=\"mono\">" + ct + "</span>";
   }
   render();
+  if (MO) moRebuild();
 }
 
 function stopPlay() { if (timer) { clearInterval(timer); timer = null; document.getElementById("bPlay").textContent = "Play"; } }
@@ -4970,6 +5191,177 @@ document.addEventListener("keydown", function (e) {
 });
 
 rebuild();
+
+// ---------- animated block: plaintext -> ciphertext ----------
+// Replays the same sim[] the stepper uses, split into the four AES steps of each round.
+var MO = null, MO_RM = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+var MO_WHAT = {
+  pt: "The plaintext block: 16 bytes in a 4 × 4 grid, filled column by column (byte 0 top-left). Nothing has happened yet.",
+  ark0: "Round 0, AddRoundKey: every byte is XORed with the matching byte of the key itself. The core does this on the load cycle: state <= block_in ^ key.",
+  sub: "SubBytes: every byte is swapped through the S-box, a fixed 256-entry table. It is the only non-linear step. In hardware: 16 copies of aes_sbox, side by side.",
+  shift: "ShiftRows: row r rotates left by r places. Row 0 stays, row 3 moves three places. In hardware this is pure wiring, no gates at all.",
+  mix: "MixColumns: each column is multiplied by a fixed matrix in GF(2^8), so every new byte depends on all four bytes of its column. In hardware: xtime and XOR gates.",
+  ark: "AddRoundKey: XOR with this round's key, which the key schedule makes on the fly in the same clock cycle.",
+  ark10: "Round 10 skips MixColumns. After this last AddRoundKey the state is the ciphertext, ready on block_out."
+};
+var MO_OP = { pt: "Plaintext", sub: "SubBytes", shift: "ShiftRows", mix: "MixColumns", ark: "AddRoundKey" };
+function moStages() {
+  var S = [{ k: "pt", r: -1, v: sim.pt.slice(0), w: MO_WHAT.pt }, { k: "ark", r: 0, v: sim[1].R.state, key: sim.key, w: MO_WHAT.ark0 }];
+  for (var r = 1; r <= 10; r++) {
+    var C = sim[r].C;
+    S.push({ k: "sub", r: r, v: C.sb, w: MO_WHAT.sub });
+    S.push({ k: "shift", r: r, v: C.sr, w: MO_WHAT.shift });
+    if (r < 10) S.push({ k: "mix", r: r, v: C.mc, w: MO_WHAT.mix });
+    S.push({ k: "ark", r: r, v: C.rout, key: C.rknext, w: r === 10 ? MO_WHAT.ark10 : MO_WHAT.ark });
+  }
+  return S;
+}
+function moPos(i) { var r = i % 4, c = (i - r) / 4; return "translate(" + c * 110 + "%, " + r * 110 + "%)"; }
+function moBg(v, tone) { return "color-mix(in srgb, var(--" + tone + ") " + Math.round(6 + v / 255 * 42) + "%, var(--paper))"; }
+function moSet(el, v, tone) { el.textContent = h2(v); el.style.backgroundColor = moBg(v, tone || "data"); }
+function moTiles(box) {
+  var t = [];
+  box.innerHTML = "";
+  for (var i = 0; i < 16; i++) { var d = document.createElement("div"); d.className = "mo-t"; d.style.transform = moPos(i); box.appendChild(d); t.push(d); }
+  return t;
+}
+function moCancel() {
+  if (!MO) return;
+  if (MO.raf) cancelAnimationFrame(MO.raf);
+  MO.raf = 0;
+  MO.to.forEach(clearTimeout); MO.to = [];
+  // Land any half-finished animation on the current step's values.
+  var st = MO.S[MO.i];
+  if (st) for (var b = 0; b < 16; b++) { var t = MO.t[MO.at[b]]; t.className = "mo-t"; moSet(t, st.v[b]); }
+}
+function moLater(f, ms) { MO.to.push(setTimeout(f, ms)); }
+// Scramble the text of several tiles with random bytes, then land on the real values.
+function moScramble(items, ms) {
+  if (MO_RM) { items.forEach(function (it) { moSet(it.el, it.v); }); return; }
+  var t0 = performance.now(), last = 0;
+  MO.raf = requestAnimationFrame(function f(t) {
+    var all = true, tick = t - last > 50;
+    if (tick) last = t;
+    items.forEach(function (it) {
+      var e = t - t0 - it.d;
+      if (e >= ms) { if (!it.done) { it.done = true; moSet(it.el, it.v); } }
+      else { all = false; if (e >= 0 && tick) it.el.textContent = h2((Math.random() * 256) | 0); }
+    });
+    MO.raf = all ? 0 : requestAnimationFrame(f);
+  });
+}
+function moFlash(els, cls, ms) {
+  els.forEach(function (e) { e.classList.add(cls); });
+  moLater(function () { els.forEach(function (e) { e.classList.remove(cls); }); }, ms);
+}
+function moText(i) {
+  var st = MO.S[i], prev = MO.S[i - 1], last = MO.S.length - 1, h = "";
+  $("moOp").innerHTML = (st.r < 0 ? "Plaintext" : "Round " + st.r + " · " + MO_OP[st.k]) + "<small>step " + i + " of " + last + "</small>";
+  for (var b = 0; b < 16; b++) {
+    var cls = prev && prev.v[b] !== st.v[b] ? "ch" : "";
+    h += (b && b % 4 === 0 ? " " : "") + (cls ? '<span class="ch">' + h2(st.v[b]) + "</span>" : h2(st.v[b]));
+  }
+  $("moHex").innerHTML = h;
+  $("moWhat").textContent = st.w;
+  var kw = $("moKeyW");
+  kw.classList.toggle("on", st.k === "ark");
+  if (st.key) { $("moKeyLbl").textContent = st.r === 0 ? "the key" : "round key " + st.r; for (b = 0; b < 16; b++) moSet(MO.kt[b], st.key[b], "key"); }
+  var done = i === last, out = $("moOut");
+  out.className = "mo-hex" + (done ? " done" : "");
+  out.textContent = done ? hexGrouped(st.v) : "appears after round 10";
+  $("moBadge").innerHTML = done && hex(sim.key) === FIPS.key && hex(sim.pt) === FIPS.pt
+    ? (hex(st.v) === FIPS.ct ? '<span class="badge ok">matches FIPS-197 C.1</span>' : '<span class="badge bad">does not match FIPS-197</span>') : "";
+  var segs = $("moTrack").children;
+  for (b = 0; b < segs.length; b++) {
+    segs[b].classList.toggle("cur", b === i); segs[b].classList.toggle("past", b < i);
+    if (b === i) segs[b].setAttribute("aria-current", "step"); else segs[b].removeAttribute("aria-current");
+  }
+}
+function moShow(i, anim) {
+  moCancel();
+  var S = MO.S, st = S[i], b, c, r;
+  if (i < 0 || i >= S.length) return;
+  anim = anim && i === MO.i + 1 && !MO_RM;
+  MO.i = i;
+  moText(i);
+  var g = $("moGrid"), d = MO.dur;
+  if (!anim) {
+    g.classList.add("snap");
+    for (b = 0; b < 16; b++) { MO.at[b] = b; MO.t[b].style.transform = moPos(b); MO.t[b].className = "mo-t"; moSet(MO.t[b], st.v[b]); }
+    void g.offsetWidth; g.classList.remove("snap");
+    return;
+  }
+  var items = [], els = [];
+  if (st.k === "sub") {
+    for (c = 0; c < 4; c++) for (r = 0; r < 4; r++) { b = 4 * c + r; items.push({ el: MO.t[MO.at[b]], v: st.v[b], d: (c + r) * d * 0.035 }); els.push(MO.t[MO.at[b]]); }
+    moFlash(els, "f-sub", d * 0.6); moScramble(items, d * 0.35);
+  } else if (st.k === "shift") {
+    g.style.setProperty("--mt", Math.round(d * 0.5) + "ms");
+    var at = [];
+    for (c = 0; c < 4; c++) for (r = 0; r < 4; r++) {
+      var from = (c + r) % 4, t = MO.t[MO.at[4 * from + r]];
+      at[4 * c + r] = MO.at[4 * from + r];
+      t.style.transform = moPos(4 * c + r);
+      if (from < c) { t.classList.add("wrap"); els.push(t); }
+    }
+    MO.at = at;
+    moLater(function () { els.forEach(function (e) { e.classList.remove("wrap"); }); }, d * 0.5);
+  } else if (st.k === "mix") {
+    for (c = 0; c < 4; c++) (function (c) {
+      var col = [];
+      for (r = 0; r < 4; r++) { b = 4 * c + r; col.push(MO.t[MO.at[b]]); items.push({ el: MO.t[MO.at[b]], v: st.v[b], d: c * d * 0.13 }); }
+      moLater(function () { moFlash(col, "f-mix", d * 0.22); }, c * d * 0.13);
+    })(c);
+    moScramble(items, d * 0.2);
+  } else {
+    for (b = 0; b < 16; b++) { items.push({ el: MO.t[MO.at[b]], v: st.v[b], d: d * 0.2 + (b >> 2) * d * 0.03 }); els.push(MO.t[MO.at[b]]); }
+    moLater(function () { moFlash(els, "f-ark", d * 0.4); }, d * 0.2);
+    moScramble(items, d * 0.25);
+  }
+}
+function moStop() { if (MO && MO.play) { clearTimeout(MO.play); MO.play = 0; $("moPlay").textContent = "Play"; } }
+function moTick() {
+  if (MO.i >= MO.S.length - 1) { moStop(); return; }
+  moShow(MO.i + 1, true);
+  MO.play = setTimeout(moTick, MO.dur);
+}
+function moStart() {
+  if (MO.play) return;
+  if (MO.i >= MO.S.length - 1) moShow(0, false);
+  $("moPlay").textContent = "Pause";
+  MO.play = setTimeout(moTick, 350);
+}
+function moRebuild() {
+  moStop();
+  MO.S = moStages();
+  $("moIn").textContent = hexGrouped(sim.pt); $("moKeyIn").textContent = hexGrouped(sim.key);
+  var h = "";
+  MO.S.forEach(function (st, i) {
+    h += '<button type="button" class="mo-seg k-' + st.k + (st.k === "sub" ? " rs" : "") + '" data-i="' + i + '" aria-label="Step ' + i + ": " +
+      (st.r < 0 ? "plaintext" : "round " + st.r + " " + MO_OP[st.k]) + '"></button>';
+  });
+  $("moTrack").innerHTML = h;
+  moShow(Math.min(MO.i, MO.S.length - 1), false);
+}
+(function () {
+  MO = { S: [], i: 0, at: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], t: moTiles($("moGrid")), kt: moTiles($("moKey")), to: [], raf: 0, play: 0, dur: +$("moSpeed").value };
+  moRebuild();
+  $("moPlay").onclick = function () { if (MO.play) moStop(); else moStart(); };
+  $("moStep").onclick = function () { moStop(); moShow(MO.i + 1, true); };
+  $("moBack").onclick = function () { moStop(); moShow(MO.i - 1, false); };
+  $("moRestart").onclick = function () { moStop(); moShow(0, false); };
+  $("moSpeed").onchange = function () { MO.dur = +this.value; };
+  $("moTrack").addEventListener("click", function (e) {
+    var b = e.target.closest(".mo-seg"); if (b) { moStop(); moShow(+b.getAttribute("data-i"), false); }
+  });
+  // Start playing once, the first time the panel is on screen.
+  if ("IntersectionObserver" in window && !MO_RM) {
+    var io = new IntersectionObserver(function (en) {
+      if (en[0].isIntersecting && CURRENT === "aes-core") { io.disconnect(); if (MO.i === 0) moStart(); }
+    }, { threshold: 0.5 });
+    io.observe($("morph").querySelector(".mo"));
+  }
+})();
 
 // =====================================================================
 // Shared crypto (mirrors the RTL; checked against FIPS-197 / GCM vectors)
@@ -5093,6 +5485,7 @@ function route() {
   if (h === "motion") mdEnsure();
   if (h === "chip") cmEnsure();
   if (h !== "aes-core" && timer) stopPlay();
+  if (h !== "aes-core") moStop();
   if (h !== "motion" && MD && MD.timer) mdStopPlay();
   if (changed) window.scrollTo(0, 0);
 }
@@ -5903,7 +6296,7 @@ function cmModDetail() {
   $("cmDet").innerHTML = '<div class="kind d">Core · ' + esc(CM.mod) + "</div><h3>" + esc(CM.mod) + "</h3><p>" + esc(CM_MOD[CM.mod].w) + "</p>" +
     '<dl class="facts"><dt>Placed in</dt><dd>' + CM.nsl + " slices" + (md.u[2] ? " + " + md.u[2] + " BRAM36" : "") + "</dd>" +
     "<dt>Routed nets</dt><dd>" + md.nets.toLocaleString("en-US") + "</dd>" +
-    '<dt>Critical path</dt><dd><span class="mono">' + esc(md.from_) + "</span> → <span class=\"mono\">" + esc(md.to) + "</span>, slack " + (md.wns >= 0 ? "+" : "") + md.wns.toFixed(3) + " ns (the pink line on the map)</dd></dl>" +
+    '<dt>Critical path</dt><dd><span class="mono">' + esc(md.from_) + "</span> → <span class=\"mono\">" + esc(md.to) + "</span>, slack " + (md.wns >= 0 ? "+" : "") + md.wns.toFixed(3) + " ns (the orange line on the map)</dd></dl>" +
     '<p class="muted" style="font-size:13px">Click a coloured slice or a legend entry for what that part does.</p>';
 }
 
@@ -5999,7 +6392,7 @@ function cmDraw() {
   var cv = $("cmCv"); if (!CM || !CM.cw) return;
   var ctx = cv.getContext("2d"), dpr = cv.width / CM.cw, cs = getComputedStyle(document.documentElement);
   function v(n) { return cs.getPropertyValue(n).trim(); }
-  var C = { panel: v("--panel"), rule: v("--rule"), ink: v("--ink"), muted: v("--muted"), empty: v("--cm-empty"), emptym: v("--cm-emptym"), hard: v("--cm-hard"), ctrl: v("--ctrl"), data: v("--data") };
+  var C = { panel: v("--panel"), rule: v("--rule"), ink: v("--ink"), muted: v("--muted"), empty: v("--cm-empty"), emptym: v("--cm-emptym"), hard: v("--cm-hard"), ctrl: v("--ctrl"), data: v("--data"), accent: v("--accent") };
   var G = []; for (var gi = 0; gi < 7; gi++) G.push(v("--g" + gi));
   var hideEmpty = $("cmDim").checked, s = CM.s, i, o;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -6044,7 +6437,7 @@ function cmDraw() {
   if ($("cmPath").checked && md.path.length) {
     var pts = [];
     md.path.forEach(function (q) { var t = CM.K[q[0]]; if (t) pts.push([t.x + t.w / 2, t.y + t.h / 2]); });
-    ctx.strokeStyle = C.ctrl; ctx.fillStyle = C.ctrl; ctx.lineWidth = 2 / s; ctx.lineJoin = "round"; ctx.beginPath();
+    ctx.strokeStyle = C.accent; ctx.fillStyle = C.accent; ctx.lineWidth = 2.5 / s; ctx.lineJoin = "round"; ctx.beginPath();
     pts.forEach(function (q, k) { if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); });
     ctx.stroke();
     pts.forEach(function (q) { ctx.beginPath(); ctx.arc(q[0], q[1], 3 / s, 0, 7); ctx.fill(); });
@@ -6070,7 +6463,7 @@ function cmDraw() {
   }
   if ($("cmPath").checked && md.path.length && s > 0.4) {
     var a = CM.K[md.path[0][0]], z = CM.K[md.path[md.path.length - 1][0]];
-    ctx.fillStyle = C.ctrl; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.fillStyle = C.accent; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
     if (a) ctx.fillText("start", sx(a.x + a.w) + 4, sy(a.y) - 2);
     if (z && z !== a) ctx.fillText("end", sx(z.x + z.w) + 4, sy(z.y) - 2);
   }
@@ -6270,6 +6663,115 @@ feNew(); vnRun(); thReset(); seqRender();
   var d = document.createElement("div");
   d.innerHTML = "Self-check on load: AES (FIPS-197 C.1) and AES-GCM (test cases 1–4, encrypt and decrypt) " + (ok ? '<span class="badge ok">all match</span>' : '<span class="badge bad">mismatch</span>');
   document.querySelector("footer").appendChild(d);
+})();
+// ---------- overview: camera vs. air ----------
+// The scene is drawn here; the right image is real AES-128-CTR output from aesEnc().
+var EVE = null;
+function eveScene(t, motion) {
+  var W = 80, H = 60, px = new Uint8ClampedArray(W * H), x, y, v;
+  for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+    var hill = 36 + 5 * Math.sin(x / 9) + 2.5 * Math.sin(x / 3.7 + 1);
+    if (y < hill) v = 205 - y * 1.6; else v = 95 + ((x * 7 + y * 13) % 19) - (y - hill) * 0.8;
+    var dx = x - 63, dy = y - 12;
+    if (dx * dx + dy * dy < 30) v = 250;
+    px[y * W + x] = v + (Math.random() * 6 - 3);
+  }
+  // a parked box
+  for (y = 40; y < 46; y++) for (x = 12; x < 20; x++) px[y * W + x] = 60;
+  if (motion) {
+    var bx = Math.round((t * 2.5) % (W + 20)) - 20;
+    for (y = 43; y < 51; y++) for (x = bx; x < bx + 14; x++) if (x >= 0 && x < W) px[y * W + x] = y < 46 ? 35 : 20;
+    for (x = bx + 2; x < bx + 14; x += 9) for (y = 51; y < 53; y++) for (var k = 0; k < 3; k++) if (x + k >= 0 && x + k < W) px[y * W + x + k] = 10;
+  }
+  return px;
+}
+function eveEnc(px, n) {
+  var out = new Uint8ClampedArray(px.length), sid = EVE.sid;
+  var cb = [0x01, sid[0], sid[1], sid[2], 0, 0, 0, 0, (n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255, 0, 0, 0, 0];
+  for (var b = 0, j = 2; b < px.length; b += 16, j++) {
+    cb[12] = (j >>> 24) & 255; cb[13] = (j >>> 16) & 255; cb[14] = (j >>> 8) & 255; cb[15] = j & 255;
+    var ks = aesEnc(EVE.key, cb);
+    for (var i = 0; i < 16 && b + i < px.length; i++) out[b + i] = px[b + i] ^ ks[i];
+  }
+  return out;
+}
+function evePaint(id, px, tint) {
+  var cv = $(id), ctx = cv.getContext("2d"), img = ctx.createImageData(80, 60), d = img.data;
+  for (var i = 0; i < px.length; i++) {
+    var v = px[i];
+    d[4 * i] = tint ? v * 0.25 : v; d[4 * i + 1] = v; d[4 * i + 2] = tint ? v * 0.5 : v; d[4 * i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+function eveStrip() {
+  var a = $("eveIn"), b = $("eveOut"), ca = a.getContext("2d"), cb = b.getContext("2d"), W = a.width, H = a.height;
+  var cData = tok("--data"), cIdle = tok("--idle"), cAcc = tok("--accent"), cMut = tok("--muted");
+  ca.clearRect(0, 0, W, H); cb.clearRect(0, 0, W, H);
+  var n = EVE.pk.length, step = W / 60;
+  for (var i = 0; i < n; i++) {
+    var p = EVE.pk[i], x = W - (n - i) * step + 2;
+    ca.fillStyle = p.v ? cData : cIdle; ca.fillRect(x, 8, step - 4, H - 12);
+    if (p.m) { ca.fillStyle = cAcc; ca.fillRect(x, 3, step - 4, 3); }
+    cb.fillStyle = cMut; cb.fillRect(x, 8, step - 4, H - 12);
+  }
+}
+function eveTick() {
+  if (CURRENT !== "overview" || !EVE.vis || EVE.paused || document.hidden) return;
+  EVE.t++; EVE.ctr++;
+  var px = eveScene(EVE.t, EVE.motion);
+  evePaint("eveCam", px, false);
+  evePaint("eveAir", eveEnc(px, EVE.ctr), true);
+  for (var k = 0; k < 3; k++) {
+    EVE.pk.push({ v: Math.random() < 0.72, m: EVE.motion });
+    if (EVE.pk.length > 60) EVE.pk.shift();
+  }
+  eveStrip();
+  $("eveCtr").textContent = "counter " + EVE.ctr;
+}
+(function () {
+  var key = [], sid = [];
+  for (var i = 0; i < 16; i++) key.push((Math.random() * 256) | 0);
+  for (i = 0; i < 3; i++) sid.push((Math.random() * 256) | 0);
+  EVE = { key: key, sid: sid, t: 0, ctr: 0, motion: true, paused: false, vis: true, pk: [] };
+  for (i = 0; i < 60; i++) EVE.pk.push({ v: Math.random() < 0.72, m: true });
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) EVE.paused = true;
+  $("evePause").textContent = EVE.paused ? "Play" : "Pause";
+  // first frame, so a paused or reduced-motion view still shows something
+  var px = eveScene(0, true); evePaint("eveCam", px, false); evePaint("eveAir", eveEnc(px, 0), true); eveStrip();
+  $("eveMove").onclick = function () {
+    EVE.motion = !EVE.motion;
+    this.setAttribute("aria-pressed", EVE.motion ? "true" : "false");
+    this.textContent = "Motion: " + (EVE.motion ? "on" : "off");
+  };
+  $("evePause").onclick = function () { EVE.paused = !EVE.paused; this.textContent = EVE.paused ? "Play" : "Pause"; };
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (en) { EVE.vis = en[0].isIntersecting; }).observe($("ovEve"));
+  }
+  setInterval(eveTick, 250);
+})();
+
+// ---------- colour theme: auto (follows the OS) / light / dark, remembered ----------
+(function () {
+  var KEY = "rover-explorer-theme", modes = ["dark", "light", "auto"], label = { auto: "◐ Auto", light: "☀ Light", dark: "☾ Dark" }, m = "dark";
+  try { m = localStorage.getItem(KEY) || "dark"; } catch (e) {}
+  if (modes.indexOf(m) < 0) m = "dark";
+  function redraw() {
+    try { cmDraw(); if (MD) mdRender(); if (TH) thRender(); if (EVE) eveStrip(); } catch (e) {}
+  }
+  function apply() {
+    if (m === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", m);
+    $("themeBtn").textContent = label[m];
+    $("themeBtn").setAttribute("aria-label", "Colour theme: " + m + ". Click to change.");
+    redraw();
+  }
+  $("themeBtn").onclick = function () {
+    m = modes[(modes.indexOf(m) + 1) % 3];
+    try { localStorage.setItem(KEY, m); } catch (e) {}
+    apply();
+  };
+  if (window.matchMedia) { var mq = matchMedia("(prefers-color-scheme: dark)"); if (mq.addEventListener) mq.addEventListener("change", redraw); }
+  apply();
 })();
 route();
 </script>
