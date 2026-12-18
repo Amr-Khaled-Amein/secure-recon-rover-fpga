@@ -544,6 +544,162 @@ nav.tabs a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
   .view:not([hidden]), .bar span { animation: none; }
   .pk { display: none; }
 }
+
+/* GCM / IV / GHASH explainers (aes_gcm and ghash tabs) */
+.xp-box { display: grid; gap: 12px; padding: 16px; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; min-width: 0; }
+.xp-box .scroll { border: 0; }
+.xp-fig { min-width: 900px; }
+.xp-fig .xb { fill: var(--panel); stroke: var(--ink); stroke-width: 1.3; transition: fill .3s, stroke .3s, stroke-width .3s; }
+.xp-fig .xb.aes { fill: var(--band); }
+.xp-fig .xb.k { stroke: var(--key); }
+.xp-fig .xb.c { stroke: var(--ctrl); }
+.xp-fig .xb.d, .xp-fig .xb.gh { stroke: var(--data); }
+.xp-fig .xb.p { stroke: var(--muted); stroke-dasharray: 3 3; }
+.xp-fig .xb.hd { fill: var(--band); stroke: var(--rule); }
+.xp-fig .xb.tg { stroke: var(--key); stroke-width: 2; }
+.xp-fig .xo { stroke: var(--ink); stroke-width: 1.3; fill: none; }
+.xp-fig .xw { fill: none; stroke-width: 2; stroke: var(--idle); transition: stroke .3s, opacity .3s; }
+.xp-fig .xw.dash { stroke-dasharray: 5 4; }
+.xp-fig [data-s] { transition: opacity .35s; }
+.xp-fig [data-s].fut { opacity: .16; }
+.xp-fig .xw.past.d, .xp-fig .xw.lit.d { stroke: var(--data); }
+.xp-fig .xw.past.k, .xp-fig .xw.lit.k { stroke: var(--key); }
+.xp-fig .xw.past.c, .xp-fig .xw.lit.c { stroke: var(--ctrl); }
+.xp-fig .xw.lit { stroke-width: 3; stroke-dasharray: 7 5; animation: march .8s linear infinite; }
+.xp-fig g.lit .xb { stroke-width: 2.6; fill: var(--data-soft); }
+.xp-fig g.lit .xb.k, .xp-fig g.lit .xb.tg { fill: var(--key-soft); }
+.xp-fig g.lit .xb.c { fill: var(--ctrl-soft); }
+.xp-cap { font-size: 14px; min-height: 3.2em; max-width: 90ch; }
+.xp-cap b { font-family: var(--f-mono); font-size: 13px; }
+
+/* IV builder */
+.xp-iv { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; max-width: 900px; }
+.xp-iv .c { display: grid; place-items: center; gap: 0; padding: 6px 0 4px; border-radius: 3px; border: 1px solid var(--rule); font: 600 13px var(--f-mono); background: var(--panel); transition: background-color .25s, border-color .25s, transform .25s; }
+.xp-iv .c small { font: 400 9.5px var(--f-mono); color: var(--muted); }
+.xp-iv .c.f-dir { border-color: var(--accent); background: var(--accent-soft); }
+.xp-iv .c.f-sid { border-color: var(--key); background: var(--key-soft); }
+.xp-iv .c.f-ctr { border-color: var(--data); background: var(--data-soft); }
+.xp-iv .c.f-non { border-color: var(--ctrl); background: var(--ctrl-soft); }
+.xp-iv .c.f-blk { border-style: dashed; border-color: var(--ink); }
+.xp-iv .c.f-zero { color: var(--muted); }
+.xp-iv .c.bump { transform: translateY(-4px); border-width: 2px; }
+.xp-ivkey { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; max-width: 900px; font: 600 10.5px/1.3 var(--f-mono); color: var(--muted); letter-spacing: .03em; }
+.xp-ivkey span { border-top: 2px solid; padding-top: 4px; text-align: center; }
+.xp-ticks { display: grid; grid-template-columns: repeat(42, minmax(0, 1fr)); gap: 2px; max-width: 900px; }
+.xp-ticks span { height: 22px; border-radius: 2px; background: var(--rule); transition: background-color .15s; }
+.xp-ticks span.j0 { background: var(--ctrl-soft); outline: 1px solid var(--ctrl); outline-offset: -1px; }
+.xp-ticks span.done { background: var(--data); opacity: .55; }
+.xp-ticks span.j0.done { background: var(--ctrl); }
+.xp-ticks span.cur { background: var(--accent); opacity: 1; }
+.xp-pkts { display: flex; flex-wrap: wrap; gap: 4px; min-height: 26px; }
+.xp-pkts span { font: 600 11px var(--f-mono); padding: 4px 7px; border-radius: 2px; border: 1px solid var(--data); color: var(--data); background: var(--data-soft); animation: xp-pop .3s ease-out; }
+.xp-pkts span.cur { border-color: var(--accent); color: var(--ink); background: var(--accent-soft); }
+.xp-pkts span.old { border-color: var(--rule); color: var(--muted); background: transparent; }
+@keyframes xp-pop { from { transform: scale(.6); opacity: 0; } }
+
+/* IV reuse canvases */
+.xp-re { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.xp-re figure { margin: 0; display: grid; gap: 6px; min-width: 0; align-content: start; }
+.xp-re canvas { width: 100%; height: auto; aspect-ratio: 4 / 3; image-rendering: pixelated; border: 1px solid var(--rule); border-radius: 3px; background: #000; }
+.xp-re figcaption { font-size: 12.5px; color: var(--muted); }
+.xp-re .xp-re-x canvas { border: 2px solid var(--accent); }
+@media (max-width: 860px) { .xp-re { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* packet timeline */
+.xp-tl-wrap { display: grid; gap: 6px; }
+.xp-tl { width: 100%; height: 74px; display: block; background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; }
+.xp-tl .ln { font: 10px var(--f-mono); fill: var(--muted); }
+.xp-tl .ph { stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+
+/* GHASH chain */
+.xp-chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; }
+.xp-chain .b { display: grid; gap: 2px; padding: 7px 9px; border-radius: 3px; border: 1px solid var(--rule); background: var(--panel); min-width: 92px; transition: background-color .3s, border-color .3s, opacity .3s, transform .3s; }
+.xp-chain .b b { font: 600 12px var(--f-mono); }
+.xp-chain .b small { font: 10.5px var(--f-mono); color: var(--muted); }
+.xp-chain .b.aad { background: var(--band); }
+.xp-chain .b.len { border-color: var(--ctrl); }
+.xp-chain .b.ct { border-color: var(--data); }
+.xp-chain .b.done { opacity: .5; }
+.xp-chain .b.cur { background: var(--accent-soft); border-color: var(--accent); transform: translateY(-3px); opacity: 1; }
+.xp-chain .b.flip small.hx { color: var(--bad); }
+.xp-poly { font: 600 15px/1.9 var(--f-mono); padding: 10px 12px; border-radius: 3px; background: var(--paper); border: 1px solid var(--rule); min-height: 3.4em; overflow-wrap: anywhere; }
+.xp-poly .t { display: inline-block; padding: 0 4px; border-radius: 2px; transition: background-color .3s; }
+.xp-poly .t.new { background: var(--accent-soft); animation: xp-pop .35s ease-out; }
+.xp-poly sup { font-size: .72em; color: var(--data); }
+.xp-poly .op { color: var(--muted); }
+.kv dd.bad { color: var(--bad); }
+.kv dd.ok { color: var(--ok); }
+
+/* 4-bit toy */
+.xp-bits { display: inline-flex; gap: 3px; }
+.xp-bits button { width: 30px; height: 30px; border-radius: 3px; border: 1px solid var(--rule); background: var(--paper); font: 600 13px var(--f-mono); color: var(--ink); cursor: pointer; }
+.xp-bits button.one { background: var(--data-soft); border-color: var(--data); }
+.xp-bits button:focus-visible { outline: 2px solid var(--data); outline-offset: 2px; }
+.xp-toy td { font-family: var(--f-mono); font-size: 13px; }
+.xp-toy tr.hid { display: none; }
+.xp-toy tr.cur td { background: var(--accent-soft); }
+.xp-toy .of { color: var(--bad); }
+.xp-toy .add { color: var(--data); font-weight: 600; }
+
+/* 44-block map */
+.xp-blks { display: grid; grid-template-columns: repeat(22, minmax(0, 1fr)); gap: 3px; max-width: 900px; }
+.xp-blks span { position: relative; height: 30px; border-radius: 2px; overflow: hidden; border: 1px solid var(--rule); cursor: default; animation: xp-fill .45s ease-out both; }
+.xp-blks span i { position: absolute; inset: 0 auto 0 0; display: block; }
+.xp-blks span.aad i { background: var(--key); }
+.xp-blks span.ct i { background: var(--data); }
+.xp-blks span.len i { background: var(--ctrl); }
+.xp-blks span.hl { outline: 2px solid var(--accent); outline-offset: 1px; }
+.xp-blks span, .xp-padkey { background: repeating-linear-gradient(45deg, var(--rule) 0 3px, transparent 3px 6px); }
+.xp-padkey { border: 1px solid var(--rule); }
+@keyframes xp-fill { from { opacity: 0; transform: scaleY(.3); } }
+@media (max-width: 760px) { .xp-blks { grid-template-columns: repeat(11, minmax(0, 1fr)); } .xp-iv .c { font-size: 10.5px; } .xp-iv .c small { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-fig .xw.lit { animation: none; stroke-dasharray: none; }
+  .xp-pkts span, .xp-poly .t.new, .xp-blks span { animation: none; }
+  .xp-iv .c, .xp-chain .b { transition: none; }
+}
+
+/* extra visuals: traffic shape, PUF race, TRNG jitter, session keys, loads */
+.vx-cv { display: block; width: 100%; height: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 3px; }
+.vx-votes { display: inline-flex; gap: 4px; }
+.vx-votes span { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 3px; border: 1px solid var(--rule); font: 600 13px var(--f-mono); animation: xp-pop .3s ease-out; }
+.vx-votes span.one { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.vx-grid { display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 3px; max-width: 900px; }
+.vx-grid span { aspect-ratio: 1; border-radius: 2px; background: var(--paper); border: 1px solid var(--rule); transition: background-color .3s; }
+.vx-grid span.one { background: var(--ink); }
+.vx-grid span.weak { box-shadow: 0 0 0 1.5px var(--bad); }
+.vx-grid span.flip { animation: vx-flip .6s ease-out; outline: 2px solid var(--accent); outline-offset: 1px; }
+@keyframes vx-flip { 30% { transform: scale(1.35); } }
+.vx-stream { display: grid; grid-template-columns: repeat(64, minmax(0, 1fr)); gap: 2px; max-width: 900px; }
+.vx-stream span { aspect-ratio: 1; border-radius: 1px; background: var(--rule); }
+.vx-stream span.one { background: var(--ink); }
+.vx-ks { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 16px; align-items: center; }
+.vx-ks-col { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--rule); border-radius: 4px; min-width: 0; transition: opacity .3s, border-color .3s; }
+.vx-ks-col.off { opacity: .3; }
+.vx-ks-col.on { border-color: var(--data); }
+.vx-ks-arrow { font: 700 18px var(--f-display); color: var(--accent); letter-spacing: .04em; }
+.vx-ks .kv dd.scr { color: var(--accent); }
+.vx-flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 40px; }
+.vx-flow .st2 { padding: 8px 10px; border-radius: 3px; border: 1px solid var(--rule); font-size: 13px; animation: xp-pop .35s ease-out both; }
+.vx-flow .st2.ok { border-color: var(--ok); background: var(--ok-soft); }
+.vx-flow .st2.bad { border-color: var(--bad); background: var(--bad-soft); }
+.vx-flow .ar { color: var(--muted); font-family: var(--f-mono); }
+@media (max-width: 760px) { .vx-ks { grid-template-columns: minmax(0, 1fr); } .vx-grid { grid-template-columns: repeat(16, minmax(0, 1fr)); } .vx-stream { grid-template-columns: repeat(32, minmax(0, 1fr)); } }
+.vx-p2blks { grid-template-columns: repeat(28, minmax(0, 1fr)); }
+.vx-slots { display: grid; gap: 6px; max-width: 900px; }
+.vx-slot { position: relative; height: 30px; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper); overflow: hidden; }
+.vx-slot .busy { position: absolute; inset: 0 auto 0 0; background: var(--data); transform-origin: left; animation: bar-grow 1s cubic-bezier(.3, 0, .2, 1) both; }
+.vx-slot b { position: absolute; left: 24%; top: 50%; transform: translateY(-50%); font: 600 12px var(--f-mono); }
+.vx-bars { display: grid; gap: 10px; max-width: 900px; }
+.vx-bar { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr) 64px; gap: 12px; align-items: center; font-size: 13.5px; }
+.vx-bar .tr { position: relative; height: 22px; border-radius: 3px; background: var(--paper); border: 1px solid var(--rule); overflow: hidden; }
+.vx-bar .tr i { position: absolute; inset: 0 auto 0 0; transition: width .7s cubic-bezier(.3, 0, .2, 1), background-color .4s; }
+.vx-bar .tr .lim { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--ink); opacity: .45; }
+.vx-bar b { font: 600 13px var(--f-mono); text-align: right; }
+.vx-bar small { display: block; color: var(--muted); font-size: 11.5px; }
+@media (max-width: 760px) { .vx-bar { grid-template-columns: minmax(0, 1fr) 56px; } .vx-bar .tr { grid-column: 1 / -1; grid-row: 2; } }
+@media (prefers-reduced-motion: reduce) { .vx-votes span, .vx-grid span.flip, .vx-flow .st2, .vx-slot .busy { animation: none; } .vx-bar .tr i { transition: none; } }
 </style>
 
 <div class="topbar">
@@ -767,6 +923,30 @@ nav.tabs a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
   </table>
   </div>
 </section>
+
+<section id="vxTraffic">
+  <div class="sec-head">
+    <h2>Constant-rate traffic: the same packets, whatever happens</h2>
+    <p class="muted">Top lane: what the rover actually sends, slot by slot. Bottom lane: what someone on the Wi-Fi sees. Turn on motion, stall the camera or drop a frame: the top lane changes, the bottom lane never does. Same size, same spacing, every time (project brief §5.9). Slowed down about 400×.</p>
+  </div>
+  <div class="demo">
+    <div class="row">
+      <button class="btn" type="button" id="vxTrMotion" aria-pressed="false">Motion in view</button>
+      <button class="btn" type="button" id="vxTrStall" aria-pressed="false">Camera stalled</button>
+      <button class="btn" type="button" id="vxTrDrop">ESP32 busy: drop 1 frame</button>
+      <button class="btn" type="button" id="vxTrPause">Pause</button>
+    </div>
+    <canvas class="vx-cv" id="vxTrCv" width="1100" height="190" aria-label="Packets inside the rover and on the air"></canvas>
+    <div class="pkt-key">
+      <span><i style="background:var(--data)"></i>video chunk</span>
+      <span><i style="background:var(--data);box-shadow:inset 0 -4px 0 var(--bad)"></i>video, motion flag set</span>
+      <span><i style="background:var(--idle)"></i>padding (type 0x07)</span>
+      <span><i style="background:var(--muted)"></i>on the air: 680 B ciphertext</span>
+    </div>
+    <dl class="kv" id="vxTrKv"></dl>
+  </div>
+</section>
+
 
 <section>
   <div class="sec-head">
@@ -1249,6 +1429,69 @@ nav.tabs a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
   </dl>
 </header>
 
+<section id="xpGhChain">
+  <div class="sec-head">
+    <h2>What GHASH computes</h2>
+    <p class="muted">GHASH makes a 128-bit fingerprint of everything that must not change: the header and the ciphertext. The whole algorithm is one line, repeated for each 16-byte block X: <b class="mono">Y ← (Y ⊕ X) · H</b>. Below it runs on real numbers (GCM test case 4: 20-byte header, 60-byte ciphertext). Watch the powers of H: every step multiplies all earlier blocks by H once more, so each block ends up with its own power. That is why the content <i>and</i> the position of every block matter.</p>
+  </div>
+  <div class="demo">
+    <div class="xp-chain" id="xpChain"></div>
+    <div class="xp-poly" id="xpPoly" aria-live="polite"></div>
+    <dl class="kv" id="xpChainKv"></dl>
+    <div class="row">
+      <button class="btn primary attn" type="button" id="xpChPlay">Play</button>
+      <button class="btn" type="button" id="xpChBack">◀ Back</button>
+      <button class="btn" type="button" id="xpChStep">Step ▶</button>
+      <button class="btn" type="button" id="xpChFlip" aria-pressed="false">Attacker flips 1 bit of C2</button>
+      <span class="where" id="xpChWhere"></span>
+    </div>
+    <div class="result" id="xpChRes"></div>
+  </div>
+</section>
+
+<section id="xpToy">
+  <div class="sec-head">
+    <h2>The multiply, on 4 bits instead of 128</h2>
+    <p class="muted">A block is read as a polynomial with 0/1 coefficients. Adding is XOR (no carries). Multiplying is shift-and-XOR, and whenever a bit falls off the top the result is reduced modulo a fixed polynomial so it stays the same width. Here the field is GF(2⁴) with modulus x⁴ + x + 1 (<span class="mono">10011</span>); GHASH does exactly the same with 128 bits and x¹²⁸ + x⁷ + x² + x + 1. Click the bits of a and b to try your own.</p>
+  </div>
+  <div class="demo">
+    <div class="row">
+      <span class="lbl">a</span><span class="xp-bits" id="xpToyA"></span>
+      <span class="lbl" style="margin-left:12px">b</span><span class="xp-bits" id="xpToyB"></span>
+      <span class="where" id="xpToyEq"></span>
+    </div>
+    <div class="tbl-wrap">
+      <table class="map xp-toy" id="xpToyT"><thead><tr><th>Step</th><th>bit of a</th><th>z (result so far)</th><th>v next = v · x</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="row">
+      <button class="btn" type="button" id="xpToyBack">◀ Back</button>
+      <button class="btn primary attn" type="button" id="xpToyStep">Step ▶</button>
+      <button class="btn" type="button" id="xpToyAll">Show all</button>
+    </div>
+    <div class="result" id="xpToyRes"></div>
+    <p class="muted" style="font-size:14px">Same three moves as <span class="mono">ghash.v</span> lines 49–50: <span class="mono">a[127]</span> is “bit of a”, <span class="mono">z ^ v</span> adds, <span class="mono">v ≫ 1 ^ R</span> is v · x with reduction. GCM numbers its bits backwards (the first bit of the block is x⁰), so “· x” is a <i>right</i> shift there, the bit that falls off is <span class="mono">v[0]</span>, and the reduction constant is <span class="mono">R = e1 00…00</span>, the x⁷ + x² + x + 1 part written backwards.</p>
+  </div>
+</section>
+
+<section id="xpBlocks">
+  <div class="sec-head">
+    <h2>The 44 GHASH blocks of one video packet</h2>
+    <p class="muted">Last blocks are padded with zeros to 16 bytes. The final length block, <span class="mono">len(AAD) ‖ len(C)</span> in bits, stops padding tricks: without it, “header + 2 zero bytes” would hash the same as the header alone. Hover a block.</p>
+  </div>
+  <div class="demo">
+    <div class="xp-blks" id="xpBlks"></div>
+    <div class="where" id="xpBlkWhere"></div>
+    <div class="pkt-key">
+      <span><i style="background:var(--key)"></i>header (AAD), 2 blocks</span>
+      <span><i style="background:var(--data)"></i>ciphertext, 41 blocks</span>
+      <span><i style="background:var(--ctrl)"></i>length block</span>
+      <span><i class="xp-padkey"></i>zero padding</span>
+    </div>
+    <p style="font-size:14px">44 steps × 128 clocks = 5,632 clocks ≈ <b>56 µs</b> at 100 MHz, against a packet slot of about 1.04 ms.</p>
+  </div>
+</section>
+
+
 <section>
   <div class="sec-head">
     <h2>The circuit</h2>
@@ -1335,6 +1578,27 @@ nav.tabs a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
     <div class="result" id="ghRes"></div>
   </div>
 </section>
+
+<section id="xpTag">
+  <div class="sec-head">
+    <h2>From GHASH to the tag, and why IV reuse breaks it</h2>
+    <p class="muted">GHASH alone is not a MAC: it is linear. Two things make the tag safe: H is secret (it comes from the key), and Y is hidden under a one-time mask, <b class="mono">tag = Y ⊕ E<sub>K</sub>(IV ‖ 1)</b>. Below, two different messages under one key (test case 4 key). Switch to the same IV and watch the mask cancel.</p>
+  </div>
+  <div class="demo">
+    <div class="row">
+      <button class="btn" type="button" id="xpTgOk" aria-pressed="true">Different IVs</button>
+      <button class="btn" type="button" id="xpTgBad" aria-pressed="false">Same IV</button>
+    </div>
+    <dl class="kv" id="xpTgKv"></dl>
+    <div class="result" id="xpTgRes"></div>
+  </div>
+  <div class="cards3">
+    <div class="note-card"><h3>H secret</h3><p>Without H nobody can compute Y for a changed packet. A guessed tag passes with probability about n / 2¹²⁸ (n = blocks).</p></div>
+    <div class="note-card"><h3>Fresh mask per IV</h3><p>E<sub>K</sub>(IV ‖ 1) is different for every IV, so tags on the air reveal nothing about H.</p></div>
+    <div class="note-card"><h3>Repeated IV</h3><p>tag₁ ⊕ tag₂ = Y₁ ⊕ Y₂: a polynomial in H with known coefficients. The attacker solves it for H and can then forge a valid tag for any packet. This is the second reason the IV rule is critical.</p></div>
+  </div>
+</section>
+
 </div>
 
 <!-- ======================================================================= -->
@@ -1352,6 +1616,190 @@ nav.tabs a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
     <div><dt>Throughput</dt><dd>~81 <small>Mbit/s</small></dd></div>
   </dl>
 </header>
+
+<section id="xpGcm">
+  <div class="sec-head">
+    <h2>GCM in one picture</h2>
+    <p class="muted">AES alone turns one 16-byte block into another. GCM is the mode that uses it on a whole packet, and gives two things at once. <b>CTR</b> (top) encrypts: AES turns counter blocks <span class="mono">IV ‖ 2</span>, <span class="mono">IV ‖ 3</span> … into a keystream that is XORed with the plaintext. <b>GHASH</b> (bottom) authenticates: it folds the header and every ciphertext block into one value Y, and Y ⊕ E<sub>K</sub>(IV ‖ 1) is the tag. Press Play, or step through it.</p>
+  </div>
+  <div class="xp-box">
+    <div class="scroll">
+<svg class="msch xp-fig" id="xpFig" viewBox="0 0 1100 336" role="img" aria-label="AES-GCM: counter mode on top, GHASH below">
+  <text class="t-lane" x="14" y="20">CTR · ENCRYPTION</text>
+  <text class="t-lane" x="14" y="300">GHASH · AUTHENTICATION</text>
+
+  <!-- H column -->
+  <g data-s="0"><rect class="xb k" x="40" y="30" width="110" height="30" rx="3"/><text class="t-val" x="95" y="50" text-anchor="middle">0¹²⁸</text></g>
+  <path data-s="0" class="xw k" d="M95,60 V84"/>
+  <g data-s="0"><rect class="xb aes" x="45" y="84" width="100" height="30" rx="3"/><text class="t-name" x="95" y="104" text-anchor="middle">AES_K</text></g>
+  <path data-s="0" class="xw k" d="M95,114 V140"/>
+  <g data-s="0"><rect class="xb k" x="55" y="140" width="80" height="26" rx="3"/><text class="t-val" x="95" y="157" text-anchor="middle">H</text></g>
+  <path data-s="2" class="xw k dash" d="M95,166 V232 H925 M185,232 V250 M385,232 V250 M575,232 V250 M765,232 V250 M925,232 V250"/>
+  <text class="t-net" x="103" y="200">H goes to every ·H step</text>
+
+  <!-- text columns -->
+  <g data-s="3"><rect class="xb c" x="235" y="30" width="130" height="30" rx="3"/><text class="t-val" x="300" y="50" text-anchor="middle">IV ‖ 00000002</text></g>
+  <path data-s="3" class="xw c" d="M300,60 V84"/>
+  <g data-s="3"><rect class="xb aes" x="250" y="84" width="100" height="30" rx="3"/><text class="t-name" x="300" y="104" text-anchor="middle">AES_K</text></g>
+  <path data-s="3" class="xw d" d="M300,114 V139"/>
+  <text data-s="3" class="t-net" x="306" y="130">keystream</text>
+  <g data-s="3"><rect class="xb p" x="190" y="138" width="60" height="24" rx="3"/><text class="t-val" x="220" y="154" text-anchor="middle">P1</text></g>
+  <path data-s="3" class="xw d" d="M250,150 H289"/>
+  <g data-s="3"><circle class="xb x" cx="300" cy="150" r="11"/><path class="xo" d="M300,141 V159 M291,150 H309"/></g>
+  <path data-s="3" class="xw d" d="M300,161 V180"/>
+  <g data-s="3"><rect class="xb d" x="270" y="180" width="60" height="24" rx="3"/><text class="t-val" x="300" y="196" text-anchor="middle">C1</text></g>
+  <path data-s="4" class="xw d" d="M300,204 V251"/>
+
+  <g data-s="5"><rect class="xb c" x="425" y="30" width="130" height="30" rx="3"/><text class="t-val" x="490" y="50" text-anchor="middle">IV ‖ 00000003</text></g>
+  <path data-s="5" class="xw c" d="M490,60 V84"/>
+  <g data-s="5"><rect class="xb aes" x="440" y="84" width="100" height="30" rx="3"/><text class="t-name" x="490" y="104" text-anchor="middle">AES_K</text></g>
+  <path data-s="5" class="xw d" d="M490,114 V139"/>
+  <g data-s="5"><rect class="xb p" x="380" y="138" width="60" height="24" rx="3"/><text class="t-val" x="410" y="154" text-anchor="middle">P2</text></g>
+  <path data-s="5" class="xw d" d="M440,150 H479"/>
+  <g data-s="5"><circle class="xb x" cx="490" cy="150" r="11"/><path class="xo" d="M490,141 V159 M481,150 H499"/></g>
+  <path data-s="5" class="xw d" d="M490,161 V180"/>
+  <g data-s="5"><rect class="xb d" x="460" y="180" width="60" height="24" rx="3"/><text class="t-val" x="490" y="196" text-anchor="middle">C2</text></g>
+  <path data-s="6" class="xw d" d="M490,204 V251"/>
+
+  <g data-s="7"><rect class="xb c" x="615" y="30" width="130" height="30" rx="3"/><text class="t-val" x="680" y="50" text-anchor="middle">IV ‖ 00000004</text></g>
+  <path data-s="7" class="xw c" d="M680,60 V84"/>
+  <g data-s="7"><rect class="xb aes" x="630" y="84" width="100" height="30" rx="3"/><text class="t-name" x="680" y="104" text-anchor="middle">AES_K</text></g>
+  <path data-s="7" class="xw d" d="M680,114 V139"/>
+  <g data-s="7"><rect class="xb p" x="570" y="138" width="60" height="24" rx="3"/><text class="t-val" x="600" y="154" text-anchor="middle">P3</text></g>
+  <path data-s="7" class="xw d" d="M630,150 H669"/>
+  <g data-s="7"><circle class="xb x" cx="680" cy="150" r="11"/><path class="xo" d="M680,141 V159 M671,150 H689"/></g>
+  <path data-s="7" class="xw d" d="M680,161 V180"/>
+  <g data-s="7"><rect class="xb d" x="650" y="180" width="60" height="24" rx="3"/><text class="t-val" x="680" y="196" text-anchor="middle">C3</text></g>
+  <path data-s="8" class="xw d" d="M680,204 V251"/>
+  <text class="t-net" x="745" y="104">… one column per 16 bytes</text>
+
+  <!-- J0 column -->
+  <g data-s="1"><rect class="xb c" x="920" y="30" width="130" height="30" rx="3"/><text class="t-val" x="985" y="50" text-anchor="middle">IV ‖ 00000001</text></g>
+  <path data-s="1" class="xw c" d="M985,60 V84"/>
+  <g data-s="1"><rect class="xb aes" x="935" y="84" width="100" height="30" rx="3"/><text class="t-name" x="985" y="104" text-anchor="middle">AES_K</text></g>
+  <path data-s="1" class="xw k" d="M985,114 V140"/>
+  <g data-s="1"><rect class="xb k" x="940" y="140" width="90" height="26" rx="3"/><text class="t-val" x="985" y="157" text-anchor="middle">E_K(J0)</text></g>
+  <text class="t-net" x="978" y="132" text-anchor="end">J0, the tag mask</text>
+  <path data-s="10" class="xw k" d="M985,166 V251"/>
+
+  <!-- GHASH chain -->
+  <g data-s="2"><rect class="xb hd" x="20" y="250" width="100" height="24" rx="3"/><text class="t-val" x="70" y="266" text-anchor="middle">header (AAD)</text></g>
+  <path data-s="2" class="xw d" d="M120,262 H160"/>
+  <g data-s="2"><rect class="xb gh" x="160" y="250" width="50" height="24" rx="3"/><text class="t-val" x="185" y="266" text-anchor="middle">·H</text></g>
+  <path data-s="2" class="xw d" d="M210,262 H289"/>
+  <text data-s="2" class="t-net" x="230" y="256">Y</text>
+  <g data-s="4"><circle class="xb x" cx="300" cy="262" r="11"/><path class="xo" d="M300,253 V271 M291,262 H309"/></g>
+  <path data-s="4" class="xw d" d="M311,262 H360"/>
+  <g data-s="4"><rect class="xb gh" x="360" y="250" width="50" height="24" rx="3"/><text class="t-val" x="385" y="266" text-anchor="middle">·H</text></g>
+  <path data-s="4" class="xw d" d="M410,262 H479"/>
+  <g data-s="6"><circle class="xb x" cx="490" cy="262" r="11"/><path class="xo" d="M490,253 V271 M481,262 H499"/></g>
+  <path data-s="6" class="xw d" d="M501,262 H550"/>
+  <g data-s="6"><rect class="xb gh" x="550" y="250" width="50" height="24" rx="3"/><text class="t-val" x="575" y="266" text-anchor="middle">·H</text></g>
+  <path data-s="6" class="xw d" d="M600,262 H669"/>
+  <g data-s="8"><circle class="xb x" cx="680" cy="262" r="11"/><path class="xo" d="M680,253 V271 M671,262 H689"/></g>
+  <path data-s="8" class="xw d" d="M691,262 H740"/>
+  <g data-s="8"><rect class="xb gh" x="740" y="250" width="50" height="24" rx="3"/><text class="t-val" x="765" y="266" text-anchor="middle">·H</text></g>
+  <path data-s="8" class="xw d" d="M790,262 H839"/>
+  <g data-s="9"><rect class="xb hd" x="805" y="180" width="90" height="24" rx="3"/><text class="t-val" x="850" y="196" text-anchor="middle">lengths</text></g>
+  <path data-s="9" class="xw d" d="M850,204 V251"/>
+  <g data-s="9"><circle class="xb x" cx="850" cy="262" r="11"/><path class="xo" d="M850,253 V271 M841,262 H859"/></g>
+  <path data-s="9" class="xw d" d="M861,262 H900"/>
+  <g data-s="9"><rect class="xb gh" x="900" y="250" width="50" height="24" rx="3"/><text class="t-val" x="925" y="266" text-anchor="middle">·H</text></g>
+  <path data-s="9" class="xw d" d="M950,262 H974"/>
+  <g data-s="10"><circle class="xb x" cx="985" cy="262" r="11"/><path class="xo" d="M985,253 V271 M976,262 H994"/></g>
+  <path data-s="10" class="xw d" d="M985,273 V292"/>
+  <g data-s="10"><rect class="xb tg" x="945" y="292" width="80" height="28" rx="3"/><text class="t-name" x="985" y="311" text-anchor="middle">tag</text></g>
+  <text class="t-net" x="20" y="324">C1, C2, C3 go on air. The header is sent in clear but is inside the tag. The tag lets the receiver detect any change.</text>
+</svg>
+    </div>
+    <div class="xp-cap" id="xpFigCap" aria-live="polite"></div>
+    <div class="mo-ctl">
+      <button class="btn primary attn" type="button" id="xpFigPlay">Play</button>
+      <button class="btn" type="button" id="xpFigBack">◀ Back</button>
+      <button class="btn" type="button" id="xpFigStep">Step ▶</button>
+      <button class="btn" type="button" id="xpFigRestart">Restart</button>
+      <div class="mo-track" id="xpFigTrack" style="flex:1 1 240px"></div>
+    </div>
+  </div>
+  <div class="cards3">
+    <div class="note-card"><h3>Header (18 B)</h3><p>Not encrypted: the receiver needs it to rebuild the IV. It goes into GHASH as AAD, so changing one bit of it breaks the tag.</p></div>
+    <div class="note-card"><h3>Inner header + payload</h3><p>Encrypted (CTR) <i>and</i> authenticated (GHASH runs over the ciphertext). Type, flags and the real frame / chunk numbers live here.</p></div>
+    <div class="note-card"><h3>Tag (16 B)</h3><p>The receiver recomputes it and compares it with <span class="mono">tag_in</span>. One flipped bit anywhere and the packet is dropped before anything is used.</p></div>
+  </div>
+</section>
+
+<section id="xpIvSec">
+  <div class="sec-head">
+    <h2>The IV, field by field</h2>
+    <p class="muted">The 96-bit IV is not secret: the receiver rebuilds it from the clear header. The AES core never sees the IV alone. It always gets <span class="mono">IV ‖ a 32-bit block counter</span>, so a packet's IV stays fixed and only the last 4 bytes count up, once per 16 bytes of text. Play it to see the two counters run, one inside the other.</p>
+  </div>
+  <div class="demo">
+    <div class="row">
+      <span class="lbl">Sender</span>
+      <button class="btn" type="button" data-xpdir="1" aria-pressed="true">rover → base (0x01)</button>
+      <button class="btn" type="button" data-xpdir="2" aria-pressed="false">base → rover (0x02)</button>
+      <button class="btn" type="button" data-xpdir="3" aria-pressed="false">HELLO rover (0x03)</button>
+      <button class="btn" type="button" data-xpdir="4" aria-pressed="false">HELLO base (0x04)</button>
+    </div>
+    <div class="xp-iv" id="xpIv" aria-label="AES input block: IV and block counter"></div>
+    <div class="xp-ivkey" id="xpIvKey"></div>
+    <div class="row">
+      <button class="btn primary attn" type="button" id="xpIvPlay">Play</button>
+      <button class="btn" type="button" id="xpIvBlk">Next block</button>
+      <button class="btn" type="button" id="xpIvPkt">Next packet</button>
+      <button class="btn" type="button" id="xpIvSess">New session (reboot / HELLO)</button>
+      <span class="where" id="xpIvWhere"></span>
+    </div>
+    <div>
+      <div class="lbl" style="margin-bottom:6px">Inside this packet: one AES call per tick. J0 (block 1) makes the tag mask; blocks 2–42 make keystream for the 41 text blocks.</div>
+      <div class="xp-ticks" id="xpIvTicks"></div>
+    </div>
+    <div>
+      <div class="lbl" style="margin-bottom:6px">Packets sent in this session (packet counter in the IV)</div>
+      <div class="xp-pkts" id="xpIvPkts"></div>
+    </div>
+    <div class="result ok" id="xpIvRes"></div>
+  </div>
+  <div class="split">
+    <div class="tbl-wrap">
+      <table class="map" style="min-width:0"><thead><tr><th>IV field</th><th>Changes when</th></tr></thead><tbody>
+        <tr><td class="m">direction (byte 0)</td><td>Never within one direction. 0x01 and 0x02 keep the two directions apart under the same K<sub>s</sub>; 0x03 / 0x04 are only for HELLO under K.</td></tr>
+        <tr><td class="m">session_id (bytes 1–3)</td><td>At every new session: first 3 bytes of the fresh N<sub>rover</sub>.</td></tr>
+        <tr><td class="m">counter (bytes 4–11)</td><td>+1 every packet. Back to 0 at a new session, which also brings a new K<sub>s</sub>.</td></tr>
+        <tr><td class="m">block counter (AES input bytes 12–15)</td><td>Not part of the IV and never sent. 1 for J0, then 2 … 42 inside one 680-byte packet, then back to 1.</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card">
+      <h3>Two counters, easy to mix up</h3>
+      <p><b>Packet counter</b> (64 bits, in the IV and the header): one step per packet. It makes each packet's IV unique, and it is the replay check: a counter ≤ the last accepted one is rejected.</p>
+      <p><b>Block counter</b> (32 bits, inside <span class="mono">aes_gcm</span>, register <span class="mono">ctr</span>): one step per 16-byte block, restarts every packet. Safe because the IV in front of it is new.</p>
+      <p class="muted">At 960 packets/s the 64-bit packet counter would take about 600 million years to wrap.</p>
+    </div>
+  </div>
+</section>
+
+<section id="xpReuse">
+  <div class="sec-head">
+    <h2>Why an IV must never repeat</h2>
+    <p class="muted">Two camera frames encrypted with real AES-128-CTR (computed here). Each ciphertext alone looks like noise. An eavesdropper XORs the two. With different IVs that is still noise. With the same IV the two keystreams are identical and cancel: C1 ⊕ C2 = P1 ⊕ P2, and both pictures show through without the key.</p>
+  </div>
+  <div class="demo">
+    <div class="row">
+      <button class="btn" type="button" id="xpReOk" aria-pressed="true">Different IVs (correct)</button>
+      <button class="btn" type="button" id="xpReBad" aria-pressed="false">Same IV twice (bug)</button>
+      <span class="where" id="xpReWhere"></span>
+    </div>
+    <div class="xp-re">
+      <figure><canvas id="xpReP1" width="160" height="120"></canvas><figcaption>P1: frame 1 (never on air)</figcaption></figure>
+      <figure><canvas id="xpReP2" width="160" height="120"></canvas><figcaption>P2: frame 2 (never on air)</figcaption></figure>
+      <figure><canvas id="xpReC1" width="160" height="120"></canvas><figcaption>C1 on air</figcaption></figure>
+      <figure><canvas id="xpReC2" width="160" height="120"></canvas><figcaption>C2 on air</figcaption></figure>
+      <figure class="xp-re-x"><canvas id="xpReX" width="160" height="120"></canvas><figcaption>C1 ⊕ C2, what the eavesdropper computes</figcaption></figure>
+    </div>
+    <div class="result" id="xpReRes"></div>
+  </div>
+</section>
+
 
 <section>
   <div class="sec-head">
@@ -1500,6 +1948,33 @@ nav.tabs a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
     </div>
   </div>
 </section>
+
+<section id="xpTl">
+  <div class="sec-head">
+    <h2>One video packet, clock by clock</h2>
+    <p class="muted">When is H made, and when does the IV go into AES? Every packet starts with two AES calls: <span class="mono">0¹²⁸</span> gives H (it depends only on the key) and <span class="mono">IV ‖ 1</span> gives the tag mask. Then the header goes through GHASH alone, and each of the 41 text blocks gets one AES call on <span class="mono">IV ‖ ctr</span> followed by one GHASH step. Drag the slider or press Play.</p>
+  </div>
+  <div class="demo">
+    <div class="xp-tl-wrap">
+      <div class="lbl">Whole packet, ≈ 6.3k cycles ≈ 63 <span style="text-transform:none">µs</span> at 100 MHz · top row: aes128_core · bottom row: ghash</div>
+      <svg class="xp-tl" id="xpTlFull" viewBox="0 0 1000 74" preserveAspectRatio="none" role="img" aria-label="Timeline of one packet"></svg>
+      <div class="lbl">Zoom on the first 720 cycles</div>
+      <svg class="xp-tl" id="xpTlZoom" viewBox="0 0 1000 74" preserveAspectRatio="none" role="img" aria-label="Zoom on the first 720 cycles"></svg>
+      <div class="pkt-key">
+        <span><i style="background:var(--key)"></i>AES: H = E_K(0)</span>
+        <span><i style="background:var(--ctrl)"></i>AES: E_K(IV ‖ 1), tag mask</span>
+        <span><i style="background:var(--data)"></i>AES: keystream E_K(IV ‖ ctr)</span>
+        <span><i style="background:var(--muted)"></i>GHASH, 128 clocks each</span>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn primary attn" type="button" id="xpTlPlay">Play</button>
+      <input type="range" id="xpTlR" min="0" max="6280" value="0" step="1" style="flex:1 1 300px; accent-color:var(--data)" aria-label="Clock cycle">
+    </div>
+    <dl class="kv" id="xpTlKv"></dl>
+  </div>
+</section>
+
 </div>
 
 <!-- ======================================================================= -->
@@ -1625,6 +2100,43 @@ nav.tabs a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
   </div>
 </section>
 
+<section id="vxRace">
+  <div class="sec-head">
+    <h2>How one PUF bit is born</h2>
+    <p class="muted">Two oscillators that should be identical run for the same window; whichever counts more edges decides the bit. Manufacturing makes one slightly faster on every chip, in a different way on each chip. Noise (temperature, supply) changes the counts a little each time, so pairs with a small difference can flip. That is why the design takes a majority of 5 tries and then still needs error correction. Speed differences are exaggerated so you can see them.</p>
+  </div>
+  <div class="demo">
+    <div class="inputs">
+      <div class="field"><label for="vxRaceD">Pair difference from manufacturing: <span id="vxRaceDv"></span></label><input type="range" id="vxRaceD" min="-100" max="100" value="35"></div>
+      <div class="field"><label for="vxRaceN">Noise per measurement: <span id="vxRaceNv"></span></label><input type="range" id="vxRaceN" min="0" max="100" value="30"></div>
+    </div>
+    <div class="vx-race">
+      <canvas class="vx-cv" id="vxRaceCv" width="900" height="230" aria-label="Two ring oscillators racing"></canvas>
+    </div>
+    <div class="row">
+      <button class="btn primary attn" type="button" id="vxRaceGo">Measure the bit (5 tries)</button>
+      <span class="vx-votes" id="vxRaceVotes"></span>
+      <span class="where" id="vxRaceWhere"></span>
+    </div>
+    <div class="result" id="vxRaceRes"></div>
+  </div>
+  <div class="demo">
+    <div class="sec-head">
+      <h3>128 pairs, power-up after power-up</h3>
+      <p class="muted" style="font-size:14px">Each square is one pair on this chip: dark = 1, light = 0. The ring shows how close the pair is (thin red ring = small margin, likely to flip). Power up again: the same chip gives almost the same bits, and the few that flip are what the fuzzy extractor corrects. Another chip gives a completely different pattern: about half the bits differ.</p>
+    </div>
+    <div class="row">
+      <button class="btn primary attn" type="button" id="vxGridUp">Power up again</button>
+      <button class="btn" type="button" id="vxGridChip">Another chip</button>
+      <label class="check"><input type="checkbox" id="vxGridVote" checked> majority of 5 tries</label>
+      <span class="where" id="vxGridWhere"></span>
+    </div>
+    <div class="vx-grid" id="vxGrid"></div>
+    <dl class="kv" id="vxGridKv"></dl>
+  </div>
+</section>
+
+
 <section>
   <div class="sec-head">
     <h2>From oscillators to a key</h2>
@@ -1705,6 +2217,25 @@ nav.tabs a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
     <div><dt>APT cutoff</dt><dd>793 <small>of 1,024</small></dd></div>
   </dl>
 </header>
+
+<section id="vxJit">
+  <div class="sec-head">
+    <h2>Where the randomness comes from</h2>
+    <p class="muted">A ring oscillator's edges wander a little in time (jitter). The XOR of the oscillators is sampled by the system clock only once every 64 cycles, so the wander adds up between samples and nobody can predict which side of an edge the sample lands on. Set jitter to 0 and the samples fall into a repeating pattern: that is what the health tests (below) must catch. The real design XORs 4 oscillators; 2 are drawn.</p>
+  </div>
+  <div class="demo">
+    <div class="inputs">
+      <div class="field"><label for="vxJitS">Jitter: <span id="vxJitSv"></span></label><input type="range" id="vxJitS" min="0" max="100" value="40"></div>
+      <button class="btn" type="button" id="vxJitPause">Pause</button>
+    </div>
+    <canvas class="vx-cv" id="vxJitCv" width="1100" height="250" aria-label="Jittery oscillators sampled by the clock"></canvas>
+    <div>
+      <div class="lbl" style="margin-bottom:6px">Sampled bits, newest last (dark = 1)</div>
+      <div class="vx-stream" id="vxJitBits"></div>
+    </div>
+    <dl class="kv" id="vxJitKv"></dl>
+  </div>
+</section>
 
 <section>
   <div class="sec-head">
@@ -1857,6 +2388,34 @@ nav.tabs a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
 </svg>
   </div>
   <div class="card" id="det-session" aria-live="polite"></div>
+</section>
+
+<section id="vxKs">
+  <div class="sec-head">
+    <h2>Why recorded traffic fails after a reboot</h2>
+    <p class="muted">Every boot both sides draw fresh nonces and derive <b class="mono">K_s = AES_K(N_rover ‖ N_base)</b>; K never encrypts data itself. Record a command packet, reboot the rover, then replay it. The values are computed here with real AES-GCM under a demo K.</p>
+  </div>
+  <div class="demo">
+    <div class="vx-ks">
+      <div class="vx-ks-col">
+        <div class="lbl">Session 1 (recorded)</div>
+        <dl class="kv" id="vxKs1"></dl>
+      </div>
+      <div class="vx-ks-arrow" id="vxKsArrow">reboot →</div>
+      <div class="vx-ks-col" id="vxKs2wrap">
+        <div class="lbl">Session 2 (now)</div>
+        <dl class="kv" id="vxKs2"></dl>
+      </div>
+    </div>
+    <div class="vx-flow" id="vxKsFlow"></div>
+    <div class="row">
+      <button class="btn primary attn" type="button" id="vxKsBoot">Reboot rover</button>
+      <button class="btn" type="button" id="vxKsReplay">Replay the recorded packet</button>
+      <button class="btn" type="button" id="vxKsEdit" aria-pressed="false">Attacker rewrites session_id</button>
+      <button class="btn" type="button" id="vxKsReset">Start over</button>
+    </div>
+    <div class="result" id="vxKsRes"></div>
+  </div>
 </section>
 
 <section>
@@ -2123,6 +2682,22 @@ nav.tabs a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
   <p>If the ESP32-S3 can't keep up, step down one parameter at a time, still at a constant rate: 4-bit pixels (~10 Mbps, 20 MHz SPI is enough) → 20 or 15 fps → 160×120. No compression: variable frame sizes would break the constant-rate rule.</p>
 </section>
 
+<section id="vxLoad">
+  <div class="sec-head">
+    <h2>Load against capacity at 30 fps</h2>
+    <p class="muted">Each bar is how much of a link or core the constant 30 fps stream uses. Anything over about 80% leaves no room for the per-transaction gaps and retries. Switch to 4-bit pixels to see the first fallback.</p>
+  </div>
+  <div class="demo">
+    <div class="row">
+      <button class="btn" type="button" data-vxpix="8" aria-pressed="true">8-bit pixels (1,320 B packets)</button>
+      <button class="btn" type="button" data-vxpix="4" aria-pressed="false">4-bit pixels (680 B packets)</button>
+    </div>
+    <div class="vx-bars" id="vxLoadBars"></div>
+    <p class="muted" style="font-size:13px">Stream = 1,800 packets/s × packet size × 8 bits, the same all the time. SPI figures are raw bit rate (1 bit per SCLK). The ESP32-S3's own limit is unknown until the Phase 3 throughput test, so it is not drawn.</p>
+  </div>
+</section>
+
+
 <section>
   <div class="sec-head">
     <h2>The cost: the base is a laptop</h2>
@@ -2267,6 +2842,30 @@ nav.tabs a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
   <p>The 96-bit IV is not sent: the receiver rebuilds it from the header as <span class="mono">direction (1 B) ‖ session_id (3 B) ‖ counter (8 B)</span>, with direction 0x01 rover→base and 0x02 base→rover.</p>
 </section>
 
+<section id="vxP2">
+  <div class="sec-head">
+    <h2>The 1,320 B packet as the GCM core sees it</h2>
+    <p class="muted">84 GHASH blocks: 2 header, 81 text (each also one AES counter block), 1 length block. Below it, the time this takes against one packet slot.</p>
+  </div>
+  <div class="demo">
+    <div class="xp-blks vx-p2blks" id="vxP2Blks"></div>
+    <div class="where" id="vxP2Where"></div>
+    <div class="pkt-key">
+      <span><i style="background:var(--key)"></i>header (AAD), 2</span>
+      <span><i style="background:var(--data)"></i>text, 81</span>
+      <span><i style="background:var(--ctrl)"></i>length, 1</span>
+      <span><i class="xp-padkey"></i>zero padding</span>
+    </div>
+    <div class="vx-slots">
+      <div class="lbl">One slot at 30 fps = 556 <span style="text-transform:none">µs</span></div>
+      <div class="vx-slot"><span class="busy" style="width:21.6%"></span><b>crypto ≈ 120 µs (22%)</b></div>
+      <div class="lbl">One slot at 15 fps = 1,111 <span style="text-transform:none">µs</span></div>
+      <div class="vx-slot"><span class="busy" style="width:10.8%"></span><b>crypto ≈ 120 µs (11%)</b></div>
+    </div>
+  </div>
+</section>
+
+
 <section>
   <div class="sec-head">
     <h2>The other packets</h2>
@@ -2340,6 +2939,23 @@ nav.tabs a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--accent); }
   <div class="sec-head">
     <h2>Cmod A7 pin budget</h2>
   </div>
+<div class="budget" id="vxPins" style="margin-bottom:4px">
+  <div class="bar" role="img" aria-label="29 of 44 I/O pins used">
+    <span class="s1" style="width:31.8%" title="Camera: 14 pins"></span>
+    <span class="s3" style="width:18.2%" title="ESP32 link: 8 pins"></span>
+    <span class="s2" style="width:11.4%" title="Motor drivers: 5 pins"></span>
+    <span class="s4" style="width:4.5%" title="Servos: 2 pins"></span>
+    <span class="s5" style="width:34.1%" title="Spare: 15 pins"></span>
+  </div>
+  <div class="bar-key">
+    <span><i style="background:var(--data)"></i>camera 14</span>
+    <span><i style="background:var(--ctrl)"></i>ESP32 link 8</span>
+    <span><i style="background:var(--key)"></i>motors 5</span>
+    <span><i style="background:var(--ok)"></i>servos 2</span>
+    <span><i style="background:repeating-linear-gradient(45deg, var(--idle) 0 3px, transparent 3px 6px)"></i>spare 15</span>
+    <span><b>29 / 44 used</b></span>
+  </div>
+</div>
   <div class="tbl-wrap">
   <table class="map">
     <thead><tr><th>Group</th><th>Signals</th><th>Pins</th></tr></thead>
@@ -6774,6 +7390,829 @@ function eveTick() {
   apply();
 })();
 route();
+</script>
+<script>
+// =====================================================================
+// GCM / IV / GHASH explainers (aes_gcm and ghash tabs).
+// Uses the shared crypto above (aesEnc, gmul, gcmRun), so every number shown is real.
+(function () {
+  var RM = MO_RM;
+  function bytesHex(b) { var s = ""; for (var i = 0; i < b.length; i++) s += h2(b[i]); return s; }
+  function rnd(n) { var a = new Uint8Array(n); (window.crypto || window.msCrypto).getRandomValues(a); return Array.prototype.slice.call(a); }
+  function be(n, len) { var o = []; for (var i = len - 1; i >= 0; i--) { o[i] = n % 256; n = Math.floor(n / 256); } return o; }
+  function whenSeen(el, view, f) {
+    if (RM || !("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (en) {
+      if (en[0].isIntersecting && CURRENT === view) { io.disconnect(); f(); }
+    }, { threshold: 0.4 });
+    io.observe(el);
+  }
+
+  // ---------------------------------------------------------------
+  // 1. GCM in one picture: step through the figure
+  var FIG = { k: 0, t: 0, els: $("xpFig").querySelectorAll("[data-s]") };
+  var FIG_CAP = [
+    "Setup, once per packet: <b>H = AES_K(0¹²⁸)</b>. H is the GHASH key. It depends only on the key, never on the IV.",
+    "<b>AES_K(IV ‖ 00000001)</b>. Block counter 1 is called J0. Its output E_K(J0) is kept for the very end as the tag mask; it never touches the data.",
+    "The header (AAD) goes through GHASH only: <b>Y = (0 ⊕ header) · H</b>. Not encrypted, but from now on part of the tag. (Our 18-byte header is 2 blocks; one is drawn.)",
+    "Text block 1: AES encrypts <b>IV ‖ 00000002</b> into 16 bytes of keystream, and <b>C1 = P1 ⊕ keystream</b>. Decrypting is the same XOR, so the receiver only needs AES encryption too.",
+    "C1 goes into GHASH: <b>Y = (Y ⊕ C1) · H</b>. GHASH always runs over the ciphertext, on both sides.",
+    "Block 2: keystream from <b>IV ‖ 00000003</b>. Same IV, block counter + 1.",
+    "C2 into GHASH: <b>Y = (Y ⊕ C2) · H</b>.",
+    "Block 3: <b>IV ‖ 00000004</b>. A 680-byte video packet has 41 text blocks, so the last one is IV ‖ 0000002a (42).",
+    "C3 into GHASH.",
+    "Last GHASH step: the <b>lengths block</b>, len(AAD) ‖ len(C) in bits. It makes padding unambiguous.",
+    "<b>tag = Y ⊕ E_K(J0)</b>, sent after the ciphertext. The receiver repeats all of this and drops the packet if its own tag differs."
+  ];
+  var FIG_COL = ["var(--key)", "var(--ctrl)", "var(--muted)", "var(--data)", "var(--muted)", "var(--data)", "var(--muted)", "var(--data)", "var(--muted)", "var(--ctrl)", "var(--key)"];
+  (function () {
+    var h = "";
+    for (var i = 0; i < FIG_CAP.length; i++) h += '<button type="button" class="mo-seg" data-i="' + i + '" style="background:' + FIG_COL[i] + '" aria-label="Step ' + (i + 1) + '"></button>';
+    $("xpFigTrack").innerHTML = h;
+  })();
+  function figShow(k) {
+    FIG.k = Math.max(0, Math.min(FIG_CAP.length - 1, k));
+    for (var i = 0; i < FIG.els.length; i++) {
+      var s = +FIG.els[i].getAttribute("data-s");
+      FIG.els[i].classList.toggle("fut", s > FIG.k);
+      FIG.els[i].classList.toggle("lit", s === FIG.k);
+      FIG.els[i].classList.toggle("past", s < FIG.k);
+    }
+    $("xpFigCap").innerHTML = "<b>" + (FIG.k + 1) + " / " + FIG_CAP.length + "</b> · " + FIG_CAP[FIG.k];
+    var segs = $("xpFigTrack").children;
+    for (i = 0; i < segs.length; i++) { segs[i].classList.toggle("cur", i === FIG.k); segs[i].classList.toggle("past", i < FIG.k); }
+  }
+  function figStop() { if (FIG.t) { clearTimeout(FIG.t); FIG.t = 0; } $("xpFigPlay").textContent = "Play"; }
+  function figTick() {
+    if (FIG.k >= FIG_CAP.length - 1) { figStop(); return; }
+    figShow(FIG.k + 1); FIG.t = setTimeout(figTick, 2300);
+  }
+  function figPlay() { if (FIG.k >= FIG_CAP.length - 1) figShow(0); $("xpFigPlay").textContent = "Pause"; FIG.t = setTimeout(figTick, 1800); }
+  $("xpFigPlay").onclick = function () { if (FIG.t) figStop(); else figPlay(); };
+  $("xpFigStep").onclick = function () { figStop(); figShow(FIG.k + 1); };
+  $("xpFigBack").onclick = function () { figStop(); figShow(FIG.k - 1); };
+  $("xpFigRestart").onclick = function () { figStop(); figShow(0); };
+  $("xpFigTrack").addEventListener("click", function (e) { var b = e.target.closest(".mo-seg"); if (b) { figStop(); figShow(+b.getAttribute("data-i")); } });
+  figShow(0);
+  whenSeen($("xpFig"), "aes-gcm", function () { if (FIG.k === 0 && !FIG.t) figPlay(); });
+
+  // ---------------------------------------------------------------
+  // 2. IV builder: packet counter and block counter
+  var IV = { dir: 1, sid: rnd(3), ctrs: { 1: 0, 2: 0 }, blk: 1, nonce: rnd(8), t: 0, used: { ks: {}, k: {} }, nUsed: { ks: 0, k: 0 }, rep: 0, pk: [0], prev: null };
+  function ivBlocks() { return IV.dir === 1 ? 42 : IV.dir === 2 ? 2 : 1; }
+  function ivBytes() {
+    var b = IV.dir <= 2 ? [IV.dir].concat(IV.sid, be(IV.ctrs[IV.dir], 8)) : [IV.dir].concat(IV.nonce, [0, 0, 0]);
+    return b.concat(be(IV.blk, 4));
+  }
+  function ivMark(viewOnly) {
+    var key = IV.dir <= 2 ? "ks" : "k", s = bytesHex(ivBytes());
+    if (IV.used[key][s]) { if (!viewOnly) IV.rep++; } else { IV.used[key][s] = 1; IV.nUsed[key]++; }
+  }
+  function ivRender() {
+    var b = ivBytes(), h = "", i, cls, lab;
+    var names = IV.dir <= 2
+      ? ["dir", "sid", "sid", "sid", "ctr", "ctr", "ctr", "ctr", "ctr", "ctr", "ctr", "ctr", "blk", "blk", "blk", "blk"]
+      : ["dir", "non", "non", "non", "non", "non", "non", "non", "non", "zero", "zero", "zero", "blk", "blk", "blk", "blk"];
+    for (i = 0; i < 16; i++) {
+      cls = "c f-" + names[i];
+      if (IV.prev && IV.prev[i] !== b[i]) cls += " bump";
+      h += '<span class="' + cls + '">' + h2(b[i]) + "<small>" + i + "</small></span>";
+    }
+    $("xpIv").innerHTML = h;
+    IV.prev = b;
+    setTimeout(function () { var e = $("xpIv").querySelectorAll(".bump"); for (var j = 0; j < e.length; j++) e[j].classList.remove("bump"); }, 220);
+    var key = IV.dir <= 2
+      ? [["direction", 1, "var(--accent)"], ["session_id", 3, "var(--key)"], ["packet counter (+1 per packet)", 8, "var(--data)"], ["block counter (+1 per block)", 4, "var(--ink)"]]
+      : [["direction", 1, "var(--accent)"], [IV.dir === 3 ? "N_rover (fresh random)" : "N_base (fresh random)", 8, "var(--ctrl)"], ["zero", 3, "var(--rule)"], ["block ctr", 4, "var(--ink)"]];
+    h = "";
+    for (i = 0; i < key.length; i++) h += '<span style="grid-column:span ' + key[i][1] + ";border-color:" + key[i][2] + '">' + key[i][0] + "</span>";
+    $("xpIvKey").innerHTML = '<span style="grid-column:span 12;border-color:var(--ink);text-align:left">IV = 96 bits, rebuilt by the receiver from the header</span><span style="grid-column:span 4;border-color:var(--ink);border-top-style:dashed">added inside aes_gcm</span>' + h;
+    var n = ivBlocks(); h = "";
+    for (i = 1; i <= 42; i++) {
+      if (i > n) { h += '<span style="opacity:.15"></span>'; continue; }
+      h += '<span class="' + (i === 1 ? "j0 " : "") + (i < IV.blk ? "done" : i === IV.blk ? "cur" : "") + '" title="block counter ' + i + '"></span>';
+    }
+    $("xpIvTicks").innerHTML = h;
+    h = "";
+    var pk = IV.pk.slice(-16);
+    for (i = 0; i < pk.length; i++) h += '<span class="' + (i === pk.length - 1 ? "cur" : i < pk.length - 4 ? "old" : "") + '">' + (IV.dir <= 2 ? "#" + pk[i] : "HELLO") + "</span>";
+    $("xpIvPkts").innerHTML = h;
+    var use = IV.blk === 1 ? "J0: AES output is the tag mask E_K(J0)" : "keystream for text block " + (IV.blk - 1) + " of " + (n - 1);
+    var what = IV.dir === 1 ? "680-byte video packet: J0 + 41 text blocks" : IV.dir === 2 ? "command packet, e.g. 44 B: 10 B of text = J0 + 1 text block" : "HELLO is GMAC: no text, so only J0 is used. Its IV is new because the nonce is fresh random, never a counter";
+    $("xpIvWhere").innerHTML = (IV.dir <= 2 ? "<b>Packet " + IV.ctrs[IV.dir] + ", block counter " + IV.blk + "</b> · " : "<b>Block counter 1</b> · ") + use + '.<br><span class="muted">' + what + ".</span>";
+    var kn = IV.dir <= 2 ? "K_s (this session)" : "K (long-term)";
+    $("xpIvRes").innerHTML = "AES inputs used so far under " + kn + ": <b class=\"mono\">" + IV.nUsed[IV.dir <= 2 ? "ks" : "k"] + "</b> · repeats: <b class=\"mono\">" + IV.rep + "</b>" +
+      (IV.dir <= 2 ? ' <span class="muted">(rover → base and base → rover share K_s; the direction byte keeps them apart)</span>' : "");
+    $("xpIvBlk").disabled = n === 1;
+    var btns = document.querySelectorAll("[data-xpdir]");
+    for (i = 0; i < btns.length; i++) btns[i].setAttribute("aria-pressed", +btns[i].getAttribute("data-xpdir") === IV.dir ? "true" : "false");
+  }
+  function ivNextPacket() {
+    if (IV.dir <= 2) { IV.ctrs[IV.dir]++; IV.pk.push(IV.ctrs[IV.dir]); } else { IV.nonce = rnd(8); IV.pk.push(0); }
+    IV.blk = 1; ivMark(); ivRender();
+  }
+  function ivNextBlock() {
+    if (IV.blk >= ivBlocks()) { ivNextPacket(); return; }
+    IV.blk++; ivMark(); ivRender();
+  }
+  function ivStop() { if (IV.t) { clearTimeout(IV.t); IV.t = 0; } $("xpIvPlay").textContent = "Play"; }
+  function ivTick() {
+    var last = IV.blk >= ivBlocks();
+    ivNextBlock();
+    IV.t = setTimeout(ivTick, last || IV.blk >= ivBlocks() ? 650 : 85);
+  }
+  $("xpIvPlay").onclick = function () { if (IV.t) ivStop(); else { $("xpIvPlay").textContent = "Pause"; ivTick(); } };
+  $("xpIvBlk").onclick = function () { ivStop(); ivNextBlock(); };
+  $("xpIvPkt").onclick = function () { ivStop(); ivNextPacket(); };
+  $("xpIvSess").onclick = function () {
+    ivStop(); IV.sid = rnd(3); IV.ctrs = { 1: 0, 2: 0 }; IV.blk = 1; IV.used.ks = {}; IV.nUsed.ks = 0; IV.rep = 0; IV.pk = [0];
+    if (IV.dir > 2) IV.dir = 1;
+    ivMark(); ivRender();
+    $("xpIvWhere").innerHTML += '<br><span class="badge ok">new N_rover → new session_id, counter back to 0, and a new K_s, so the old inputs can never collide with new ones</span>';
+  };
+  document.querySelector("#xpIvSec .row").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-xpdir]"); if (!b) return;
+    ivStop(); IV.dir = +b.getAttribute("data-xpdir"); IV.blk = 1; IV.prev = null;
+    if (IV.dir > 2) { IV.nonce = rnd(8); IV.pk = [0]; } else { IV.pk = [IV.ctrs[IV.dir]]; }
+    ivMark(true); ivRender();
+  });
+  ivMark(); ivRender();
+
+  // ---------------------------------------------------------------
+  // 3. IV reuse: two frames, real AES-CTR
+  var RE = { ready: false, bad: false };
+  function reScene(n) {
+    var cv = document.createElement("canvas"); cv.width = 160; cv.height = 120;
+    var c = cv.getContext("2d"), g = c.createLinearGradient(0, 0, 0, 120);
+    if (n === 1) {
+      g.addColorStop(0, "#d8d8d8"); g.addColorStop(1, "#555"); c.fillStyle = g; c.fillRect(0, 0, 160, 120);
+      c.fillStyle = "#222"; c.beginPath(); c.moveTo(0, 92); c.lineTo(40, 70); c.lineTo(80, 86); c.lineTo(120, 62); c.lineTo(160, 80); c.lineTo(160, 120); c.lineTo(0, 120); c.fill();
+      c.fillStyle = "#fff"; c.font = "bold 34px sans-serif"; c.textAlign = "center"; c.fillText("ROVER", 80, 46);
+    } else {
+      c.fillStyle = "#1a1a1a"; c.fillRect(0, 0, 160, 120);
+      c.fillStyle = "#f0f0f0"; c.beginPath(); c.arc(116, 64, 30, 0, 7); c.fill();
+      c.fillStyle = "#9a9a9a"; c.fillRect(14, 30, 52, 64);
+      c.strokeStyle = "#fff"; c.lineWidth = 3; c.beginPath(); c.moveTo(80, 0); c.lineTo(80, 120); c.moveTo(0, 60); c.lineTo(160, 60); c.stroke();
+    }
+    var d = c.getImageData(0, 0, 160, 120).data, px = new Uint8Array(19200);
+    for (var i = 0; i < 19200; i++) px[i] = d[i * 4];
+    return px;
+  }
+  function reKs(iv) {
+    var key = hx2b(GCMV.tc4.k), ks = new Uint8Array(19200);
+    for (var b = 0; b < 1200; b++) {
+      var o = aesEnc(key, iv.concat(u32(b + 2)));
+      for (var j = 0; j < 16; j++) ks[b * 16 + j] = o[j];
+    }
+    return ks;
+  }
+  function reDraw(id, px) {
+    var c = $(id).getContext("2d"), im = c.createImageData(160, 120);
+    for (var i = 0; i < 19200; i++) { im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = px[i]; im.data[i * 4 + 3] = 255; }
+    c.putImageData(im, 0, 0);
+  }
+  function reRender() {
+    if (!RE.ready) return;
+    var ks2 = RE.bad ? RE.ksA : RE.ksB, c1 = new Uint8Array(19200), c2 = new Uint8Array(19200), x = new Uint8Array(19200);
+    for (var i = 0; i < 19200; i++) { c1[i] = RE.p1[i] ^ RE.ksA[i]; c2[i] = RE.p2[i] ^ ks2[i]; x[i] = c1[i] ^ c2[i]; }
+    reDraw("xpReC1", c1); reDraw("xpReC2", c2); reDraw("xpReX", x);
+    $("xpReOk").setAttribute("aria-pressed", RE.bad ? "false" : "true");
+    $("xpReBad").setAttribute("aria-pressed", RE.bad ? "true" : "false");
+    $("xpReWhere").innerHTML = "IV₁ = <b>" + bytesHex(RE.ivA) + "</b><br>IV₂ = <b>" + bytesHex(RE.bad ? RE.ivA : RE.ivB) + "</b>";
+    var r = $("xpReRes");
+    if (RE.bad) { r.className = "result bad"; r.innerHTML = "Same IV under the same key → same keystream → <b>C1 ⊕ C2 = P1 ⊕ P2</b>. Both frames leak, no key needed. The same repeat also lets the attacker solve for H and forge tags (ghash tab). The packet counter in the IV exists to make this impossible."; }
+    else { r.className = "result ok"; r.innerHTML = "Different IVs (packet counter 5 and 6) → independent keystreams. C1 ⊕ C2 is still noise."; }
+  }
+  function reEnsure() {
+    if (RE.ready || RE.busy) return;
+    RE.busy = true;
+    $("xpReRes").textContent = "Computing 2,400 AES blocks…";
+    setTimeout(function () {
+      var sid = [0xa3, 0x5f, 0x0c];
+      RE.ivA = [1].concat(sid, be(5, 8)); RE.ivB = [1].concat(sid, be(6, 8));
+      RE.p1 = reScene(1); RE.p2 = reScene(2);
+      reDraw("xpReP1", RE.p1); reDraw("xpReP2", RE.p2);
+      RE.ksA = reKs(RE.ivA); RE.ksB = reKs(RE.ivB);
+      RE.ready = true; RE.busy = false; reRender();
+    }, 30);
+  }
+  $("xpReOk").onclick = function () { RE.bad = false; reRender(); };
+  $("xpReBad").onclick = function () { RE.bad = true; reRender(); };
+
+  // ---------------------------------------------------------------
+  // 4. Packet timeline (cycle counts follow aes_gcm.v's state machine)
+  var TL = { segs: [], c: 0, raf: 0, last: 0, END: 6280 };
+  (function () {
+    var S = TL.segs, i, s;
+    S.push({ ln: 0, a: 0, b: 12, k: "H", col: "var(--key)" });
+    S.push({ ln: 0, a: 12, b: 24, k: "J0", col: "var(--ctrl)" });
+    S.push({ ln: 1, a: 24, b: 153, k: "A1", col: "var(--muted)" });
+    S.push({ ln: 1, a: 153, b: 282, k: "A2", col: "var(--muted)" });
+    for (i = 0; i < 41; i++) {
+      s = 282 + 143 * i;
+      S.push({ ln: 0, a: s + 1, b: s + 13, k: "T" + i, col: "var(--data)" });
+      S.push({ ln: 1, a: s + 14, b: s + 142, k: "G" + i, col: "var(--muted)" });
+    }
+    S.push({ ln: 1, a: 6145, b: 6274, k: "L", col: "var(--ctrl)" });
+  })();
+  function tlDraw(id, span) {
+    var h = "", sc = 1000 / span;
+    for (var i = 0; i < TL.segs.length; i++) {
+      var g = TL.segs[i]; if (g.a >= span) continue;
+      var w = Math.max((Math.min(g.b, span) - g.a) * sc, span > 1000 ? 1.2 : 1), y = g.ln ? 40 : 8;
+      h += '<rect x="' + (g.a * sc).toFixed(2) + '" y="' + y + '" width="' + w.toFixed(2) + '" height="24" rx="1" style="fill:' + g.col + (g.ln ? ";opacity:.55" : "") + '"/>';
+    }
+    h += '<line class="ph" x1="0" x2="0" y1="0" y2="74"/>';
+    $(id).innerHTML = h;
+  }
+  function tlState(c) {
+    var o = { st: "", aes: "idle", gh: "idle", ctr: "—", h: c >= 12, j: c >= 24 };
+    if (c < 12) { o.st = "S_H"; o.aes = "0¹²⁸ → H"; }
+    else if (c < 24) { o.st = "S_J0"; o.aes = "IV ‖ 00000001 → E_K(J0), the tag mask"; }
+    else if (c < 282) { var a = c < 153 ? 1 : 2; o.st = "S_AAD_GH"; o.gh = "header block " + a + " of 2" + (a === 2 ? " (2 bytes + 14 zero bytes)" : ""); o.ctr = "2"; }
+    else if (c < 6145) {
+      var i = Math.floor((c - 282) / 143), r = (c - 282) % 143, n = i + 2;
+      o.ctr = String(r === 0 ? n : n + 1);
+      if (r === 0) o.st = "S_TXT (block " + (i + 1) + " accepted, ctr = " + n + ")";
+      else if (r <= 13) { o.st = "S_TXT_AES"; o.aes = "IV ‖ " + hex(u32(n)) + " → keystream for text block " + (i + 1) + " of 41"; }
+      else if (r <= 141) { o.st = "S_TXT_GH"; o.gh = "ciphertext block " + (i + 1) + " of 41" + (i === 40 ? " (6 bytes + 10 zero bytes)" : ""); }
+      else o.st = "S_TXT_OUT";
+      if (r > 13) o.aes = "idle (waits for GHASH)";
+    }
+    else if (c < 6274) { o.st = "S_LEN_GH"; o.gh = "length block: len(A) ‖ len(C) = 144 ‖ 5168 bits"; o.ctr = "43"; }
+    else { o.st = "S_IDLE, done = 1"; o.ctr = "43"; }
+    return o;
+  }
+  function tlShow(c) {
+    TL.c = Math.max(0, Math.min(TL.END, Math.round(c)));
+    $("xpTlR").value = TL.c;
+    var lf = $("xpTlFull").querySelector(".ph"), lz = $("xpTlZoom").querySelector(".ph"), xf = TL.c / 6280 * 1000, xz = Math.min(TL.c, 720) / 720 * 1000;
+    lf.setAttribute("x1", xf); lf.setAttribute("x2", xf); lz.setAttribute("x1", xz); lz.setAttribute("x2", xz);
+    lz.style.opacity = TL.c > 720 ? .25 : 1;
+    var o = tlState(TL.c);
+    $("xpTlKv").innerHTML =
+      "<dt>cycle</dt><dd>" + TL.c + " (" + (TL.c / 100).toFixed(2) + " µs)</dd>" +
+      "<dt>state</dt><dd>" + o.st + "</dd>" +
+      "<dt>aes128_core</dt><dd>" + o.aes + "</dd>" +
+      "<dt>ghash</dt><dd>" + o.gh + "</dd>" +
+      "<dt>ctr register</dt><dd>" + o.ctr + (o.ctr !== "—" ? '  <span class="muted">(the next keystream block uses IV ‖ ctr)</span>' : "") + "</dd>" +
+      "<dt>H</dt><dd>" + (o.h ? "ready, held in h_r for the whole packet" : "being computed") + "</dd>" +
+      "<dt>E_K(J0)</dt><dd>" + (o.j ? "ready, held in ej0_r until the tag" : "not yet") + "</dd>" +
+      "<dt>tag</dt><dd>" + (TL.c >= 6274 ? "Y ⊕ E_K(J0), done pulses" : "not yet") + "</dd>";
+  }
+  function tlStop() { if (TL.raf) cancelAnimationFrame(TL.raf); TL.raf = 0; $("xpTlPlay").textContent = "Play"; }
+  function tlFrame(t) {
+    var dt = TL.last ? Math.min(0.05, (t - TL.last) / 1000) : 0; TL.last = t;
+    var next = TL.c + dt * (TL.c < 720 ? 160 : 900);
+    if (next >= TL.END) { tlShow(TL.END); tlStop(); return; }
+    tlShow(next); TL.c = next; TL.raf = requestAnimationFrame(tlFrame);
+  }
+  $("xpTlPlay").onclick = function () {
+    if (TL.raf) { tlStop(); return; }
+    if (TL.c >= TL.END) TL.c = 0;
+    TL.last = 0; $("xpTlPlay").textContent = "Pause"; TL.raf = requestAnimationFrame(tlFrame);
+  };
+  $("xpTlR").oninput = function () { tlStop(); tlShow(+this.value); };
+  tlDraw("xpTlFull", 6280); tlDraw("xpTlZoom", 720); tlShow(0);
+
+  // ---------------------------------------------------------------
+  // 5. GHASH chain on test case 4
+  var CH = { k: 0, t: 0, flip: false };
+  (function () {
+    var v = GCMV.tc4, key = hx2b(v.k), iv = hx2b(v.iv), aad = hx2b(v.a), ct = hx2b(v.c);
+    CH.H = aesEnc(key, zeros()); CH.EJ0 = aesEnc(key, iv.concat([0, 0, 0, 1])); CH.T = v.t;
+    var L = [0, 0, 0, 0].concat(u32(aad.length * 8), [0, 0, 0, 0], u32(ct.length * 8));
+    var ab = toBlocks(aad), cb = toBlocks(ct);
+    CH.X = ab.concat(cb, [L]);
+    CH.nm = ["A1", "A2", "C1", "C2", "C3", "C4", "L"];
+    CH.lb = ["header 1", "header 2 · 4 B + pad", "ciphertext 1", "ciphertext 2", "ciphertext 3", "ciphertext 4 · 12 B + pad", "lengths 160 ‖ 480"];
+    CH.cl = ["aad", "aad", "ct", "ct", "ct", "ct", "len"];
+    CH.Y0 = chYs(CH.X);
+  })();
+  function chYs(X) { var y = zeros(), o = [y]; for (var i = 0; i < X.length; i++) { y = gmul(y, X[i], CH.H); o.push(y); } return o; }
+  function chX() { if (!CH.flip) return CH.X; var x = CH.X.map(function (b) { return b.slice(0); }); x[3][5] ^= 0x01; return x; }
+  var CH_N = 7;
+  function chShow(k) {
+    CH.k = Math.max(0, Math.min(CH_N + 1, k));
+    var X = chX(), Y = CH.flip ? chYs(X) : CH.Y0, h = "", i, kk = Math.min(CH.k, CH_N);
+    for (i = 0; i < CH_N; i++) {
+      var cls = "b " + CH.cl[i] + (i < kk - 1 || (CH.k > CH_N && i < CH_N) ? " done" : "") + (i === kk - 1 && CH.k <= CH_N ? " cur" : "") + (CH.flip && i === 3 ? " flip" : "");
+      h += '<div class="' + cls + '"><b>' + CH.nm[i] + '</b><small>' + CH.lb[i] + '</small><small class="hx">' + bytesHex(X[i]).slice(0, 12) + "…</small></div>";
+    }
+    h += '<div class="b' + (CH.k > CH_N ? " cur" : "") + '" style="border-color:var(--key)"><b>tag</b><small>Y ⊕ E_K(J0)</small></div>';
+    $("xpChain").innerHTML = h;
+    // polynomial
+    var p = kk === 0 ? '<span class="op">Y = 0</span>' : '<span class="op">Y = </span>';
+    for (i = 1; i <= kk; i++) {
+      var e = kk - i + 1;
+      p += (i > 1 ? '<span class="op"> ⊕ </span>' : "") + '<span class="t' + (i === kk && CH.k <= CH_N ? " new" : "") + '">' + CH.nm[i - 1] + "·H" + (e > 1 ? "<sup>" + e + "</sup>" : "") + "</span>";
+    }
+    if (CH.k > CH_N) p += '<br><span class="op">tag = Y ⊕ E_K(IV ‖ 1)</span>';
+    $("xpPoly").innerHTML = p;
+    var kv = "<dt>H = E_K(0)</dt><dd>" + grp(CH.H) + "</dd>";
+    if (CH.k >= 1 && CH.k <= CH_N) {
+      var dif = CH.flip && CH.k >= 4;
+      kv += "<dt>Y before</dt><dd>" + grp(Y[CH.k - 1]) + "</dd><dt>X = " + CH.nm[CH.k - 1] + "</dt><dd" + (CH.flip && CH.k === 4 ? ' class="bad"' : "") + ">" + grp(X[CH.k - 1]) + "</dd>" +
+        "<dt>(Y ⊕ X) · H</dt><dd" + (dif ? ' class="bad"' : "") + ">" + grp(Y[CH.k]) + (dif ? "  ← differs from the original" : "") + "</dd>";
+    } else if (CH.k > CH_N) {
+      var tag = xorB(Y[CH_N], CH.EJ0);
+      kv += "<dt>Y (final)</dt><dd>" + grp(Y[CH_N]) + "</dd><dt>E_K(J0)</dt><dd>" + grp(CH.EJ0) + "</dd><dt>tag</dt><dd class=\"" + (hex(tag) === CH.T ? "ok" : "bad") + "\">" + grp(tag) + "</dd>";
+    }
+    $("xpChainKv").innerHTML = kv;
+    $("xpChWhere").innerHTML = CH.k === 0 ? "<b>Start:</b> Y = 0 (the clear pulse)." : CH.k <= CH_N ? "<b>Step " + CH.k + " of " + CH_N + ":</b> Y ← (Y ⊕ " + CH.nm[CH.k - 1] + ") · H, 128 clocks in ghash.v." : "<b>Done:</b> mask Y with E_K(J0).";
+    var r = $("xpChRes");
+    if (CH.k <= CH_N) { r.className = "result"; r.innerHTML = CH.flip ? "One bit of C2 is flipped. Everything from step 4 on comes out different." : "Each step multiplies every earlier term by H once more."; }
+    else {
+      var ok = hex(xorB(Y[CH_N], CH.EJ0)) === CH.T;
+      r.className = "result " + (ok ? "ok" : "bad");
+      r.innerHTML = ok ? 'tag = <b class="mono">' + CH.T + '</b> <span class="badge ok">matches test case 4</span>'
+        : "The receiver's tag differs from the one sent (" + CH.T.slice(0, 8) + "…): <b>packet dropped</b>. To make it match, the attacker would need H, which needs the key.";
+    }
+    $("xpChFlip").setAttribute("aria-pressed", CH.flip ? "true" : "false");
+  }
+  function chStop() { if (CH.t) { clearTimeout(CH.t); CH.t = 0; } $("xpChPlay").textContent = "Play"; }
+  function chTick() { if (CH.k >= CH_N + 1) { chStop(); return; } chShow(CH.k + 1); CH.t = setTimeout(chTick, 1500); }
+  function chPlay() { if (CH.k >= CH_N + 1) chShow(0); $("xpChPlay").textContent = "Pause"; CH.t = setTimeout(chTick, 900); }
+  $("xpChPlay").onclick = function () { if (CH.t) chStop(); else chPlay(); };
+  $("xpChStep").onclick = function () { chStop(); chShow(CH.k + 1); };
+  $("xpChBack").onclick = function () { chStop(); chShow(CH.k - 1); };
+  $("xpChFlip").onclick = function () { CH.flip = !CH.flip; chShow(CH.k); };
+  chShow(0);
+  whenSeen($("xpChain"), "ghash", function () { if (CH.k === 0 && !CH.t) chPlay(); });
+
+  // ---------------------------------------------------------------
+  // 6. 4-bit multiply
+  var TOY = { a: 11, b: 6, s: 0 };
+  function b4(v, n) { var s = v.toString(2); while (s.length < (n || 4)) s = "0" + s; return s; }
+  function poly(v) {
+    var t = [];
+    for (var i = 7; i >= 0; i--) if (v & (1 << i)) t.push(i === 0 ? "1" : i === 1 ? "x" : "x" + ["", "", "²", "³", "⁴", "⁵", "⁶", "⁷"][i]);
+    return t.length ? t.join(" + ") : "0";
+  }
+  function toyBits(id, key) {
+    var h = "", v = TOY[key];
+    for (var i = 3; i >= 0; i--) {
+      var on = (v >> i) & 1;
+      h += '<button type="button" class="' + (on ? "one" : "") + '" data-k="' + key + '" data-i="' + i + '" aria-label="' + key + " bit " + i + '">' + on + "</button>";
+    }
+    $(id).innerHTML = h;
+  }
+  function toyRender() {
+    toyBits("xpToyA", "a"); toyBits("xpToyB", "b");
+    $("xpToyEq").innerHTML = "a = <b>" + poly(TOY.a) + "</b>, b = <b>" + poly(TOY.b) + "</b>";
+    var z = 0, v = TOY.b, h = '<tr class="' + (TOY.s === 0 ? "cur" : "") + '"><td>start</td><td></td><td>0000</td><td>v = b = ' + b4(v) + "</td></tr>";
+    for (var i = 0; i < 4; i++) {
+      var bit = (TOY.a >> i) & 1, zc = z;
+      if (bit) z ^= v;
+      var nv = v << 1, cell;
+      if (nv & 16) cell = b4(nv, 5) + ' → <span class="of">overflow</span>, ⊕ 10011 → ' + b4((nv ^ 19) & 15);
+      else cell = b4(nv & 15);
+      if (i === 3) cell = '<span class="muted">not needed</span>';
+      h += '<tr class="' + (i + 1 > TOY.s ? "hid" : "") + (i + 1 === TOY.s ? " cur" : "") + '"><td>' + i + " (x" + ["⁰", "¹", "²", "³"][i] + ')</td><td>' + bit + "</td><td>" +
+        (bit ? b4(zc) + ' ⊕ ' + b4(v) + ' = <span class="add">' + b4(z) + "</span>" : b4(z) + ' <span class="muted">(unchanged)</span>') + "</td><td>" + cell + "</td></tr>";
+      v = nv & 16 ? (nv ^ 19) & 15 : nv & 15;
+    }
+    $("xpToyT").querySelector("tbody").innerHTML = h;
+    var r = $("xpToyRes");
+    if (TOY.s < 4) { r.className = "result"; r.innerHTML = "Walk through the bits of a. Where a has a 1, add the current v into z. Every step, v is multiplied by x."; }
+    else {
+      var cl = 0; for (i = 0; i < 4; i++) if ((TOY.a >> i) & 1) cl ^= TOY.b << i;
+      r.className = "result ok";
+      r.innerHTML = "a · b = <b class=\"mono\">" + b4(z) + "</b> = " + poly(z) + '<br><span class="muted">Check: the carry-less product is ' + b4(cl, 7).replace(/^0+(?=.)/, "") + " (" + poly(cl) + "); reducing it modulo x⁴ + x + 1 gives the same " + b4(z) + ".</span>";
+    }
+  }
+  $("xpToyStep").onclick = function () { TOY.s = Math.min(4, TOY.s + 1); toyRender(); };
+  $("xpToyBack").onclick = function () { TOY.s = Math.max(0, TOY.s - 1); toyRender(); };
+  $("xpToyAll").onclick = function () { TOY.s = 4; toyRender(); };
+  $("xpToy").addEventListener("click", function (e) {
+    var b = e.target.closest(".xp-bits button"); if (!b) return;
+    TOY[b.getAttribute("data-k")] ^= 1 << +b.getAttribute("data-i"); TOY.s = 0; toyRender();
+  });
+  toyRender();
+
+  // ---------------------------------------------------------------
+  // 7. The 44 GHASH blocks of a video packet
+  (function () {
+    var h = "", info = [];
+    function add(cls, fill, txt) {
+      var i = info.length; info.push(txt);
+      h += '<span class="' + cls + '" tabindex="0" data-i="' + i + '" style="animation-delay:' + (i * 22) + 'ms"><i style="width:' + (fill * 100) + '%"></i></span>';
+    }
+    add("aad", 1, "Block 1 · header bytes 0–15: magic, kind, session_id, frame_no, chunk_no, first 6 bytes of counter.");
+    add("aad", 2 / 16, "Block 2 · header bytes 16–17 (last 2 bytes of counter) + 14 zero bytes of padding.");
+    for (var c = 1; c <= 41; c++) {
+      if (c === 1) add("ct", 1, "Block 3 · ciphertext 1: the encrypted inner header (type, flags, frame_no, chunk_no) + the first 10 pixels.");
+      else if (c === 41) add("ct", 6 / 16, "Block 43 · ciphertext 41: the last 6 bytes (646 = 40 × 16 + 6) + 10 zero bytes of padding.");
+      else add("ct", 1, "Block " + (c + 2) + " · ciphertext " + c + ": 16 encrypted pixels.");
+    }
+    add("len", 1, "Block 44 · lengths: len(AAD) = 18 × 8 = 144 bits ‖ len(C) = 646 × 8 = 5,168 bits.");
+    $("xpBlks").innerHTML = h;
+    function hov(e) {
+      var s = e.target.closest("#xpBlks span"); if (!s) return;
+      var all = $("xpBlks").children; for (var j = 0; j < all.length; j++) all[j].classList.toggle("hl", all[j] === s);
+      $("xpBlkWhere").textContent = info[+s.getAttribute("data-i")];
+    }
+    $("xpBlks").addEventListener("mouseover", hov); $("xpBlks").addEventListener("focusin", hov);
+    $("xpBlkWhere").textContent = "2 header blocks + 41 ciphertext blocks + 1 length block = 44.";
+  })();
+
+  // ---------------------------------------------------------------
+  // 8. Tag mask and IV reuse, with numbers
+  var TG = { bad: false };
+  function tgRender() {
+    var key = hx2b(GCMV.tc4.k), sid = [0xa3, 0x5f, 0x0c];
+    var aad = [0x52, 0x56, 0x01].concat(sid, [0, 0, 0, 0], be(5, 8));
+    var iv1 = [1].concat(sid, be(5, 8)), iv2 = TG.bad ? iv1 : [1].concat(sid, be(6, 8));
+    var p1 = hx2b("0300000000000000000000000000000001"), p2 = hx2b("0300000000000000000000000000000002");
+    var r1 = gcmRun(key, iv1, aad, p1, false), r2 = gcmRun(key, iv2, aad, p2, false);
+    var m1 = aesEnc(key, iv1.concat([0, 0, 0, 1])), m2 = aesEnc(key, iv2.concat([0, 0, 0, 1]));
+    var y1 = xorB(r1.tag, m1), y2 = xorB(r2.tag, m2), tx = xorB(r1.tag, r2.tag), yx = xorB(y1, y2), eq = hex(tx) === hex(yx);
+    $("xpTgKv").innerHTML =
+      "<dt>IV₁</dt><dd>" + bytesHex(iv1) + "</dd><dt>IV₂</dt><dd>" + bytesHex(iv2) + "</dd>" +
+      "<dt>mask₁ = E_K(IV₁ ‖ 1)</dt><dd>" + grp(m1) + "</dd><dt>mask₂ = E_K(IV₂ ‖ 1)</dt><dd" + (TG.bad ? ' class="bad"' : "") + ">" + grp(m2) + (TG.bad ? "  ← same mask" : "") + "</dd>" +
+      "<dt>tag₁</dt><dd>" + grp(r1.tag) + "</dd><dt>tag₂</dt><dd>" + grp(r2.tag) + "</dd>" +
+      "<dt>tag₁ ⊕ tag₂ (on air)</dt><dd" + (eq ? ' class="bad"' : "") + ">" + grp(tx) + "</dd>" +
+      "<dt>Y₁ ⊕ Y₂ (secret)</dt><dd" + (eq ? ' class="bad"' : "") + ">" + grp(yx) + "</dd>";
+    var r = $("xpTgRes");
+    if (eq) { r.className = "result bad"; r.innerHTML = "The masks cancel: <b>tag₁ ⊕ tag₂ = Y₁ ⊕ Y₂</b>, a value that depends only on H and on data the attacker can see. They solve for H, and from then on can forge a valid tag for any packet under this key."; }
+    else { r.className = "result ok"; r.innerHTML = "Two different masks: tag₁ ⊕ tag₂ has nothing to do with Y₁ ⊕ Y₂, so the tags reveal nothing about H."; }
+    $("xpTgOk").setAttribute("aria-pressed", TG.bad ? "false" : "true");
+    $("xpTgBad").setAttribute("aria-pressed", TG.bad ? "true" : "false");
+  }
+  $("xpTgOk").onclick = function () { TG.bad = false; tgRender(); };
+  $("xpTgBad").onclick = function () { TG.bad = true; tgRender(); };
+  tgRender();
+
+  // ---------------------------------------------------------------
+  // tab changes: stop animations off-screen, compute the canvases lazily
+  function onRoute() {
+    if (CURRENT !== "aes-gcm") { figStop(); ivStop(); tlStop(); }
+    if (CURRENT !== "ghash") chStop();
+    if (CURRENT === "aes-gcm") reEnsure();
+  }
+  window.addEventListener("hashchange", onRoute);
+  onRoute();
+})();
+</script>
+<script>
+// =====================================================================
+// Extra visuals: traffic shape (overview), PUF race and bit grid (puf),
+// TRNG jitter (trng), session keys and replay (session), 1,320 B packet
+// blocks (packet2), link load bars (single).
+(function () {
+  var RM = MO_RM;
+  function C(n) { return tok(n); }
+  function gauss() { var u = 1 - Math.random(), v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  function rnd(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return Array.prototype.slice.call(a); }
+  function be(n, len) { var o = []; for (var i = len - 1; i >= 0; i--) { o[i] = n % 256; n = Math.floor(n / 256); } return o; }
+  function hx(b) { var s = ""; for (var i = 0; i < b.length; i++) s += h2(b[i]); return s; }
+  function sp(b) { return hx(b).replace(/(..)(?=.)/g, "$1 "); }
+  function fontOf(px, mono) { return (mono ? "600 " : "") + px + "px " + (mono ? C("--f-mono") : C("--f-body")); }
+
+  // animation loops that run only while their tab is open and they are on screen
+  var LOOPS = [];
+  function loop(el, view, step) {
+    var L = { el: el, view: view, step: step, vis: true, raf: 0, last: 0, paused: false };
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { L.vis = e[0].isIntersecting; kick(L); }).observe(el);
+    LOOPS.push(L);
+    return L;
+  }
+  function kick(L) {
+    var want = !L.paused && L.vis && CURRENT === L.view;
+    if (want && !L.raf) { L.last = 0; L.raf = requestAnimationFrame(function f(t) { var dt = L.last ? Math.min(0.05, (t - L.last) / 1000) : 0; L.last = t; L.step(dt); L.raf = L.paused || !L.vis || CURRENT !== L.view ? 0 : requestAnimationFrame(f); }); }
+  }
+  window.addEventListener("hashchange", function () { LOOPS.forEach(kick); });
+
+  // ---------------------------------------------------------------
+  // 1. Overview: constant-rate traffic
+  var TR = { slots: [], acc: 0, motion: false, stall: false, drop: 0, n: { v: 0, m: 0, p: 0 }, air: 0 };
+  var TR_W = 26, TR_RATE = 2.5;
+  function trNew() {
+    var t = TR.stall || TR.drop > 0 ? "p" : TR.motion ? "m" : "v";
+    if (TR.drop > 0) TR.drop--;
+    TR.n[t]++; TR.air++;
+    var last = TR.slots[TR.slots.length - 1];
+    TR.slots.push({ t: t, x: last ? last.x + TR_W : 1100 });
+  }
+  function trDraw() {
+    var cv = $("vxTrCv"), c = cv.getContext("2d"), i, s;
+    c.clearRect(0, 0, 1100, 190);
+    c.fillStyle = C("--muted"); c.font = fontOf(11, true);
+    c.fillText("INSIDE THE ROVER (decrypted type)", 12, 20);
+    c.fillText("ON THE AIR (what the eavesdropper sees)", 12, 112);
+    for (i = 0; i < TR.slots.length; i++) {
+      s = TR.slots[i];
+      c.fillStyle = s.t === "p" ? C("--idle") : C("--data");
+      c.fillRect(s.x, 30, TR_W - 6, 46);
+      if (s.t === "m") { c.fillStyle = C("--bad"); c.fillRect(s.x, 68, TR_W - 6, 8); }
+      c.fillStyle = C("--muted");
+      c.fillRect(s.x, 122, TR_W - 6, 46);
+      c.fillStyle = C("--rule"); c.fillRect(s.x, 176, 1, 6);
+    }
+    c.strokeStyle = C("--rule"); c.beginPath(); c.moveTo(0, 96); c.lineTo(1100, 96); c.stroke();
+    c.fillStyle = C("--muted"); c.font = fontOf(10, true);
+    c.fillText("← every packet 680 B, one every 1.04 ms (8 fps × 120 chunks)", 640, 188);
+  }
+  function trKv() {
+    var tot = TR.n.v + TR.n.m + TR.n.p || 1;
+    $("vxTrKv").innerHTML =
+      "<dt>inside</dt><dd>video " + TR.n.v + " · video + motion " + TR.n.m + " · padding " + TR.n.p + "</dd>" +
+      "<dt>on the air</dt><dd>" + TR.air + " packets · sizes: 680 B × " + TR.air + " (100%) · spacing: 1.04 ms, every time</dd>" +
+      "<dt>what leaks</dt><dd>" + (TR.air ? "nothing about motion, stalls or dropped frames" : "—") + "</dd>";
+  }
+  var trL = loop($("vxTrCv"), "overview", function (dt) {
+    TR.acc += dt * TR_RATE;
+    for (var i = 0; i < TR.slots.length; i++) TR.slots[i].x -= dt * TR_RATE * TR_W;
+    while (TR.acc >= 1) { TR.acc -= 1; trNew(); trKv(); }
+    while (TR.slots.length && TR.slots[0].x < -TR_W) TR.slots.shift();
+    trDraw();
+  });
+  (function () { for (var x = 1100 - TR_W * 40; x < 1100; x += TR_W) { TR.slots.push({ t: "v", x: x }); } trDraw(); trKv(); })();
+  $("vxTrMotion").onclick = function () { TR.motion = !TR.motion; this.setAttribute("aria-pressed", TR.motion); };
+  $("vxTrStall").onclick = function () { TR.stall = !TR.stall; this.setAttribute("aria-pressed", TR.stall); };
+  $("vxTrDrop").onclick = function () { TR.drop = 12; };
+  $("vxTrPause").onclick = function () { trL.paused = !trL.paused; this.textContent = trL.paused ? "Play" : "Pause"; kick(trL); };
+  if (RM) { trL.paused = true; $("vxTrPause").textContent = "Play"; }
+
+  // ---------------------------------------------------------------
+  // 2. PUF: one pair racing, then a 128-pair chip
+  var RC = { th: [0, 0], run: null, votes: [], cnt: [0, 0] };
+  function rcD() { return +$("vxRaceD").value / 100; }       // -1..1 → ±1% frequency difference
+  function rcN() { return +$("vxRaceN").value / 100; }       // 0..1 → σ up to 1% per measurement
+  function rcLabels() {
+    $("vxRaceDv").textContent = (rcD() >= 0 ? "A faster by " : "B faster by ") + Math.abs(rcD()).toFixed(2) + "%";
+    $("vxRaceNv").textContent = "σ = " + rcN().toFixed(2) + "%";
+  }
+  function erf(x) { var t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; }
+  function pFlip1() { var d = Math.abs(rcD()), s = rcN() * Math.SQRT2; if (s === 0) return d === 0 ? 0.5 : 0; return 0.5 * (1 - erf(d / (s * Math.SQRT2))); }
+  function pMaj(p) { var q = 0, n = 5, k; function cb(n, k) { var r = 1; for (var i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; } for (k = 3; k <= 5; k++) q += cb(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k); return q; }
+  function rcDraw() {
+    var c = $("vxRaceCv").getContext("2d"), cx = [225, 675], i;
+    c.clearRect(0, 0, 900, 230);
+    for (i = 0; i < 2; i++) {
+      c.strokeStyle = C("--rule"); c.lineWidth = 10; c.beginPath(); c.arc(cx[i], 108, 68, 0, 7); c.stroke();
+      var a = RC.th[i] - Math.PI / 2;
+      c.strokeStyle = i ? C("--ctrl") : C("--data"); c.lineWidth = 10; c.lineCap = "round";
+      c.beginPath(); c.arc(cx[i], 108, 68, a - 0.9, a); c.stroke();
+      c.fillStyle = c.strokeStyle; c.beginPath(); c.arc(cx[i] + 68 * Math.cos(a), 108 + 68 * Math.sin(a), 9, 0, 7); c.fill();
+      c.fillStyle = C("--ink"); c.textAlign = "center"; c.font = fontOf(13, true);
+      c.fillText(i ? "RO B" : "RO A", cx[i], 92);
+      c.font = fontOf(22, true); c.fillText(String(Math.round(RC.cnt[i])), cx[i], 122);
+      c.font = fontOf(10, true); c.fillStyle = C("--muted"); c.fillText("edges counted", cx[i], 140);
+    }
+    c.textAlign = "center"; c.fillStyle = C("--ink"); c.font = fontOf(14, true);
+    var mid = RC.run ? (RC.run.t >= RC.run.T ? (RC.cnt[0] > RC.cnt[1] ? "A > B → 1" : "A ≤ B → 0") : "counting…") : "A > B ?";
+    c.fillText(mid, 450, 112);
+    c.font = fontOf(10, true); c.fillStyle = C("--muted");
+    c.fillText(RC.run ? "try " + (RC.votes.length + (RC.run.t >= RC.run.T ? 0 : 1)) + " of 5 · window = 4,096 clocks" : "same circuit, same placement", 450, 132);
+    c.textAlign = "start";
+  }
+  var rcL = loop($("vxRaceCv"), "puf", function (dt) {
+    var base = 3.2, d = rcD() / 100;
+    if (!RC.run) { RC.th[0] += dt * base * (1 + d * 15); RC.th[1] += dt * base * (1 - d * 15); rcDraw(); return; }
+    var r = RC.run;
+    if (r.t < r.T) {
+      r.t = Math.min(r.T, r.t + dt);
+      RC.th[0] += dt * base * (1 + r.fa * 15); RC.th[1] += dt * base * (1 + r.fb * 15);
+      RC.cnt[0] = r.ca * r.t / r.T; RC.cnt[1] = r.cb * r.t / r.T;
+      if (r.t >= r.T) { RC.cnt[0] = r.ca; RC.cnt[1] = r.cb; RC.votes.push(r.ca > r.cb ? 1 : 0); rcVotes(); r.wait = 0.6; }
+    } else if ((r.wait -= dt) <= 0) {
+      if (RC.votes.length < 5) rcTry(); else { RC.run = null; rcDone(); }
+    }
+    rcDraw();
+  });
+  function rcTry() {
+    var d = rcD() / 100, n = rcN() / 100, fa = d / 2 + gauss() * n, fb = -d / 2 + gauss() * n;
+    RC.run = { t: 0, T: RM ? 0.01 : 1.4, fa: fa, fb: fb, ca: Math.round(2000 * (1 + fa)), cb: Math.round(2000 * (1 + fb)) };
+    RC.cnt = [0, 0];
+  }
+  function rcVotes() {
+    var h = ""; for (var i = 0; i < RC.votes.length; i++) h += '<span class="' + (RC.votes[i] ? "one" : "") + '">' + RC.votes[i] + "</span>";
+    $("vxRaceVotes").innerHTML = h;
+  }
+  function rcDone() {
+    var ones = RC.votes.reduce(function (a, b) { return a + b; }, 0), bit = ones >= 3 ? 1 : 0, p = pFlip1(), pm = pMaj(p);
+    var exp = rcD() > 0 ? 1 : rcD() < 0 ? 0 : null;
+    $("vxRaceWhere").innerHTML = "<b>bit = " + bit + "</b> (" + (bit ? ones : 5 - ones) + " of 5 tries agree)";
+    var r = $("vxRaceRes"), pct = function (x) { return x < 0.0005 ? "< 0.05%" : (x * 100).toFixed(x < 0.1 ? 2 : 1) + "%"; };
+    r.className = "result " + (pm < 0.01 ? "ok" : "bad");
+    r.innerHTML = "One try comes out wrong " + pct(p) + " of the time; after the majority of 5 the bit still flips on about <b>" + pct(pm) + "</b> of power-ups. " +
+      (exp === null ? "With no difference at all the bit is a coin toss on every power-up: useless as a key bit." : pm < 0.01 ? "A stable bit." : "An unstable bit: the fuzzy extractor has to correct it.");
+  }
+  $("vxRaceGo").onclick = function () { RC.votes = []; rcVotes(); $("vxRaceWhere").textContent = ""; $("vxRaceRes").className = "result"; $("vxRaceRes").textContent = "Measuring…"; rcTry(); kick(rcL); if (RM || !rcL.raf) { while (RC.votes.length < 5) { var r = RC.run; RC.cnt = [r.ca, r.cb]; RC.votes.push(r.ca > r.cb ? 1 : 0); if (RC.votes.length < 5) rcTry(); } RC.run = null; rcVotes(); rcDone(); rcDraw(); } };
+  $("vxRaceD").oninput = $("vxRaceN").oninput = function () { rcLabels(); };
+  rcLabels(); rcDraw();
+
+  var GR = { d: [], ref: null, cur: null, prevChipRef: null, ups: 0, sn: 0.22 };
+  function grChip() { GR.prevChipRef = GR.ref; GR.d = []; for (var i = 0; i < 128; i++) GR.d.push(gauss()); GR.ref = null; GR.ups = 0; grUp(); }
+  function grMeasure() {
+    var v = $("vxGridVote").checked, o = [];
+    for (var i = 0; i < 128; i++) {
+      var k = v ? 5 : 1, ones = 0;
+      for (var j = 0; j < k; j++) if (GR.d[i] + gauss() * GR.sn > 0) ones++;
+      o.push(ones * 2 > k ? 1 : 0);
+    }
+    return o;
+  }
+  function grUp() {
+    var prev = GR.cur; GR.cur = grMeasure(); GR.ups++;
+    if (!GR.ref) GR.ref = GR.cur.slice(0);
+    var h = "", fl = 0, i, hdChip = 0;
+    for (i = 0; i < 128; i++) {
+      var f = GR.cur[i] !== GR.ref[i]; if (f) fl++;
+      if (GR.prevChipRef && GR.cur[i] !== GR.prevChipRef[i]) hdChip++;
+      h += '<span class="' + (GR.cur[i] ? "one" : "") + (Math.abs(GR.d[i]) < 0.3 ? " weak" : "") + (prev && prev[i] !== GR.cur[i] && GR.ups > 1 ? " flip" : "") + '" title="pair ' + i + '"></span>';
+    }
+    $("vxGrid").innerHTML = h;
+    $("vxGridWhere").innerHTML = "<b>Power-up " + GR.ups + "</b>" + (GR.ups === 1 ? " (enrollment: this is the reference)" : "");
+    $("vxGridKv").innerHTML =
+      "<dt>differ from enrollment</dt><dd>" + fl + " / 128 (" + (fl / 1.28).toFixed(1) + "%)" + (GR.ups > 1 ? " ← intra-chip distance, corrected by the fuzzy extractor" : "") + "</dd>" +
+      "<dt>weak pairs (red ring)</dt><dd>" + GR.d.filter(function (x) { return Math.abs(x) < 0.3; }).length + " / 128</dd>" +
+      (GR.prevChipRef ? "<dt>differ from the previous chip</dt><dd>" + hdChip + " / 128 (" + (hdChip / 1.28).toFixed(1) + "%) ← inter-chip distance, ideally 50%</dd>" : "");
+  }
+  $("vxGridUp").onclick = grUp; $("vxGridChip").onclick = grChip;
+  $("vxGridVote").onchange = function () { GR.ref = null; GR.ups = 0; grUp(); };
+  grChip();
+
+  // ---------------------------------------------------------------
+  // 3. TRNG jitter
+  var JT = { t: 0, ro: [{ hp: 0.5, e: [], base: 0, next: 0 }, { hp: 0.625, e: [], base: 0, next: 0.11 }], Ts: 7.5, nextS: 7.5, bits: [], samp: [], WIN: 30 };
+  function jtSig() { return +$("vxJitS").value / 100 * 0.15; }
+  function jtGen(ro, until) {
+    while (ro.next < until) { var lv = ro.e.length ? 1 - ro.e[ro.e.length - 1].lv : 1 - ro.base; ro.e.push({ t: ro.next, lv: lv }); ro.next += Math.max(0.05, ro.hp + gauss() * jtSig()); }
+  }
+  function jtLv(ro, tau) { var e = ro.e; for (var i = e.length - 1; i >= 0; i--) if (e[i].t <= tau) return e[i].lv; return ro.base; }
+  function jtTrim(ro, t0) { while (ro.e.length > 1 && ro.e[1].t < t0) { ro.base = ro.e[0].lv; ro.e.shift(); } }
+  function jtDraw() {
+    var c = $("vxJitCv").getContext("2d"), t0 = JT.t - JT.WIN, sx = 1100 / JT.WIN, rows = [["RO 1", 26], ["RO 2", 82], ["XOR", 138]], k;
+    c.clearRect(0, 0, 1100, 250);
+    function X(t) { return (t - t0) * sx; }
+    for (k = 0; k < 3; k++) {
+      var y = rows[k][1], hgt = 34, pts = [];
+      c.fillStyle = C("--muted"); c.font = fontOf(10, true); c.fillText(rows[k][0], 6, y - 4);
+      c.strokeStyle = k === 2 ? C("--data") : C("--ink"); c.lineWidth = k === 2 ? 2 : 1.4; c.beginPath();
+      var lvAt = function (tau) { return k < 2 ? jtLv(JT.ro[k], tau) : jtLv(JT.ro[0], tau) ^ jtLv(JT.ro[1], tau); };
+      var edges = k < 2 ? JT.ro[k].e.map(function (e) { return e.t; }) : JT.ro[0].e.map(function (e) { return e.t; }).concat(JT.ro[1].e.map(function (e) { return e.t; })).sort(function (a, b) { return a - b; });
+      var lv = lvAt(t0), x = 0;
+      c.moveTo(0, y + (lv ? 0 : hgt));
+      for (var i = 0; i < edges.length; i++) {
+        if (edges[i] <= t0 || edges[i] > JT.t) continue;
+        x = X(edges[i]); c.lineTo(x, y + (lv ? 0 : hgt)); lv = lvAt(edges[i] + 1e-9); c.lineTo(x, y + (lv ? 0 : hgt));
+      }
+      c.lineTo(1100, y + (lv ? 0 : hgt)); c.stroke();
+    }
+    c.fillStyle = C("--muted"); c.fillText("SAMPLE (every 64 system clocks)", 6, 200);
+    for (k = 0; k < JT.samp.length; k++) {
+      var s = JT.samp[k]; if (s.t < t0) continue;
+      var xx = X(s.t);
+      c.strokeStyle = C("--accent"); c.lineWidth = 1.5; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(xx, 14); c.lineTo(xx, 214); c.stroke(); c.setLineDash([]);
+      c.fillStyle = C("--accent"); c.beginPath(); c.arc(xx, 138 + (s.b ? 0 : 34), 5, 0, 7); c.fill();
+      c.fillStyle = C("--ink"); c.font = fontOf(14, true); c.fillText(String(s.b), xx + 6, 236);
+    }
+  }
+  function jtPeriod(b) {
+    if (b.length < 32) return 0;
+    var w = b.slice(-32);
+    for (var p = 1; p <= 8; p++) { var ok = true; for (var i = p; i < 32; i++) if (w[i] !== w[i - p]) { ok = false; break; } if (ok) return p; }
+    return 0;
+  }
+  function jtInfo() {
+    var h = "", b = JT.bits.slice(-128), i, ones = 0;
+    for (i = 0; i < b.length; i++) { h += '<span class="' + (b[i] ? "one" : "") + '"></span>'; ones += b[i]; }
+    $("vxJitBits").innerHTML = h;
+    var p = jtPeriod(JT.bits);
+    $("vxJitKv").innerHTML = "<dt>samples</dt><dd>" + JT.bits.length + "</dd><dt>ones</dt><dd>" + (b.length ? (ones / b.length * 100).toFixed(0) + "% of the last " + b.length : "—") + "</dd>" +
+      "<dt>pattern</dt><dd class=\"" + (p ? "bad" : "ok") + "\">" + (JT.bits.length < 32 ? "collecting…" : p ? "repeats every " + p + " sample" + (p > 1 ? "s" : "") + ": predictable, the health tests must block it" : "no short repeating pattern in the last 32 bits") + "</dd>";
+  }
+  function jtLabel() { $("vxJitSv").textContent = jtSig() === 0 ? "none (perfect oscillators)" : "σ = " + (jtSig() / 0.5 * 100).toFixed(0) + "% of a half period per edge"; }
+  var jtL = loop($("vxJitCv"), "trng", function (dt) {
+    JT.t += dt * 2.6;
+    JT.ro.forEach(function (r) { jtGen(r, JT.t + 1); jtTrim(r, JT.t - JT.WIN - 1); });
+    while (JT.nextS <= JT.t) {
+      var b = jtLv(JT.ro[0], JT.nextS) ^ jtLv(JT.ro[1], JT.nextS);
+      JT.samp.push({ t: JT.nextS, b: b }); JT.bits.push(b); JT.nextS += JT.Ts; jtInfo();
+    }
+    while (JT.samp.length && JT.samp[0].t < JT.t - JT.WIN) JT.samp.shift();
+    if (JT.bits.length > 512) JT.bits = JT.bits.slice(-256);
+    jtDraw();
+  });
+  $("vxJitS").oninput = function () { jtLabel(); JT.bits = []; jtInfo(); };
+  $("vxJitPause").onclick = function () { jtL.paused = !jtL.paused; this.textContent = jtL.paused ? "Play" : "Pause"; kick(jtL); };
+  (function () { JT.t = JT.WIN; JT.ro.forEach(function (r) { jtGen(r, JT.t + 1); }); JT.nextS = JT.t + 2; jtLabel(); jtInfo(); jtDraw(); })();
+
+  // ---------------------------------------------------------------
+  // 4. Session: K_s per boot, replay of a recorded command
+  var KS = { K: hx2b("2b7e151628aed2a6abf7158809cf4f3c"), s1: null, s2: null, rec: null, edit: false, to: [], scr: [] };
+  function ksSession() { var nr = rnd(8), nb = rnd(8); return { nr: nr, nb: nb, ks: aesEnc(KS.K, nr.concat(nb)), sid: nr.slice(0, 3), last: 7 }; }
+  function ksHdr(sid, ctr) { return [0x52, 0x56, 0x01].concat(sid, [0, 0, 0, 0], be(ctr, 8)); }
+  function ksKv(s, scr) {
+    var f = function (b) { return scr ? sp(rnd(b.length)) : sp(b); }, cl = scr ? ' class="scr"' : "";
+    return "<dt>N_rover</dt><dd" + cl + ">" + f(s.nr) + "</dd><dt>N_base</dt><dd" + cl + ">" + f(s.nb) + "</dd>" +
+      "<dt>K_s</dt><dd" + cl + ">" + f(s.ks) + "</dd><dt>session_id</dt><dd" + cl + ">" + f(s.sid) + "</dd>";
+  }
+  function ksClear() { KS.to.forEach(clearTimeout); KS.to = []; $("vxKsFlow").innerHTML = ""; }
+  function ksScrStop() { KS.scr.forEach(clearTimeout); KS.scr = []; }
+  function ksStart() {
+    ksClear(); ksScrStop();
+    KS.s1 = ksSession(); KS.s2 = null;
+    var hdr = ksHdr(KS.s1.sid, 7), txt = [0x03, 0, 0, 0, 0, 0, 0x01, 0, 0, 0];
+    var r = gcmRun(KS.s1.ks, [2].concat(KS.s1.sid, be(7, 8)), hdr, txt, false);
+    KS.rec = { hdr: hdr, ct: r.out, tag: r.tag };
+    $("vxKs1").innerHTML = ksKv(KS.s1) + "<dt>recorded packet</dt><dd>command “forward”, counter 7<br>header " + sp(hdr) + "<br>tag " + sp(r.tag) + "</dd>";
+    $("vxKs2").innerHTML = '<dt>—</dt><dd class="muted">not booted yet</dd>';
+    $("vxKs2wrap").classList.add("off"); $("vxKs2wrap").classList.remove("on");
+    $("vxKs1").parentNode.classList.add("on"); $("vxKs1").parentNode.classList.remove("off");
+    $("vxKsRes").className = "result"; $("vxKsRes").innerHTML = "The base sent “forward” with counter 7; the attacker recorded it. Try replaying it now (same session), then after a reboot.";
+  }
+  function ksBoot() {
+    ksClear(); ksScrStop();
+    KS.s2 = ksSession(); KS.s2.last = -1;
+    $("vxKs2wrap").classList.remove("off"); $("vxKs2wrap").classList.add("on");
+    $("vxKs1").parentNode.classList.add("off"); $("vxKs1").parentNode.classList.remove("on");
+    var n = RM ? 0 : 8;
+    (function tick(i) {
+      $("vxKs2").innerHTML = ksKv(KS.s2, i < n);
+      if (i < n) KS.scr.push(setTimeout(function () { tick(i + 1); }, 60));
+    })(0);
+    $("vxKsRes").className = "result"; $("vxKsRes").innerHTML = "Fresh 64-bit nonces from both TRNGs → a new K_s and a new session_id. Counters start again at 0. Now replay the recorded packet.";
+  }
+  function ksStep(cls, html, d) { KS.to.push(setTimeout(function () { var f = $("vxKsFlow"); if (f.children.length) f.insertAdjacentHTML("beforeend", '<span class="ar">→</span>'); f.insertAdjacentHTML("beforeend", '<span class="st2 ' + cls + '">' + html + "</span>"); }, RM ? 0 : d)); }
+  function ksReplay() {
+    ksClear();
+    var cur = KS.s2 || KS.s1, res = $("vxKsRes"), d = 0;
+    ksStep("ok", "magic 52 56, kind 0x01 DATA", d += 0);
+    if (!KS.s2) {
+      ksStep("ok", "session_id matches", d += 500);
+      ksStep("bad", "counter 7 ≤ last accepted 7 → <b>rejected</b>", d += 500);
+      KS.to.push(setTimeout(function () { res.className = "result bad"; res.innerHTML = "Inside one session the replay counter stops it: the rover only accepts a counter larger than the last one it accepted."; }, RM ? 0 : d + 300));
+      return;
+    }
+    var hdr = KS.rec.hdr.slice(0);
+    if (!KS.edit) {
+      ksStep("bad", "session_id " + sp(hdr.slice(3, 6)) + " ≠ current " + sp(cur.sid) + " → <b>ignored</b>", d += 500);
+      KS.to.push(setTimeout(function () { res.className = "result bad"; res.innerHTML = "The packet belongs to an old session, so the rover ignores it. An attacker can edit the header, though: try “Attacker rewrites session_id”."; }, RM ? 0 : d + 300));
+      return;
+    }
+    for (var i = 0; i < 3; i++) hdr[3 + i] = cur.sid[i];
+    ksStep("ok", "session_id rewritten → matches", d += 500);
+    ksStep("ok", "counter 7 > last accepted (none yet) → passes", d += 500);
+    var chk = gcmRun(cur.ks, [2].concat(cur.sid, be(7, 8)), hdr, KS.rec.ct, true);
+    ksStep("", "rebuild IV = 02 ‖ " + sp(cur.sid) + " ‖ counter 7, run GCM under the new K_s", d += 600);
+    ksStep("bad", "tag " + hx(chk.tag).slice(0, 8) + "… ≠ received " + hx(KS.rec.tag).slice(0, 8) + "… → <b>dropped</b>", d += 700);
+    KS.to.push(setTimeout(function () { res.className = "result bad"; res.innerHTML = "Even with a rewritten header the tag is wrong: it was made under the old K_s (and over the old header). The counter check alone would not have stopped it, because counters restart every session. The per-boot key does. The command is never executed."; }, RM ? 0 : d + 300));
+  }
+  $("vxKsBoot").onclick = ksBoot; $("vxKsReplay").onclick = ksReplay; $("vxKsReset").onclick = ksStart;
+  $("vxKsEdit").onclick = function () { KS.edit = !KS.edit; this.setAttribute("aria-pressed", KS.edit); };
+  ksStart();
+
+  // ---------------------------------------------------------------
+  // 5. 1,320 B packet blocks
+  (function () {
+    var h = "", info = [];
+    function add(cls, fill, txt) { var i = info.length; info.push(txt); h += '<span class="' + cls + '" tabindex="0" data-i="' + i + '" style="animation-delay:' + (i * 12) + 'ms"><i style="width:' + (fill * 100) + '%"></i></span>'; }
+    add("aad", 1, "Block 1 · header bytes 0–15.");
+    add("aad", 2 / 16, "Block 2 · header bytes 16–17 + 14 zero bytes.");
+    for (var c = 1; c <= 81; c++) {
+      if (c === 1) add("ct", 1, "Block 3 · text 1: inner header (6 B) + the first 10 pixels. AES input IV ‖ 00000002.");
+      else if (c === 81) add("ct", 6 / 16, "Block 83 · text 81: last 6 bytes (1,286 = 80 × 16 + 6) + 10 zero bytes. AES input IV ‖ 00000052.");
+      else add("ct", 1, "Block " + (c + 2) + " · text " + c + ": 16 pixels. AES input IV ‖ " + hx(u32(c + 1)) + ".");
+    }
+    add("len", 1, "Block 84 · lengths: 144 bits ‖ 10,288 bits.");
+    $("vxP2Blks").innerHTML = h;
+    function hov(e) { var s = e.target.closest("#vxP2Blks span"); if (!s) return; var a = $("vxP2Blks").children; for (var j = 0; j < a.length; j++) a[j].classList.toggle("hl", a[j] === s); $("vxP2Where").textContent = info[+s.getAttribute("data-i")]; }
+    $("vxP2Blks").addEventListener("mouseover", hov); $("vxP2Blks").addEventListener("focusin", hov);
+    $("vxP2Where").textContent = "2 + 81 + 1 = 84 GHASH blocks; 81 + 2 = 83 AES calls (text, J0 and H). Hover a block.";
+  })();
+
+  // ---------------------------------------------------------------
+  // 6. Single board: load vs capacity
+  function ldRender(pix) {
+    var pkt = pix === 8 ? 1320 : 680, mbps = 1800 * pkt * 8 / 1e6, crypto = pix === 8 ? 22 : 11;
+    var rows = [
+      ["Rover SPI at 33.3 MHz", "the plan for 30 fps", mbps / 33.3 * 100],
+      ["Rover SPI at 20 MHz", "the starting SCLK", mbps / 20 * 100],
+      ["Rover AES-GCM core", "busy time per 556 µs slot", crypto],
+      ["Classic ESP32 SPI slave (10 MHz)", "why the S3 was chosen", mbps / 10 * 100],
+      ["ESP32-S3 on laptop USB (12 Mbps)", "why the laptop uses its own Wi-Fi", mbps / 12 * 100]
+    ];
+    var h = "";
+    rows.forEach(function (r) {
+      var p = r[2], col = p > 85 ? "var(--bad)" : p > 70 ? "var(--accent)" : "var(--ok)";
+      h += '<div class="vx-bar"><div>' + r[0] + "<small>" + r[1] + '</small></div><div class="tr"><i style="width:' + Math.min(100, p).toFixed(1) + "%;background:" + col + '"></i><span class="lim" style="left:80%"></span></div><b style="color:' + col + '">' + (p > 100 ? "&gt; " : "") + Math.round(Math.min(p, 999)) + "%</b></div>";
+    });
+    h = '<div class="where">Stream: 1,800 × ' + pkt.toLocaleString("en-US") + " B × 8 = <b>" + mbps.toFixed(1) + " Mbps</b>, constant. Dashed line = 80%.</div>" + h;
+    var box = $("vxLoadBars"), was = box.children.length;
+    box.innerHTML = h;
+    if (!was && !RM) { var is = box.querySelectorAll(".tr i"), ws = []; for (var i = 0; i < is.length; i++) { ws.push(is[i].style.width); is[i].style.width = "0"; } requestAnimationFrame(function () { requestAnimationFrame(function () { for (var j = 0; j < is.length; j++) is[j].style.width = ws[j]; }); }); }
+    var b = document.querySelectorAll("[data-vxpix]"); for (i = 0; i < b.length; i++) b[i].setAttribute("aria-pressed", +b[i].getAttribute("data-vxpix") === pix ? "true" : "false");
+  }
+  document.querySelector("#vxLoad .row").addEventListener("click", function (e) { var b = e.target.closest("[data-vxpix]"); if (b) ldRender(+b.getAttribute("data-vxpix")); });
+  ldRender(8);
+
+  // redraw canvases when the theme changes
+  $("themeBtn").addEventListener("click", function () { setTimeout(function () { trDraw(); rcDraw(); jtDraw(); }, 30); });
+  LOOPS.forEach(kick);
+})();
 </script>
 </body>
 </html>
