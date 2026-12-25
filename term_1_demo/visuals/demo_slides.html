@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Term-1 demo: AES-128-GCM on an FPGA</title>
+<style>
+  :root { --bg:#0f1420; --panel:#182032; --ink:#e8ecf4; --mute:#8b96ad; --line:#2c3850;
+          --pt:#4ade80; --ct:#f87171; --tag:#facc15; --hdr:#60a5fa; --sid:#e879f9; --ctr:#22d3ee; --fpga:#fbbf24; --pc:#38bdf8; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+              font-family:"Segoe UI",system-ui,sans-serif; }
+  .slide { display:none; position:absolute; inset:0; padding:48px 72px 70px; overflow:auto; }
+  .slide.on { display:block; }
+  h1 { font-size:42px; margin:0 0 8px; }
+  h2 { font-size:32px; margin:0 0 18px; border-bottom:2px solid var(--line); padding-bottom:10px; }
+  p, li { font-size:21px; line-height:1.5; }
+  li { margin:6px 0; }
+  .mute { color:var(--mute); }
+  .mono { font-family:Consolas,"Cascadia Mono",monospace; }
+  .pt{color:var(--pt)} .ct{color:var(--ct)} .tag{color:var(--tag)} .hdr{color:var(--hdr)}
+  .sid{color:var(--sid)} .ctr{color:var(--ctr)}
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 22px; }
+  .card h3 { margin:4px 0 8px; font-size:22px; }
+  .ok { color:var(--pt); } .no { color:var(--ct); }
+  table { border-collapse:collapse; font-size:19px; width:100%; }
+  td, th { border:1px solid var(--line); padding:7px 10px; text-align:left; }
+  th { background:var(--panel); }
+  svg text { font-family:"Segoe UI",system-ui,sans-serif; }
+  .nav { position:fixed; bottom:16px; right:28px; color:var(--mute); font-size:15px; }
+  .nav button { background:var(--panel); color:var(--ink); border:1px solid var(--line);
+                border-radius:6px; padding:5px 14px; font-size:15px; cursor:pointer; margin-left:6px; }
+  .bytes span { display:inline-block; padding:8px 0; text-align:center; font-family:Consolas,monospace;
+                font-size:15px; border-right:2px solid var(--bg); color:#0f1420; font-weight:600; }
+  .step { display:inline-block; width:34px; height:34px; border-radius:50%; background:var(--panel);
+          border:2px solid var(--line); text-align:center; line-height:30px; font-weight:700; margin-right:10px; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide on">
+  <div style="margin-top:12vh">
+    <div class="mute" style="font-size:20px">Secure Reconnaissance Rover · graduation project · term 1</div>
+    <h1 style="font-size:54px;margin-top:10px">AES-128-GCM running on an FPGA</h1>
+    <p style="font-size:26px">Type a message on the laptop → the FPGA encrypts and signs it → the laptop
+       checks the signature and gets the message back.</p>
+    <div class="card" style="max-width:900px;margin-top:30px">
+      <p style="margin:4px 0">What this proves today:</p>
+      <ul style="margin:4px 0">
+        <li>our own AES-128 and GHASH hardware works on a real chip, not only in simulation</li>
+        <li>it produces <b>exactly</b> the standard result (checked against an independent implementation)</li>
+        <li>it already uses the rover's real packet format, IV rule and replay counter</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <h2>Where the demo sits in the project (single board design)</h2>
+  <svg viewBox="0 0 1200 430" width="100%">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b96ad"/></marker></defs>
+    <rect x="10" y="20" width="760" height="290" rx="14" fill="none" stroke="#fbbf24" stroke-dasharray="6 5"/>
+    <text x="24" y="46" fill="#fbbf24" font-size="18" font-weight="700">ROVER: Cmod A7-35T FPGA</text>
+    <g font-size="16" fill="#e8ecf4">
+      <rect x="30" y="70"  width="130" height="56" rx="8" fill="#182032" stroke="#2c3850"/><text x="95" y="103" text-anchor="middle">OV7670 camera</text>
+      <rect x="190" y="70" width="130" height="56" rx="8" fill="#182032" stroke="#2c3850"/><text x="255" y="103" text-anchor="middle">motion detect</text>
+      <rect x="350" y="62" width="200" height="72" rx="8" fill="#3b2f0b" stroke="#fbbf24" stroke-width="3"/>
+      <text x="450" y="94" text-anchor="middle" font-weight="700">AES-128-GCM</text><text x="450" y="116" text-anchor="middle" font-size="14">aes128_core + ghash</text>
+      <rect x="580" y="70" width="160" height="56" rx="8" fill="#182032" stroke="#2c3850"/><text x="660" y="103" text-anchor="middle">SPI → ESP32-S3</text>
+      <rect x="350" y="200" width="200" height="56" rx="8" fill="#182032" stroke="#2c3850"/><text x="450" y="233" text-anchor="middle">PUF → key K</text>
+      <rect x="580" y="200" width="160" height="56" rx="8" fill="#3b2f0b" stroke="#fbbf24" stroke-width="3"/><text x="660" y="233" text-anchor="middle" font-weight="700">USB-UART (demo)</text>
+    </g>
+    <g stroke="#8b96ad" stroke-width="2" marker-end="url(#a)">
+      <line x1="160" y1="98" x2="188" y2="98"/><line x1="320" y1="98" x2="348" y2="98"/>
+      <line x1="550" y1="98" x2="578" y2="98"/><line x1="450" y1="198" x2="450" y2="136"/>
+      <line x1="580" y1="228" x2="520" y2="136"/>
+    </g>
+    <rect x="880" y="20" width="300" height="290" rx="14" fill="none" stroke="#38bdf8" stroke-dasharray="6 5"/>
+    <text x="894" y="46" fill="#38bdf8" font-size="18" font-weight="700">BASE: laptop (Python)</text>
+    <rect x="900" y="70" width="260" height="56" rx="8" fill="#182032" stroke="#2c3850"/><text x="1030" y="103" text-anchor="middle" fill="#e8ecf4" font-size="16">Wi-Fi → verify → video</text>
+    <rect x="900" y="200" width="260" height="56" rx="8" fill="#0b2a3b" stroke="#38bdf8" stroke-width="3"/><text x="1030" y="233" text-anchor="middle" fill="#e8ecf4" font-size="16" font-weight="700">demo.py (verify → decrypt)</text>
+    <line x1="740" y1="98" x2="898" y2="98" stroke="#8b96ad" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#a)"/>
+    <text x="820" y="88" text-anchor="middle" fill="#8b96ad" font-size="14">Wi-Fi (later)</text>
+    <line x1="740" y1="228" x2="898" y2="228" stroke="#fbbf24" stroke-width="3" marker-end="url(#a)"/>
+    <line x1="898" y1="244" x2="742" y2="244" stroke="#4ade80" stroke-width="3" marker-end="url(#a)"/>
+    <text x="820" y="218" text-anchor="middle" fill="#fbbf24" font-size="14">packet</text>
+    <text x="820" y="264" text-anchor="middle" fill="#4ade80" font-size="14">plaintext</text>
+    <rect x="10" y="340" width="26" height="18" fill="#3b2f0b" stroke="#fbbf24" stroke-width="3"/><text x="46" y="355" fill="#e8ecf4" font-size="17">built and running in this demo</text>
+    <rect x="360" y="340" width="26" height="18" fill="#182032" stroke="#2c3850"/><text x="396" y="355" fill="#e8ecf4" font-size="17">simulated in Phase 0, on hardware later</text>
+  </svg>
+  <p class="mute">For the demo the USB cable stands in for two things: the camera (it delivers the plaintext) and the radio link (it carries the packet back).</p>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <h2>What happens when you press Enter</h2>
+  <svg viewBox="0 0 1200 360" width="100%">
+    <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b96ad"/></marker></defs>
+    <g font-size="16" fill="#e8ecf4" text-anchor="middle">
+      <rect x="10" y="120" width="150" height="90" rx="10" fill="#0b2a3b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="85" y="160" font-weight="700">laptop</text><text x="85" y="184" font-size="14">demo.py</text>
+      <rect x="210" y="120" width="130" height="90" rx="10" fill="#182032" stroke="#2c3850"/>
+      <text x="275" y="158">FT2232</text><text x="275" y="182" font-size="14">USB ↔ UART chip</text>
+      <rect x="380" y="30" width="800" height="300" rx="14" fill="none" stroke="#fbbf24" stroke-dasharray="6 5"/>
+      <text x="460" y="56" fill="#fbbf24" font-weight="700">Artix-7 FPGA</text>
+      <rect x="400" y="80" width="120" height="60" rx="8" fill="#182032" stroke="#2c3850"/><text x="460" y="115">uart_rx</text>
+      <rect x="400" y="200" width="120" height="60" rx="8" fill="#182032" stroke="#2c3850"/><text x="460" y="235">uart_tx</text>
+      <rect x="570" y="100" width="190" height="140" rx="8" fill="#182032" stroke="#2c3850"/>
+      <text x="665" y="135" font-weight="700">demo_ctrl</text>
+      <text x="665" y="160" font-size="14">frames, 256 B buffer,</text><text x="665" y="180" font-size="14">header + counter,</text><text x="665" y="200" font-size="14">reply builder</text>
+      <rect x="810" y="80" width="350" height="180" rx="8" fill="#3b2f0b" stroke="#fbbf24" stroke-width="3"/>
+      <text x="985" y="108" font-weight="700">aes_gcm (rtl/common)</text>
+      <rect x="830" y="125" width="150" height="56" rx="6" fill="#182032" stroke="#2c3850"/><text x="905" y="150" font-size="15">aes128_core</text><text x="905" y="170" font-size="13">1 round / clock</text>
+      <rect x="995" y="125" width="150" height="56" rx="6" fill="#182032" stroke="#2c3850"/><text x="1070" y="150" font-size="15">ghash</text><text x="1070" y="170" font-size="13">1 bit / clock</text>
+      <rect x="830" y="195" width="315" height="48" rx="6" fill="#182032" stroke="#2c3850"/><text x="987" y="225" font-size="15">key K = constant inside the chip</text>
+    </g>
+    <g stroke="#8b96ad" stroke-width="2" marker-end="url(#b)">
+      <line x1="160" y1="150" x2="208" y2="150"/><line x1="340" y1="140" x2="398" y2="110"/>
+      <line x1="520" y1="110" x2="568" y2="130"/><line x1="760" y1="150" x2="808" y2="150"/>
+      <line x1="808" y1="200" x2="762" y2="200"/><line x1="568" y1="215" x2="522" y2="230"/>
+      <line x1="398" y1="230" x2="342" y2="190"/><line x1="208" y1="185" x2="162" y2="185"/>
+    </g>
+    <text x="185" y="140" fill="#4ade80" font-size="14" text-anchor="middle">text</text>
+    <text x="185" y="205" fill="#fbbf24" font-size="14" text-anchor="middle">packet</text>
+  </svg>
+  <ol>
+    <li>demo.py sends <span class="mono">A5 02 len</span> + your text at 115,200 bit/s</li>
+    <li>the FPGA builds the 18-byte header with the next <span class="ctr">counter</span> and runs AES-GCM (~50–300 µs at 12 MHz)</li>
+    <li>it sends back <span class="hdr">header</span> | <span class="ct">ciphertext</span> | <span class="tag">tag</span></li>
+    <li>demo.py recomputes the tag; <b>only if it matches</b> does it decrypt and print your text</li>
+  </ol>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <h2>The packet the FPGA returns (the rover's real format)</h2>
+  <div class="bytes" style="display:flex;width:100%;margin:10px 0 6px">
+    <span style="flex:2;background:#8b96ad">magic</span><span style="flex:1;background:var(--hdr)">kind</span>
+    <span style="flex:3;background:var(--sid)">session_id</span><span style="flex:2;background:#8b96ad">frame</span>
+    <span style="flex:2;background:#8b96ad">chunk</span><span style="flex:8;background:var(--ctr)">counter</span>
+    <span style="flex:20;background:var(--ct)">ciphertext (same length as your text)</span>
+    <span style="flex:16;background:var(--tag)">tag</span>
+  </div>
+  <div class="mono mute" style="display:flex;font-size:14px;text-align:center"><span style="flex:18">← 18 B header: readable, authenticated (AAD) →</span><span style="flex:20">← encrypted →</span><span style="flex:16">← 16 B →</span></div>
+  <div class="grid2" style="margin-top:24px">
+    <div class="card"><h3>Readable but protected</h3>
+      <p style="margin:0">The header must stay readable so the receiver knows the session and counter.
+         It is fed into GHASH as <b>additional authenticated data</b>: change one bit of it and the tag no longer matches.</p></div>
+    <div class="card"><h3>IV built from the header</h3>
+      <p class="mono" style="font-size:20px;margin:6px 0">IV = 01 | <span class="sid">session_id</span> | <span class="ctr">counter</span></p>
+      <p style="margin:0">01 = rover→base direction. The receiver rebuilds the IV itself, so the IV is never sent separately.</p></div>
+  </div>
+  <p class="mute">Same layout as project brief §5.1 / §13.4. The demo leaves out the 6-byte encrypted inner header and the fixed packet size; those belong to the video packetizer.</p>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <h2>Inside AES-GCM: encrypt with CTR, sign with GHASH</h2>
+  <svg viewBox="0 0 1200 400" width="100%">
+    <defs><marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b96ad"/></marker></defs>
+    <g font-size="15" fill="#e8ecf4" text-anchor="middle">
+      <!-- counter blocks -->
+      <rect x="40"  y="20" width="190" height="40" rx="6" fill="#182032" stroke="#2c3850"/><text x="135" y="45" class="mono">IV | 00000001 = J0</text>
+      <rect x="300" y="20" width="190" height="40" rx="6" fill="#182032" stroke="#2c3850"/><text x="395" y="45">IV | 00000002</text>
+      <rect x="560" y="20" width="190" height="40" rx="6" fill="#182032" stroke="#2c3850"/><text x="655" y="45">IV | 00000003</text>
+      <rect x="60"  y="90" width="150" height="44" rx="6" fill="#3b2f0b" stroke="#fbbf24"/><text x="135" y="117">AES_K</text>
+      <rect x="320" y="90" width="150" height="44" rx="6" fill="#3b2f0b" stroke="#fbbf24"/><text x="395" y="117">AES_K</text>
+      <rect x="580" y="90" width="150" height="44" rx="6" fill="#3b2f0b" stroke="#fbbf24"/><text x="655" y="117">AES_K</text>
+      <!-- xor -->
+      <circle cx="395" cy="190" r="16" fill="none" stroke="#e8ecf4" stroke-width="2"/><text x="395" y="196" font-size="20">⊕</text>
+      <circle cx="655" cy="190" r="16" fill="none" stroke="#e8ecf4" stroke-width="2"/><text x="655" y="196" font-size="20">⊕</text>
+      <text x="270" y="195" class="pt" fill="#4ade80">P1 →</text><text x="535" y="195" fill="#4ade80">P2 →</text>
+      <rect x="335" y="230" width="120" height="36" rx="6" fill="#3a1414" stroke="#f87171"/><text x="395" y="253">C1</text>
+      <rect x="595" y="230" width="120" height="36" rx="6" fill="#3a1414" stroke="#f87171"/><text x="655" y="253">C2</text>
+      <!-- ghash -->
+      <rect x="40"  y="310" width="150" height="44" rx="6" fill="#182032" stroke="#2c3850"/><text x="115" y="337">header (AAD)</text>
+      <rect x="250" y="310" width="110" height="44" rx="6" fill="#0b2a3b" stroke="#60a5fa"/><text x="305" y="337">·H</text>
+      <rect x="430" y="310" width="110" height="44" rx="6" fill="#0b2a3b" stroke="#60a5fa"/><text x="485" y="337">·H</text>
+      <rect x="690" y="310" width="110" height="44" rx="6" fill="#0b2a3b" stroke="#60a5fa"/><text x="745" y="337">·H</text>
+      <rect x="860" y="310" width="120" height="44" rx="6" fill="#0b2a3b" stroke="#60a5fa"/><text x="920" y="330" font-size="13">·H with</text><text x="920" y="347" font-size="13">lengths</text>
+      <circle cx="1060" cy="332" r="16" fill="none" stroke="#e8ecf4" stroke-width="2"/><text x="1060" y="338" font-size="20">⊕</text>
+      <rect x="1100" y="312" width="90" height="40" rx="6" fill="#3a3108" stroke="#facc15"/><text x="1145" y="338">tag</text>
+    </g>
+    <g stroke="#8b96ad" stroke-width="2" marker-end="url(#c)" fill="none">
+      <line x1="135" y1="60" x2="135" y2="88"/><line x1="395" y1="60" x2="395" y2="88"/><line x1="655" y1="60" x2="655" y2="88"/>
+      <line x1="395" y1="134" x2="395" y2="172"/><line x1="655" y1="134" x2="655" y2="172"/>
+      <line x1="395" y1="206" x2="395" y2="228"/><line x1="655" y1="206" x2="655" y2="228"/>
+      <line x1="190" y1="332" x2="248" y2="332"/><line x1="360" y1="332" x2="428" y2="332"/>
+      <line x1="540" y1="332" x2="688" y2="332"/><line x1="800" y1="332" x2="858" y2="332"/>
+      <line x1="980" y1="332" x2="1042" y2="332"/><line x1="1076" y1="332" x2="1098" y2="332"/>
+      <path d="M395,266 L395,290 L485,290 L485,308"/><path d="M655,266 L655,290 L745,290 L745,308"/>
+      <path d="M60,112 L22,112 L22,385 L1060,385 L1060,350"/>
+    </g>
+    <text x="560" y="378" fill="#8b96ad" font-size="14" text-anchor="middle">E_K(J0) masks the GHASH result</text>
+  </svg>
+  <div class="grid2">
+    <div class="card"><h3>Confidentiality (CTR)</h3><p style="margin:0">C = P ⊕ AES_K(IV | n). Never repeat an IV: two messages under one keystream leak P1 ⊕ P2.</p></div>
+    <div class="card"><h3>Authenticity (GHASH)</h3><p style="margin:0">A polynomial in H = AES_K(0) over the header and ciphertext, in GF(2<sup>128</sup>). A forged packet passes with probability about n / 2<sup>128</sup> (n = number of blocks).</p></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <h2>The IV rule, live</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Same text twice → different ciphertext</h3>
+      <p class="mute" style="margin:0 0 4px;font-size:16px">(example values; yours change with the session_id)</p>
+      <p class="mono" style="font-size:17px;line-height:1.7">
+        "Hello professors!" counter <span class="ctr">0</span> → <span class="ct">cb b2 3a be 1d …</span><br>
+        "Hello professors!" counter <span class="ctr">1</span> → <span class="ct">81 8d 28 29 8e …</span></p>
+      <p style="margin:0">The FPGA adds 1 to the counter after every packet, so the IV (and the keystream) is new each time.
+        An eavesdropper can't even tell that the two messages were equal.</p>
+    </div>
+    <div class="card">
+      <h3>Press BTN0 (reset) → the FPGA refuses</h3>
+      <p style="margin:0">After a reset the counter would start again at 0 with the same session_id, so it would <b>reuse IVs</b>.
+        The FPGA therefore refuses to encrypt until a new session starts; demo.py does that and retries.</p>
+      <p class="mute" style="margin:10px 0 0">In the real rover the session comes from the authenticated HELLO exchange with
+        random nonces from both sides (project brief §5.2), and the key K_s changes every session.</p>
+    </div>
+  </div>
+  <p style="margin-top:22px">On the board: <b>LED1</b> = session active, <b>LED2</b> = AES-GCM running,
+     RGB <span style="color:#60a5fa">blue</span> = byte received, <span class="pt">green</span> = byte sent.</p>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <h2>How we know it is correct</h2>
+  <table>
+    <tr><th>Check</th><th>Result</th></tr>
+    <tr><td>FIPS-197 Appendix C.1 on the board (shown live every time demo.py connects)</td><td class="ok">69c4e0d8 6a7b0430 d8cdb780 70b4c55a ✔</td></tr>
+    <tr><td>GCM test cases 1–4, 349 random vectors, 67 Wycheproof vectors (Phase 0, on aes_gcm)</td><td class="ok">all pass ✔</td></tr>
+    <tr><td>Demo testbench: the full board top at 12 MHz / 115,200 baud, 23 frames (lengths 1, 15, 16, 17, 256, random; bad frames; reset; cut-off frame), every reply byte compared</td><td class="ok">TEST PASSED ✔</td></tr>
+    <tr><td>Planted error in one expected byte</td><td class="ok">caught by the testbench ✔</td></tr>
+    <tr><td>Laptop side: AES-GCM written from scratch in Python (no crypto library), self-tested against FIPS-197 and GCM 1–4</td><td class="ok">✔</td></tr>
+  </table>
+  <p class="mute">Two independent implementations (Verilog on the FPGA, Python on the laptop) agree byte for byte.
+     The AES-GCM core is 2,363 LUTs, about 11% of the Artix-7 35T.</p>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <h2>What this demo does not do yet (honest limits)</h2>
+  <div class="grid2">
+    <div class="card"><h3>Demo shortcut</h3>
+      <ul style="margin:0">
+        <li>Fixed, public test key (the FIPS-197 key)</li>
+        <li>The laptop picks the session_id</li>
+        <li>Plaintext travels over the USB cable</li>
+        <li>Packets have different sizes</li>
+      </ul></div>
+    <div class="card"><h3>Final design</h3>
+      <ul style="margin:0">
+        <li>K regenerated from the chip's PUF at power-up, never stored</li>
+        <li>Session key K_s from the authenticated HELLO + TRNG nonces</li>
+        <li>Plaintext comes from the camera inside the FPGA</li>
+        <li>Constant size and rate, encrypted padding</li>
+      </ul></div>
+  </div>
+  <p style="margin-top:20px">Next: camera → FPGA → laptop over USB (Phase 1), encrypted video chunks (Phase 2), then the ESP32-S3 Wi-Fi link (Phase 3).</p>
+</section>
+
+<div class="nav"><span id="pg"></span>
+  <button onclick="go(-1)">◀</button><button onclick="go(1)">▶</button></div>
+<script>
+  const S = [...document.querySelectorAll('.slide')];
+  let i = Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1);
+  function show() { S.forEach((s, k) => s.classList.toggle('on', k === i));
+                    document.getElementById('pg').textContent = (i + 1) + ' / ' + S.length; }
+  function go(d) { i = Math.max(0, Math.min(S.length - 1, i + d)); show(); }
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) go(1);
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) go(-1);
+    if (e.key === 'f') document.documentElement.requestFullscreen();
+  });
+  show();
+</script>
+</body>
+</html>
