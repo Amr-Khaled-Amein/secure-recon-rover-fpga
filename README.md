@@ -6,8 +6,8 @@ stored. Written in Verilog for the Xilinx Artix-7 (XC7A35T), with Python referen
 
 Team graduation project, Computer and Communications Engineering, Alexandria University.
 
-**In progress.** The security cores are done and pass in simulation and synthesis. Bring-up
-on the first board, a Cmod A7-35T, has started. The camera, the Wi-Fi link and the rover
+**In progress.** The security cores are done and pass in simulation and synthesis. The
+AES-GCM core also runs on a real board, a Cmod A7-35T. The camera, the Wi-Fi link and the rover
 itself are not built yet (see [status](#status)).
 
 - 14 self-checking testbenches pass, 9 cores synthesized, placed and routed one by one, all meet 100 MHz
@@ -43,7 +43,7 @@ monitor, or a laptop running Python. The term 1 demo follows the laptop one.
 
 | threat | protection | state |
 |---|---|---|
-| someone listens to the Wi-Fi | AES-128-GCM on the video | core tested in simulation |
+| someone listens to the Wi-Fi | AES-128-GCM on the video | core runs on the board, video path planned |
 | old packets replayed after a reboot | new session key every time, from both sides | tested in simulation |
 | rover captured, key searched for | key comes from the PUF, never stored | tested in simulation, 24 bits for now |
 | fake or replayed commands | AES-GCM tag and a counter on every command | core tested, command path planned |
@@ -57,7 +57,7 @@ scope. [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md) has the full list and the reasons.
 
 | phase | what | state |
 |---|---|---|
-| 0 | security cores, testbenches, Python models | done, simulation and synthesis |
+| 0 | security cores, testbenches, Python models | done in simulation and synthesis, AES-GCM also on the board |
 | 1 | camera to a live picture | next |
 | 2 | AES-GCM in the camera pipeline | planned |
 | 3 | Wi-Fi link, HELLO exchange, constant rate packets | planned |
@@ -67,7 +67,7 @@ scope. [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md) has the full list and the reasons.
 
 [`term_1_demo/`](term_1_demo/README.md) puts the AES-GCM core behind a UART on a Cmod A7: type
 a message on the laptop, the FPGA encrypts it, the laptop checks the tag and decrypts it.
-It passes in simulation. It uses a fixed test key, not the PUF.
+It works on the board and passes in simulation. It uses a fixed test key, not the PUF.
 
 ## results
 
